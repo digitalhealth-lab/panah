@@ -1,0 +1,6 @@
+{
+  "name": "مهریار سلامت - سامانه ویزیت آنلاین و مصرف داروی سالمندان",
+  "description": "پلتفرم تله‌مدیسین و پایش داروی سالمندان با دسترسی آسان، تایپوگرافی خوانا و ارتباط تصویری مستقیم با پزشکان",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

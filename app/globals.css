@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 
+  Rokh (رخ) Font Definitions
+  Supports local installations, Rokh Pro, and system web-font fallbacks
+*/
+@font-face {
+  font-family: 'rokh';
+  font-style: normal;
+  font-weight: 300;
+  src: local('Rokh Light'), local('Rokh-Light'), local('RokhPro-Light');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'rokh';
+  font-style: normal;
+  font-weight: 400;
+  src: local('Rokh'), local('rokh'), local('Rokh Regular'), local('Rokh-Regular'), local('RokhPro-Regular'), local('Rokh Pro');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'rokh';
+  font-style: normal;
+  font-weight: 500;
+  src: local('Rokh Medium'), local('Rokh-Medium'), local('RokhPro-Medium');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'rokh';
+  font-style: normal;
+  font-weight: 600;
+  src: local('Rokh SemiBold'), local('Rokh-SemiBold'), local('RokhPro-SemiBold');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'rokh';
+  font-style: normal;
+  font-weight: 700;
+  src: local('Rokh Bold'), local('Rokh-Bold'), local('RokhPro-Bold');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'rokh';
+  font-style: normal;
+  font-weight: 800;
+  src: local('Rokh ExtraBold'), local('Rokh-ExtraBold'), local('Rokh Heavy'), local('RokhPro-Heavy');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'rokh';
+  font-style: normal;
+  font-weight: 900;
+  src: local('Rokh Black'), local('Rokh-Black'), local('RokhPro-Black');
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --font-rokh: 'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    
+    /* Ultra-minimalist soft medical palette */
+    --background: 40 15% 99%; /* Serene warm white #fcfcfb */
+    --foreground: 222 47% 11%; /* High contrast charcoal #0f172a */
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --primary: 174 77% 26%; /* Soft calming teal #0f766e */
+    --primary-foreground: 0 0% 100%;
+
+    --muted: 210 20% 97%;
+    --muted-foreground: 215 16% 40%;
+
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 174 77% 26%;
+
+    --radius: 1rem;
+  }
+
+  html,
+  body,
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-family: var(--font-rokh) !important;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    line-height: 1.8;
+  }
+}
+
+/* Remove focus-visible outline from inputs and form controls */
+input:focus,
+input:focus-visible,
+select:focus,
+select:focus-visible,
+textarea:focus,
+textarea:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+
+:is(button, a):focus-visible {
+  outline: 2px solid #0f766e;
+  outline-offset: 2px;
+}
+
+button, a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
