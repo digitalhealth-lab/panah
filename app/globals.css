@@ -4,13 +4,34 @@
 
 /* 
   Rokh (رخ) Font Definitions
-  Supports local installations, Rokh Pro, and system web-font fallbacks
+  Loaded from src/fonts with local fallbacks
 */
 @font-face {
   font-family: 'rokh';
   font-style: normal;
+  font-weight: 100;
+  src: url('../src/fonts/RokhFaNum-HairLine.woff2') format('woff2'),
+       url('../src/fonts/Rokh-HairLine.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'rokh';
+  font-style: normal;
+  font-weight: 200;
+  src: url('../src/fonts/RokhFaNum-Thin.woff2') format('woff2'),
+       url('../src/fonts/Rokh-Thin.woff2') format('woff2');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'rokh';
+  font-style: normal;
   font-weight: 300;
-  src: local('Rokh Light'), local('Rokh-Light'), local('RokhPro-Light');
+  src: url('../src/fonts/RokhFaNum-Light.woff2') format('woff2'),
+       url('../src/fonts/RokhFaNum-ExtraLight.woff2') format('woff2'),
+       url('../src/fonts/Rokh-Light.woff2') format('woff2'),
+       local('Rokh Light'), local('Rokh-Light'), local('RokhPro-Light');
   font-display: swap;
 }
 
@@ -18,7 +39,10 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 400;
-  src: local('Rokh'), local('rokh'), local('Rokh Regular'), local('Rokh-Regular'), local('RokhPro-Regular'), local('Rokh Pro');
+  src: url('../src/fonts/Rokh-Regular.woff2') format('woff2'),
+       url('../src/fonts/Rokh-Normal.woff2') format('woff2'),
+       url('../src/fonts/RokhFaNum-Light.woff2') format('woff2'),
+       local('Rokh'), local('rokh'), local('Rokh Regular'), local('Rokh-Regular'), local('RokhPro-Regular'), local('Rokh Pro');
   font-display: swap;
 }
 
@@ -26,7 +50,8 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 500;
-  src: local('Rokh Medium'), local('Rokh-Medium'), local('RokhPro-Medium');
+  src: url('../src/fonts/Rokh-Medium.woff2') format('woff2'),
+       local('Rokh Medium'), local('Rokh-Medium'), local('RokhPro-Medium');
   font-display: swap;
 }
 
@@ -34,7 +59,9 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 600;
-  src: local('Rokh SemiBold'), local('Rokh-SemiBold'), local('RokhPro-SemiBold');
+  src: url('../src/fonts/RokhFaNum-SemiBold.woff2') format('woff2'),
+       url('../src/fonts/Rokh-SemiBold.woff2') format('woff2'),
+       local('Rokh SemiBold'), local('Rokh-SemiBold'), local('RokhPro-SemiBold');
   font-display: swap;
 }
 
@@ -42,7 +69,8 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 700;
-  src: local('Rokh Bold'), local('Rokh-Bold'), local('RokhPro-Bold');
+  src: url('../src/fonts/Rokh-Bold.woff2') format('woff2'),
+       local('Rokh Bold'), local('Rokh-Bold'), local('RokhPro-Bold');
   font-display: swap;
 }
 
@@ -50,7 +78,9 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 800;
-  src: local('Rokh ExtraBold'), local('Rokh-ExtraBold'), local('Rokh Heavy'), local('RokhPro-Heavy');
+  src: url('../src/fonts/RokhFaNum-ExtraBold.woff2') format('woff2'),
+       url('../src/fonts/Rokh-ExtraBold.woff2') format('woff2'),
+       local('Rokh ExtraBold'), local('Rokh-ExtraBold'), local('Rokh Heavy'), local('RokhPro-Heavy');
   font-display: swap;
 }
 
@@ -58,7 +88,9 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 900;
-  src: local('Rokh Black'), local('Rokh-Black'), local('RokhPro-Black');
+  src: url('../src/fonts/Rokh-Black.woff2') format('woff2'),
+       url('../src/fonts/Rokh-UltraBold.woff2') format('woff2'),
+       local('Rokh Black'), local('Rokh-Black'), local('RokhPro-Black');
   font-display: swap;
 }
 
