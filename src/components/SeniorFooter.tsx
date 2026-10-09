@@ -94,7 +94,7 @@ export const SeniorFooter: React.FC<FooterProps> = ({ onSelectPortal }) => {
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1">
               <ShieldCheck className="w-4 h-4 text-teal-500" />
-              منطبق بر استاندارد WCAG 2.1 AAA
+              منطبق بر استاندارد WCAG ۲.۱ AAA
             </span>
             <span>·</span>
             <span>حریم خصوصی پزشکی بیمار</span>

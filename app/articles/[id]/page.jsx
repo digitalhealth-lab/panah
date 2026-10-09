@@ -27,6 +27,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { MOCK_ARTICLES } from '../../../src/data/articlesData';
+import { toPersianDigits } from '@/src/utils/formatters';
 
 export default function ArticleDetailPage() {
   const { id } = useParams();
@@ -361,7 +362,7 @@ export default function ArticleDetailPage() {
                     </h3>
                     <span className="text-xs text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md font-bold flex items-center gap-1 border border-amber-100">
                       <Star className="w-3 h-3 fill-amber-500" />
-                      <span>{article.doctor.rating}</span>
+                      <span>{toPersianDigits(article.doctor.rating)}</span>
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 font-medium">

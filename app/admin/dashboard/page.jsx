@@ -23,7 +23,7 @@ export default function AdminDashboard() {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>وضعیت سرورها: پایدار و بدون وقفه (Latency: 28ms)</span>
+            <span>وضعیت سرورها: پایدار و بدون وقفه (Latency: ۲۸ms)</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black">
             داشبورد مانیتورینگ و مدیریت کلان سامانه پناه

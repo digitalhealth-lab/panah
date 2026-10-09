@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ArrowLeft,
 } from 'lucide-react';
+import { toPersianDigits } from '@/src/utils/formatters';
 
 // Mock user directory mapping phone numbers to roles and profiles
 const MOCK_USERS = {
@@ -281,7 +282,7 @@ export default function LoginPage() {
                   dir="ltr"
                   inputMode="numeric"
                   autoComplete="tel"
-                  placeholder="09123456789"
+                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                   value={phoneNumber}
                   onChange={(e) => {
                     setPhoneNumber(e.target.value);
@@ -361,7 +362,7 @@ export default function LoginPage() {
                   <div className="text-xs text-slate-500 mt-0.5">
                     کد ارسال‌شده به شماره{' '}
                     <span className="font-bold text-slate-800 dir-ltr inline-block">
-                      {phoneNumber}
+                      {toPersianDigits(phoneNumber)}
                     </span>
                   </div>
                 </div>
@@ -409,7 +410,7 @@ export default function LoginPage() {
                   </button>
                 ) : (
                   <span className="text-slate-400 font-medium">
-                    ارسال مجدد کد تا {resendCountdown} ثانیه دیگر
+                    ارسال مجدد کد تا {toPersianDigits(resendCountdown)} ثانیه دیگر
                   </span>
                 )}
               </div>

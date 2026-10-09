@@ -28,9 +28,9 @@ export default function DoctorPatientsPage() {
 
       <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.02)] space-y-3">
         {[
-          { name: 'حاج احمد رضایی', code: 'PN-88402', age: '۷۴ ساله', condition: 'فشار خون و بیماری کرونری', visits: '۴ ویزیت' },
-          { name: 'زهرا سادات حسینی', code: 'PN-77219', age: '۶۸ ساله', condition: 'آریتمی و اضطراب', visits: '۲ ویزیت' },
-          { name: 'غلامحسین کمالی', code: 'PN-66104', age: '۸۱ ساله', condition: 'نارسایی خفیف و آلزایمر مقدماتی', visits: '۶ ویزیت' },
+          { name: 'حاج احمد رضایی', code: 'PN-۸۸۴۰۲', age: '۷۴ ساله', condition: 'فشار خون و بیماری کرونری', visits: '۴ ویزیت' },
+          { name: 'زهرا سادات حسینی', code: 'PN-۷۷۲۱۹', age: '۶۸ ساله', condition: 'آریتمی و اضطراب', visits: '۲ ویزیت' },
+          { name: 'غلامحسین کمالی', code: 'PN-۶۶۱۰۴', age: '۸۱ ساله', condition: 'نارسایی خفیف و آلزایمر مقدماتی', visits: '۶ ویزیت' },
         ].map((patient, idx) => (
           <div
             key={idx}

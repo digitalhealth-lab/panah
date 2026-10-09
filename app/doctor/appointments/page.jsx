@@ -4,6 +4,7 @@ import React from 'react';
 import { Calendar, ChevronLeft, Plus } from 'lucide-react';
 import { MOCK_APPOINTMENTS } from '../../../src/data/mockData';
 import DoctorAppointmentRow from '../../../src/components/doctor/DoctorAppointmentRow';
+import { toPersianDigits } from '@/src/utils/formatters';
 
 export default function DoctorAppointmentsPage() {
   return (
@@ -31,7 +32,7 @@ export default function DoctorAppointmentsPage() {
         <div className="text-sm font-bold text-slate-800 pb-3 border-b border-slate-100 flex items-center justify-between">
           <span>نوبت‌های رزرو شده برای امروز (۲۴ مهر ۱۴۰۵)</span>
           <span className="text-xs text-teal-800 bg-teal-50 px-2.5 py-1 rounded-full font-bold">
-            {MOCK_APPOINTMENTS.length} نوبت ثبت‌شده در سیستم
+            {toPersianDigits(MOCK_APPOINTMENTS.length)} نوبت ثبت‌شده در سیستم
           </span>
         </div>
 

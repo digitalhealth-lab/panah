@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import React, { useState, useMemo } from "react";
+import { useParams, useRouter } from "next/navigation";
 import {
   Stethoscope,
   Calendar,
@@ -28,51 +28,53 @@ import {
   Sparkles,
   PhoneCall,
   User,
-} from 'lucide-react';
-import { ALL_DOCTORS } from '../../../src/data/doctorsData.js';
+} from "lucide-react";
+import { ALL_DOCTORS } from "../../../src/data/doctorsData.js";
+import { toPersianDigits } from "../../../src/utils/formatters";
 
 // Comprehensive database of doctor profiles
 const DOCTORS_DATABASE = {
-  'doc-1': {
-    id: 'doc-1',
-    name: 'دکتر مریم رضایی',
-    title: 'فوق‌تخصص بیماری‌های قلب و عروق سالمندان',
-    specialty: 'قلب و عروق',
-    subSpecialty: 'فلوشیپ نارسایی قلب و اکوکاردیوگرافی پیشرفته کهنسالان',
-    councilCode: 'ن-۸۴۹۱۲',
-    experienceYears: '۱۸ سال سابقه طبابت تخصصی',
-    hospital: 'بیمارستان تخصصی قلب شهید رجایی',
+  "doc-1": {
+    id: "doc-1",
+    name: "دکتر مریم رضایی",
+    title: "فوق‌تخصص بیماری‌های قلب و عروق سالمندان",
+    specialty: "قلب و عروق",
+    subSpecialty: "فلوشیپ نارسایی قلب و اکوکاردیوگرافی پیشرفته کهنسالان",
+    councilCode: "ن-۸۴۹۱۲",
+    experienceYears: "۱۸ سال سابقه طبابت تخصصی",
+    hospital: "بیمارستان تخصصی قلب شهید رجایی",
     rating: 4.9,
     ratingCount: 384,
-    consultationCount: '۲,۱۵۰',
-    satisfactionRate: '۹۸٪',
+    consultationCount: "۲,۱۵۰",
+    satisfactionRate: "۹۸٪",
     isOnline: true,
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=600',
-    bio: 'دکتر مریم رضایی، فوق‌تخصص قلب و عروق با بیش از هجده سال سابقه فعالیت بالینی در بیمارستان‌های مرجع کشور، تمرکز ویژه‌ای بر درمان فشار خون‌های مقاوم به درمان در افراد کهنسال، پایش نارسایی قلبی و بهینه‌سازی دوز داروهای قلبی جهت پیشگیری از سرگیجه و افت فشار خون وضعیتی در سالمندان دارند. رویکرد درمانی ایشان مبتنی بر گفت‌وگوی صبورانه با بیمار و خانواده و تنظیم دقیق رژیم دارویی با کمترین عوارض جانبی است.',
+    avatar:
+      "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=600",
+    bio: "دکتر مریم رضایی، فوق‌تخصص قلب و عروق با بیش از هجده سال سابقه فعالیت بالینی در بیمارستان‌های مرجع کشور، تمرکز ویژه‌ای بر درمان فشار خون‌های مقاوم به درمان در افراد کهنسال، پایش نارسایی قلبی و بهینه‌سازی دوز داروهای قلبی جهت پیشگیری از سرگیجه و افت فشار خون وضعیتی در سالمندان دارند. رویکرد درمانی ایشان مبتنی بر گفت‌وگوی صبورانه با بیمار و خانواده و تنظیم دقیق رژیم دارویی با کمترین عوارض جانبی است.",
     education: [
-      'فوق‌تخصص بیماری‌های قلب و عروق از دانشگاه علوم پزشکی تهران',
-      'بورد تخصصی بیماری‌های داخلی از دانشگاه علوم پزشکی شهید بهشتی',
-      'دوره تکمیلی تله‌کاردیولوژی و مراقبت مداوم سالمندان از انجمن قلب اروپا (ESC)',
+      "فوق‌تخصص بیماری‌های قلب و عروق از دانشگاه علوم پزشکی تهران",
+      "بورد تخصصی بیماری‌های داخلی از دانشگاه علوم پزشکی شهید بهشتی",
+      "دوره تکمیلی تله‌کاردیولوژی و مراقبت مداوم سالمندان از انجمن قلب اروپا (ESC)",
     ],
     clinics: [
       {
-        name: 'بیمارستان تخصصی قلب شهید رجایی',
-        address: 'تهران، خیابان ولیعصر (عج)، بالاتر از بزرگراه نیایش',
-        days: 'شنبه‌ها و سه‌شنبه‌ها (عصر)',
+        name: "بیمارستان تخصصی قلب شهید رجایی",
+        address: "تهران، خیابان ولیعصر (عج)، بالاتر از بزرگراه نیایش",
+        days: "شنبه‌ها و سه‌شنبه‌ها (عصر)",
       },
       {
-        name: 'مرکز سلامت سالمندان پناه',
-        address: 'تهران، میدان ونک، خیابان ملاصدرا، پلاک ۳۴',
-        days: 'دوشنبه‌ها و چهارشنبه‌ها (صبح و عصر)',
+        name: "مرکز سلامت سالمندان پناه",
+        address: "تهران، میدان ونک، خیابان ملاصدرا، پلاک ۳۴",
+        days: "دوشنبه‌ها و چهارشنبه‌ها (صبح و عصر)",
       },
     ],
     focusDiseases: [
-      'فشار خون مقاوم',
-      'نارسایی قلبی',
-      'آریتمی و تپش قلب',
-      'گرفتگی عروق کرونر',
-      'تنظیم داروهای ضد انعقاد',
-      'تداخلات دارویی قلبی',
+      "فشار خون مقاوم",
+      "نارسایی قلبی",
+      "آریتمی و تپش قلب",
+      "گرفتگی عروق کرونر",
+      "تنظیم داروهای ضد انعقاد",
+      "تداخلات دارویی قلبی",
     ],
     pricing: {
       video: 350000,
@@ -81,86 +83,87 @@ const DOCTORS_DATABASE = {
     },
     reviews: [
       {
-        id: 'rev-1',
-        author: 'رضا کریمی (فرزند بیمار ۸۱ ساله)',
-        date: '۳ روز پیش',
+        id: "rev-1",
+        author: "رضا کریمی (فرزند بیمار ۸۱ ساله)",
+        date: "۳ روز پیش",
         rating: 5,
-        type: 'ویزیت تصویری',
-        condition: 'فشار خون مقاوم',
-        text: 'مادرم فشار خونش با وجود مصرف سه قرص مختلف مدام نوسان شدید داشت و شب‌ها سرگیجه می‌گرفت. خانم دکتر رضایی با آرامش و حوصله تمام دفترچه و آزمایش‌ها را خط به خط بررسی کردند و زمان‌بندی مصرف داروها را تغییر دادند. اکنون بعد از یک هفته فشار مادرم کاملاً روی ۱۲.۵ تنظیم شده است. واقعاً سپاسگزارم.',
+        type: "ویزیت تصویری",
+        condition: "فشار خون مقاوم",
+        text: "مادرم فشار خونش با وجود مصرف سه قرص مختلف مدام نوسان شدید داشت و شب‌ها سرگیجه می‌گرفت. خانم دکتر رضایی با آرامش و حوصله تمام دفترچه و آزمایش‌ها را خط به خط بررسی کردند و زمان‌بندی مصرف داروها را تغییر دادند. اکنون بعد از یک هفته فشار مادرم کاملاً روی ۱۲.۵ تنظیم شده است. واقعاً سپاسگزارم.",
         helpfulCount: 24,
       },
       {
-        id: 'rev-2',
-        author: 'مهین‌تاج صبوری (۷۴ ساله)',
-        date: '۱ هفته پیش',
+        id: "rev-2",
+        author: "مهین‌تاج صبوری (۷۴ ساله)",
+        date: "۱ هفته پیش",
         rating: 5,
-        type: 'تماس تلفنی',
-        condition: 'نارسایی قلبی',
-        text: 'بسیار پزشک دلسوز و متعهدی هستند. صدای گرم و راهنمایی‌های دقیق ایشان به من آرامش زیادی داد. ویزیت تلفنی بدون هیچ معطلی سر وقت انجام شد.',
+        type: "تماس تلفنی",
+        condition: "نارسایی قلبی",
+        text: "بسیار پزشک دلسوز و متعهدی هستند. صدای گرم و راهنمایی‌های دقیق ایشان به من آرامش زیادی داد. ویزیت تلفنی بدون هیچ معطلی سر وقت انجام شد.",
         helpfulCount: 16,
       },
       {
-        id: 'rev-3',
-        author: 'محمدرضا اخوان',
-        date: '۲ هفته پیش',
+        id: "rev-3",
+        author: "محمدرضا اخوان",
+        date: "۲ هفته پیش",
         rating: 5,
-        type: 'ویزیت حضوری',
-        condition: 'تنظیم داروهای ضد انعقاد',
-        text: 'پدرم بعد از عمل جراحی نیاز به پایش آزمایش INR داشتند. خانم دکتر با دقت تمام دوز وارفارین را مجدداً اصلاح فرمودند تا از هرگونه خونریزی جلوگیری شود.',
+        type: "ویزیت حضوری",
+        condition: "تنظیم داروهای ضد انعقاد",
+        text: "پدرم بعد از عمل جراحی نیاز به پایش آزمایش INR داشتند. خانم دکتر با دقت تمام دوز وارفارین را مجدداً اصلاح فرمودند تا از هرگونه خونریزی جلوگیری شود.",
         helpfulCount: 11,
       },
       {
-        id: 'rev-4',
-        author: 'پروانه میرزایی',
-        date: '۱ ماه پیش',
+        id: "rev-4",
+        author: "پروانه میرزایی",
+        date: "۱ ماه پیش",
         rating: 4,
-        type: 'ویزیت تصویری',
-        condition: 'آریتمی و تپش قلب',
-        text: 'ارتباط تصویری با کیفیت بالا برقرار شد و دکتر تمام پرسش‌های ما را با صبر پاسخ دادند. نسخه الکترونیک بلافاصله در سامانه تامین اجتماعی ثبت شد.',
+        type: "ویزیت تصویری",
+        condition: "آریتمی و تپش قلب",
+        text: "ارتباط تصویری با کیفیت بالا برقرار شد و دکتر تمام پرسش‌های ما را با صبر پاسخ دادند. نسخه الکترونیک بلافاصله در سامانه تامین اجتماعی ثبت شد.",
         helpfulCount: 9,
       },
     ],
   },
-  'doc-2': {
-    id: 'doc-2',
-    name: 'دکتر علیرضا صادقی',
-    title: 'متخصص مغز و اعصاب، آلزایمر و سلامت حافظه',
-    specialty: 'مغز و اعصاب',
-    subSpecialty: 'فلوشیپ اختلالات حافظه، دمانس و بیماری‌های حرکتی کهنسالی',
-    councilCode: 'ن-۷۲۶۵۱',
-    experienceYears: '۱۵ سال سابقه تخصصی',
-    hospital: 'مرکز تحقیقات مغز و اعصاب ایران',
+  "doc-2": {
+    id: "doc-2",
+    name: "دکتر علیرضا صادقی",
+    title: "متخصص مغز و اعصاب، آلزایمر و سلامت حافظه",
+    specialty: "مغز و اعصاب",
+    subSpecialty: "فلوشیپ اختلالات حافظه، دمانس و بیماری‌های حرکتی کهنسالی",
+    councilCode: "ن-۷۲۶۵۱",
+    experienceYears: "۱۵ سال سابقه تخصصی",
+    hospital: "مرکز تحقیقات مغز و اعصاب ایران",
     rating: 4.8,
     ratingCount: 290,
-    consultationCount: '۱,۶۸۰',
-    satisfactionRate: '۹۶٪',
+    consultationCount: "۱,۶۸۰",
+    satisfactionRate: "۹۶٪",
     isOnline: true,
-    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600',
-    bio: 'دکتر علیرضا صادقی از برجسته‌ترین متخصصان نورولوژی در زمینه ارزیابی زودهنگام افت حافظه، پارکینسون و تغییرات رفتاری سالمندان هستند. ایشان روش‌های نوین توانبخشی شناختی و دارودرمانی محافظ اعصاب را جهت ارتقای کیفیت زندگی بیماران و خانواده‌های آنها به کار می‌گیرند.',
+    avatar:
+      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600",
+    bio: "دکتر علیرضا صادقی از برجسته‌ترین متخصصان نورولوژی در زمینه ارزیابی زودهنگام افت حافظه، پارکینسون و تغییرات رفتاری سالمندان هستند. ایشان روش‌های نوین توانبخشی شناختی و دارودرمانی محافظ اعصاب را جهت ارتقای کیفیت زندگی بیماران و خانواده‌های آنها به کار می‌گیرند.",
     education: [
-      'تخصص بیماری‌های مغز و اعصاب (نورولوژی) از دانشگاه علوم پزشکی شهید بهشتی',
-      'دوره پژوهشی پیشگیری از دمانس عروقی، دانشگاه زوریخ',
-      'عضو هیئت علمی انجمن آلزایمر ایران',
+      "تخصص بیماری‌های مغز و اعصاب (نورولوژی) از دانشگاه علوم پزشکی شهید بهشتی",
+      "دوره پژوهشی پیشگیری از دمانس عروقی، دانشگاه زوریخ",
+      "عضو هیئت علمی انجمن آلزایمر ایران",
     ],
     clinics: [
       {
-        name: 'کلینیک مغز و اعصاب بیمارستان سینا',
-        address: 'تهران، میدان حسن‌آباد، خیابان امام خمینی',
-        days: 'شنبه و دوشنبه (صبح)',
+        name: "کلینیک مغز و اعصاب بیمارستان سینا",
+        address: "تهران، میدان حسن‌آباد، خیابان امام خمینی",
+        days: "شنبه و دوشنبه (صبح)",
       },
       {
-        name: 'مرکز تخصصی پایش حافظه پناه',
-        address: 'تهران، خیابان شریعتی، بالاتر از پل رومی',
-        days: 'عصرها (با هماهنگی قبلی)',
+        name: "مرکز تخصصی پایش حافظه پناه",
+        address: "تهران، خیابان شریعتی، بالاتر از پل رومی",
+        days: "عصرها (با هماهنگی قبلی)",
       },
     ],
     focusDiseases: [
-      'تست حافظه و غربالگری',
-      'آلزایمر و دمانس',
-      'پارکینسون و لرزش اندام‌ها',
-      'سرگیجه و عدم تعادل',
-      'اختلالات خواب در دمانس',
+      "تست حافظه و غربالگری",
+      "آلزایمر و دمانس",
+      "پارکینسون و لرزش اندام‌ها",
+      "سرگیجه و عدم تعادل",
+      "اختلالات خواب در دمانس",
     ],
     pricing: {
       video: 340000,
@@ -169,50 +172,51 @@ const DOCTORS_DATABASE = {
     },
     reviews: [
       {
-        id: 'rev-201',
-        author: 'سارا معتمدی',
-        date: '۵ روز پیش',
+        id: "rev-201",
+        author: "سارا معتمدی",
+        date: "۵ روز پیش",
         rating: 5,
-        type: 'ویزیت تصویری',
-        condition: 'تست حافظه و غربالگری',
-        text: 'دکتر صادقی با متانت تست‌های سنجش حافظه را به شکل آنلاین از پدرم گرفتند و برنامه دارویی و تمرینات خانگی بسیار خوبی ارائه دادند.',
+        type: "ویزیت تصویری",
+        condition: "تست حافظه و غربالگری",
+        text: "دکتر صادقی با متانت تست‌های سنجش حافظه را به شکل آنلاین از پدرم گرفتند و برنامه دارویی و تمرینات خانگی بسیار خوبی ارائه دادند.",
         helpfulCount: 18,
       },
     ],
   },
-  'doc-3': {
-    id: 'doc-3',
-    name: 'دکتر بهروز مرادی',
-    title: 'متخصص طب سالمندی و توانبخشی حرکتی مفاصل',
-    specialty: 'طب سالمندی و توانبخشی',
-    subSpecialty: 'مدیریت چنددارویی و پیشگیری از ناتوانی‌های حرکتی',
-    councilCode: 'ن-۵۶۱۹۰',
-    experienceYears: '۲۱ سال سابقه بالینی',
-    hospital: 'مرکز جامع توانبخشی سالمندان',
+  "doc-3": {
+    id: "doc-3",
+    name: "دکتر بهروز مرادی",
+    title: "متخصص طب سالمندی و توانبخشی حرکتی مفاصل",
+    specialty: "طب سالمندی و توانبخشی",
+    subSpecialty: "مدیریت چنددارویی و پیشگیری از ناتوانی‌های حرکتی",
+    councilCode: "ن-۵۶۱۹۰",
+    experienceYears: "۲۱ سال سابقه بالینی",
+    hospital: "مرکز جامع توانبخشی سالمندان",
     rating: 4.9,
     ratingCount: 412,
-    consultationCount: '۲,۸۴۰',
-    satisfactionRate: '۹۹٪',
+    consultationCount: "۲,۸۴۰",
+    satisfactionRate: "۹۹٪",
     isOnline: true,
-    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=600',
-    bio: 'دکتر بهروز مرادی با دو دهه تمرکز منحصربه‌فرد بر سلامت یکپارچه سالمندان، استاد ارزیابی همه‌جانبه بیمار مسن (CGA) هستند. تخصص ایشان در کنترل دردهای مزمن ستون فقرات و زانو و پیشگیری از زمین‌خوردن بیمار است.',
+    avatar:
+      "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=600",
+    bio: "دکتر بهروز مرادی با دو دهه تمرکز منحصربه‌فرد بر سلامت یکپارچه سالمندان، استاد ارزیابی همه‌جانبه بیمار مسن (CGA) هستند. تخصص ایشان در کنترل دردهای مزمن ستون فقرات و زانو و پیشگیری از زمین‌خوردن بیمار است.",
     education: [
-      'تخصص طب فیزیکی، توانبخشی و طب سالمندی',
-      'فلوشیپ بین‌المللی ارگونومی و تحرک در سنین بالا',
+      "تخصص طب فیزیکی، توانبخشی و طب سالمندی",
+      "فلوشیپ بین‌المللی ارگونومی و تحرک در سنین بالا",
     ],
     clinics: [
       {
-        name: 'مرکز جامع توانبخشی و طب سالمندی',
-        address: 'تهران، خیابان کارگر شمالی، بالاتر از جلال آل احمد',
-        days: 'یکشنبه و سه‌شنبه (عصر)',
+        name: "مرکز جامع توانبخشی و طب سالمندی",
+        address: "تهران، خیابان کارگر شمالی، بالاتر از جلال آل احمد",
+        days: "یکشنبه و سه‌شنبه (عصر)",
       },
     ],
     focusDiseases: [
-      'پوکی استخوان',
-      'آرتروز زانو و لگن',
-      'کاهش تعادل و زمین‌خوردن',
-      'تداخل دارویی مزمن',
-      'بی‌اشتهایی و افت وزن سالمند',
+      "پوکی استخوان",
+      "آرتروز زانو و لگن",
+      "کاهش تعادل و زمین‌خوردن",
+      "تداخل دارویی مزمن",
+      "بی‌اشتهایی و افت وزن سالمند",
     ],
     pricing: {
       video: 320000,
@@ -221,13 +225,13 @@ const DOCTORS_DATABASE = {
     },
     reviews: [
       {
-        id: 'rev-301',
-        author: 'فرامرز زندیه',
-        date: '۱ هفته پیش',
+        id: "rev-301",
+        author: "فرامرز زندیه",
+        date: "۱ هفته پیش",
         rating: 5,
-        type: 'ویزیت تصویری',
-        condition: 'پوکی استخوان',
-        text: 'دلسوزترین پزشکی که دیدم. ایشان نه تنها دارو دادند بلکه نکات ایمن‌سازی فضای خانه برای راه رفتن مادرم را آموزش دادند.',
+        type: "ویزیت تصویری",
+        condition: "پوکی استخوان",
+        text: "دلسوزترین پزشکی که دیدم. ایشان نه تنها دارو دادند بلکه نکات ایمن‌سازی فضای خانه برای راه رفتن مادرم را آموزش دادند.",
         helpfulCount: 22,
       },
     ],
@@ -236,37 +240,86 @@ const DOCTORS_DATABASE = {
 
 // Available dates schedule (Persian calendar labels)
 const AVAILABLE_DAYS = [
-  { id: 'day-1', dayName: 'شنبه', dateFormatted: '۱۴ مهر', fullDate: 'شنبه ۱۴ مهر ۱۴۰۵', availableSlots: 6, isToday: true },
-  { id: 'day-2', dayName: 'یکشنبه', dateFormatted: '۱۵ مهر', fullDate: 'یکشنبه ۱۵ مهر ۱۴۰۵', availableSlots: 4, isToday: false },
-  { id: 'day-3', dayName: 'دوشنبه', dateFormatted: '۱۶ مهر', fullDate: 'دوشنبه ۱۶ مهر ۱۴۰۵', availableSlots: 8, isToday: false },
-  { id: 'day-4', dayName: 'سه‌شنبه', dateFormatted: '۱۷ مهر', fullDate: 'سه‌شنبه ۱۷ مهر ۱۴۰۵', availableSlots: 2, isToday: false },
-  { id: 'day-5', dayName: 'چهارشنبه', dateFormatted: '۱۸ مهر', fullDate: 'چهارشنبه ۱۸ مهر ۱۴۰۵', availableSlots: 0, isToday: false },
-  { id: 'day-6', dayName: 'پنجشنبه', dateFormatted: '۱۹ مهر', fullDate: 'پنجشنبه ۱۹ مهر ۱۴۰۵', availableSlots: 5, isToday: false },
-  { id: 'day-7', dayName: 'جمعه', dateFormatted: '۲۰ مهر', fullDate: 'جمعه ۲۰ مهر ۱۴۰۵', availableSlots: 0, isToday: false },
+  {
+    id: "day-1",
+    dayName: "شنبه",
+    dateFormatted: "۱۴ مهر",
+    fullDate: "شنبه ۱۴ مهر ۱۴۰۵",
+    availableSlots: 6,
+    isToday: true,
+  },
+  {
+    id: "day-2",
+    dayName: "یکشنبه",
+    dateFormatted: "۱۵ مهر",
+    fullDate: "یکشنبه ۱۵ مهر ۱۴۰۵",
+    availableSlots: 4,
+    isToday: false,
+  },
+  {
+    id: "day-3",
+    dayName: "دوشنبه",
+    dateFormatted: "۱۶ مهر",
+    fullDate: "دوشنبه ۱۶ مهر ۱۴۰۵",
+    availableSlots: 8,
+    isToday: false,
+  },
+  {
+    id: "day-4",
+    dayName: "سه‌شنبه",
+    dateFormatted: "۱۷ مهر",
+    fullDate: "سه‌شنبه ۱۷ مهر ۱۴۰۵",
+    availableSlots: 2,
+    isToday: false,
+  },
+  {
+    id: "day-5",
+    dayName: "چهارشنبه",
+    dateFormatted: "۱۸ مهر",
+    fullDate: "چهارشنبه ۱۸ مهر ۱۴۰۵",
+    availableSlots: 0,
+    isToday: false,
+  },
+  {
+    id: "day-6",
+    dayName: "پنجشنبه",
+    dateFormatted: "۱۹ مهر",
+    fullDate: "پنجشنبه ۱۹ مهر ۱۴۰۵",
+    availableSlots: 5,
+    isToday: false,
+  },
+  {
+    id: "day-7",
+    dayName: "جمعه",
+    dateFormatted: "۲۰ مهر",
+    fullDate: "جمعه ۲۰ مهر ۱۴۰۵",
+    availableSlots: 0,
+    isToday: false,
+  },
 ];
 
 // Time slots grouped by Morning and Afternoon
 const TIME_SLOTS_DATA = {
   morning: [
-    { time: '۰۹:۳۰', status: 'available' },
-    { time: '۱۰:۱۵', status: 'available' },
-    { time: '۱۱:۰۰', status: 'sold_out' },
-    { time: '۱۱:۴۵', status: 'available' },
+    { time: "۰۹:۳۰", status: "available" },
+    { time: "۱۰:۱۵", status: "available" },
+    { time: "۱۱:۰۰", status: "sold_out" },
+    { time: "۱۱:۴۵", status: "available" },
   ],
   afternoon: [
-    { time: '۱۶:۳۰', status: 'available' },
-    { time: '۱۷:۱۵', status: 'available' },
-    { time: '۱۸:۰۰', status: 'sold_out' },
-    { time: '۱۸:۴۵', status: 'available' },
-    { time: '۱۹:۳۰', status: 'available' },
-    { time: '۲۰:۱۵', status: 'available' },
+    { time: "۱۶:۳۰", status: "available" },
+    { time: "۱۷:۱۵", status: "available" },
+    { time: "۱۸:۰۰", status: "sold_out" },
+    { time: "۱۸:۴۵", status: "available" },
+    { time: "۱۹:۳۰", status: "available" },
+    { time: "۲۰:۱۵", status: "available" },
   ],
 };
 
 export default function DoctorProfilePage({ params }) {
   const router = useRouter();
   const routeParams = useParams();
-  const doctorId = routeParams?.id || params?.id || 'doc-1';
+  const doctorId = routeParams?.id || params?.id || "doc-1";
 
   // Resolve doctor profile from DOCTORS_DATABASE or ALL_DOCTORS
   const doctorProfile = useMemo(() => {
@@ -276,77 +329,83 @@ export default function DoctorProfilePage({ params }) {
     const found = ALL_DOCTORS.find((d) => d.id === doctorId);
     if (found) {
       return {
-        ...DOCTORS_DATABASE['doc-1'],
+        ...DOCTORS_DATABASE["doc-1"],
         ...found,
-        reviews: DOCTORS_DATABASE['doc-1'].reviews,
+        reviews: DOCTORS_DATABASE["doc-1"].reviews,
         clinics: [
           {
             name: found.hospital,
-            address: 'تهران، کلینیک جامع تخصصی سالمندان پناه',
-            days: 'شنبه تا چهارشنبه',
+            address: "تهران، کلینیک جامع تخصصی سالمندان پناه",
+            days: "شنبه تا چهارشنبه",
           },
         ],
       };
     }
-    return DOCTORS_DATABASE['doc-1'];
+    return DOCTORS_DATABASE["doc-1"];
   }, [doctorId]);
 
   // Booking states
-  const [selectedService, setSelectedService] = useState('video'); // 'video' | 'phone' | 'in_person'
+  const [selectedService, setSelectedService] = useState("video"); // 'video' | 'phone' | 'in_person'
   const [selectedDate, setSelectedDate] = useState(AVAILABLE_DAYS[0]);
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState('۱۷:۱۵');
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState("۱۷:۱۵");
   const [isBookmarked, setIsBookmarked] = useState(false);
-  const [activeReviewFilter, setActiveReviewFilter] = useState('all');
+  const [activeReviewFilter, setActiveReviewFilter] = useState("all");
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
-  const [bookingConfirmationModal, setBookingConfirmationModal] = useState(false);
-  const [patientPhoneNumber, setPatientPhoneNumber] = useState('09123456789');
+  const [bookingConfirmationModal, setBookingConfirmationModal] =
+    useState(false);
+  const [patientPhoneNumber, setPatientPhoneNumber] = useState("09123456789");
 
   // Format currency in Persian with Toman unit
   const formatToman = (amount) => {
-    return Number(amount).toLocaleString('fa-IR');
+    return toPersianDigits(Number(amount).toLocaleString("en-US"));
   };
 
   // Service details mapping
   const serviceDetails = {
     video: {
-      title: 'ویزیت تصویری آنلاین',
+      title: "ویزیت تصویری آنلاین",
       icon: Video,
-      duration: '۳۰ دقیقه',
+      duration: "۳۰ دقیقه",
       price: doctorProfile.pricing.video,
-      description: 'ارتباط امن ویدیویی بدون نیاز به نصب نرم‌افزار، مناسب بررسی دقیق وضعیت چهره، تکلم و داروهای سالمند.',
-      badge: 'محبوب‌ترین انتخاب خانواده‌ها',
-      badgeColor: 'text-teal-700 bg-teal-50 border-teal-200',
+      description:
+        "ارتباط امن ویدیویی بدون نیاز به نصب نرم‌افزار، مناسب بررسی دقیق وضعیت چهره، تکلم و داروهای سالمند.",
+      badge: "محبوب‌ترین انتخاب خانواده‌ها",
+      badgeColor: "text-teal-700 bg-teal-50 border-teal-200",
     },
     phone: {
-      title: 'تماس تلفنی مستقیم',
+      title: "تماس تلفنی مستقیم",
       icon: Phone,
-      duration: '۲۰ دقیقه',
+      duration: "۲۰ دقیقه",
       price: doctorProfile.pricing.phone,
-      description: 'پزشک در زمان مشخص مستقیماً با تلفن همراه یا ثابت شما تماس می‌گیرد. مناسب بررسی آزمایش و پیگیری.',
-      badge: 'آسان‌ترین برای سالمند',
-      badgeColor: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+      description:
+        "پزشک در زمان مشخص مستقیماً با تلفن همراه یا ثابت شما تماس می‌گیرد. مناسب بررسی آزمایش و پیگیری.",
+      badge: "آسان‌ترین برای سالمند",
+      badgeColor: "text-emerald-700 bg-emerald-50 border-emerald-200",
     },
     in_person: {
-      title: 'ویزیت حضوری در مطب',
+      title: "ویزیت حضوری در مطب",
       icon: Building2,
-      duration: '۴۵ دقیقه',
+      duration: "۴۵ دقیقه",
       price: doctorProfile.pricing.in_person,
-      description: 'مراجعه حضوری به کلینیک تخصصی با نوبت مشخص و بدون معطلی در سالن انتظار جهت معاینه فیزیکی کامل.',
-      badge: 'معاینه دقیق بالینی',
-      badgeColor: 'text-sky-700 bg-sky-50 border-sky-200',
+      description:
+        "مراجعه حضوری به کلینیک تخصصی با نوبت مشخص و بدون معطلی در سالن انتظار جهت معاینه فیزیکی کامل.",
+      badge: "معاینه دقیق بالینی",
+      badgeColor: "text-sky-700 bg-sky-50 border-sky-200",
     },
   };
 
   // Filtered reviews
   const filteredReviews = useMemo(() => {
-    if (activeReviewFilter === 'all') return doctorProfile.reviews;
-    return doctorProfile.reviews.filter((r) => r.condition === activeReviewFilter);
+    if (activeReviewFilter === "all") return doctorProfile.reviews;
+    return doctorProfile.reviews.filter(
+      (r) => r.condition === activeReviewFilter,
+    );
   }, [doctorProfile.reviews, activeReviewFilter]);
 
   // Handle final checkout / booking trigger
   const handleProceedBooking = () => {
     if (!selectedTimeSlot) {
-      alert('لطفاً یک ساعت ویزیت را انتخاب نمایید.');
+      alert("لطفاً یک ساعت ویزیت را انتخاب نمایید.");
       return;
     }
     setIsSubmittingBooking(true);
@@ -360,17 +419,17 @@ export default function DoctorProfilePage({ params }) {
     <div
       dir="rtl"
       className="text-slate-900 font-sans selection:bg-teal-100 selection:text-teal-900"
-      style={{ fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif" }}
-    >
+      style={{
+        fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif",
+      }}>
       {/* 1. BREADCRUMB & CONTEXTUAL ACTIONS STRIP */}
       <div className="bg-white border-b border-slate-200/80 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => router.push('/')}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-teal-800 transition-colors p-1.5 rounded-lg hover:bg-slate-100"
-            >
+              onClick={() => router.push("/")}
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-teal-800 transition-colors p-1.5 rounded-lg hover:bg-slate-100">
               <ChevronLeft className="w-4 h-4 rotate-180" />
               <span>بازگشت به لیست پزشکان</span>
             </button>
@@ -378,11 +437,15 @@ export default function DoctorProfilePage({ params }) {
             <span className="text-slate-300 hidden sm:inline">/</span>
 
             <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500 font-medium">
-              <a href="/#doctors" className="hover:text-teal-800 transition-colors">
+              <a
+                href="/#doctors"
+                className="hover:text-teal-800 transition-colors">
                 متخصصان {doctorProfile.specialty}
               </a>
               <span>/</span>
-              <span className="text-slate-900 font-bold">{doctorProfile.name}</span>
+              <span className="text-slate-900 font-bold">
+                {doctorProfile.name}
+              </span>
             </div>
           </div>
 
@@ -393,26 +456,29 @@ export default function DoctorProfilePage({ params }) {
               aria-label="نشان کردن پزشک"
               className={`p-2 rounded-xl border transition-all ${
                 isBookmarked
-                  ? 'bg-rose-50 border-rose-200 text-rose-600'
-                  : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-rose-600' : ''}`} />
+                  ? "bg-rose-50 border-rose-200 text-rose-600"
+                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+              }`}>
+              <Bookmark
+                className={`w-4 h-4 ${isBookmarked ? "fill-rose-600" : ""}`}
+              />
             </button>
 
             <button
               type="button"
               onClick={() => {
                 if (navigator.share) {
-                  navigator.share({ title: doctorProfile.name, url: window.location.href });
+                  navigator.share({
+                    title: doctorProfile.name,
+                    url: window.location.href,
+                  });
                 } else {
                   navigator.clipboard.writeText(window.location.href);
-                  alert('لینک صفحه پزشک کپی شد.');
+                  alert("لینک صفحه پزشک کپی شد.");
                 }
               }}
               aria-label="اشتراک‌گذاری پروفایل"
-              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors"
-            >
+              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition-colors">
               <Share2 className="w-4 h-4" />
             </button>
           </div>
@@ -476,7 +542,9 @@ export default function DoctorProfilePage({ params }) {
                     <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
                       <Award className="w-4 h-4 text-amber-500" />
                       <span>کد نظام پزشکی:</span>
-                      <span className="font-mono text-slate-900 font-bold">{doctorProfile.councilCode}</span>
+                      <span className="font-mono text-slate-900 font-bold">
+                        {doctorProfile.councilCode}
+                      </span>
                     </span>
 
                     <span className="text-slate-300">·</span>
@@ -493,10 +561,12 @@ export default function DoctorProfilePage({ params }) {
                 <div className="p-3 rounded-2xl bg-[#fcfcfb] border border-slate-100">
                   <div className="flex items-center justify-center gap-1 text-amber-500 mb-0.5">
                     <Star className="w-4 h-4 fill-amber-400" />
-                    <span className="text-lg sm:text-xl font-black text-slate-900">{doctorProfile.rating}</span>
+                    <span className="text-lg sm:text-xl font-black font-rokh! text-slate-900">
+                      {toPersianDigits(doctorProfile.rating)}
+                    </span>
                   </div>
                   <span className="text-[11px] sm:text-xs text-slate-500 font-medium">
-                    از {doctorProfile.ratingCount} نظر بیماران
+                    از {toPersianDigits(doctorProfile.ratingCount)} نظر بیماران
                   </span>
                 </div>
 
@@ -530,8 +600,7 @@ export default function DoctorProfilePage({ params }) {
                   {doctorProfile.focusDiseases.map((disease) => (
                     <span
                       key={disease}
-                      className="px-3 py-1 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-teal-50 hover:text-teal-900 rounded-xl border border-slate-200/80 transition-colors"
-                    >
+                      className="px-3 py-1 text-xs font-medium text-slate-700 bg-slate-50 hover:bg-teal-50 hover:text-teal-900 rounded-xl border border-slate-200/80 transition-colors">
                       {disease}
                     </span>
                   ))}
@@ -559,7 +628,9 @@ export default function DoctorProfilePage({ params }) {
                 </h3>
                 <ul className="space-y-2">
                   {doctorProfile.education.map((edu, idx) => (
-                    <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+                    <li
+                      key={idx}
+                      className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                       <span>{edu}</span>
                     </li>
@@ -577,9 +648,10 @@ export default function DoctorProfilePage({ params }) {
                   {doctorProfile.clinics.map((clinic, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-1.5"
-                    >
-                      <div className="font-bold text-slate-900 text-sm">{clinic.name}</div>
+                      className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/80 space-y-1.5">
+                      <div className="font-bold text-slate-900 text-sm">
+                        {clinic.name}
+                      </div>
                       <div className="flex items-start gap-1.5 text-xs text-slate-600">
                         <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
                         <span>{clinic.address}</span>
@@ -600,7 +672,8 @@ export default function DoctorProfilePage({ params }) {
                   شیوه ارائه خدمات پزشکی و مشاوره
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500">
-                  شفافیت کامل در مراحل انجام ویزیت برای راحتی و عدم سردرگمی سالمند و خانواده
+                  شفافیت کامل در مراحل انجام ویزیت برای راحتی و عدم سردرگمی
+                  سالمند و خانواده
                 </p>
               </div>
 
@@ -611,9 +684,12 @@ export default function DoctorProfilePage({ params }) {
                     <div className="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center">
                       <Video className="w-5 h-5" />
                     </div>
-                    <div className="font-bold text-slate-900 text-base">ویزیت ویدیویی</div>
+                    <div className="font-bold text-slate-900 text-base">
+                      ویزیت ویدیویی
+                    </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      اتصال مستقیم تصویری از طریق لینک پیامک‌شده روی تلفن همراه یا تبلت.
+                      اتصال مستقیم تصویری از طریق لینک پیامک‌شده روی تلفن همراه
+                      یا تبلت.
                     </p>
                   </div>
                   <div className="pt-3 border-t border-teal-100 text-[11px] text-teal-900 font-semibold space-y-1">
@@ -628,9 +704,12 @@ export default function DoctorProfilePage({ params }) {
                     <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center">
                       <Phone className="w-5 h-5" />
                     </div>
-                    <div className="font-bold text-slate-900 text-base">تماس تلفنی مستقیم</div>
+                    <div className="font-bold text-slate-900 text-base">
+                      تماس تلفنی مستقیم
+                    </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      پزشک راس ساعت انتخابی با شماره ثبت‌شده تماس می‌گیرد؛ مناسب سالمندانی که با اینترنت کار نمی‌کنند.
+                      پزشک راس ساعت انتخابی با شماره ثبت‌شده تماس می‌گیرد؛ مناسب
+                      سالمندانی که با اینترنت کار نمی‌کنند.
                     </p>
                   </div>
                   <div className="pt-3 border-t border-emerald-100 text-[11px] text-emerald-900 font-semibold space-y-1">
@@ -645,9 +724,12 @@ export default function DoctorProfilePage({ params }) {
                     <div className="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center">
                       <Building2 className="w-5 h-5" />
                     </div>
-                    <div className="font-bold text-slate-900 text-base">ویزیت حضوری مطب</div>
+                    <div className="font-bold text-slate-900 text-base">
+                      ویزیت حضوری مطب
+                    </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      نوبت قطعی در درمانگاه جهت انجام معاینات فیزیکی بدون نیاز به صف و انتظار طولانی.
+                      نوبت قطعی در درمانگاه جهت انجام معاینات فیزیکی بدون نیاز
+                      به صف و انتظار طولانی.
                     </p>
                   </div>
                   <div className="pt-3 border-t border-slate-200 text-[11px] text-slate-800 font-semibold space-y-1">
@@ -672,40 +754,56 @@ export default function DoctorProfilePage({ params }) {
 
                 <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 px-3.5 py-1.5 rounded-2xl self-start sm:self-auto">
                   <Star className="w-4 h-4 fill-amber-400 text-amber-500" />
-                  <span className="font-black text-slate-900 text-sm">{doctorProfile.rating}</span>
-                  <span className="text-xs text-slate-600 font-medium">از ۵ (تعداد {doctorProfile.ratingCount})</span>
+                  <span className="font-black text-slate-900 text-sm">
+                    {toPersianDigits(doctorProfile.rating)}
+                  </span>
+                  <span className="text-xs text-slate-600 font-medium">
+                    از ۵ (تعداد {toPersianDigits(doctorProfile.ratingCount)})
+                  </span>
                 </div>
               </div>
 
               {/* Detailed Metrics Breakdown */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60">
                 <div className="space-y-1 text-center sm:text-right">
-                  <div className="text-xs text-slate-600 font-medium">برخورد و شکیبایی پزشک</div>
+                  <div className="text-xs text-slate-600 font-medium">
+                    برخورد و شکیبایی پزشک
+                  </div>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
                       <div className="w-[98%] h-full bg-emerald-500 rounded-full" />
                     </div>
-                    <span className="text-xs font-bold text-slate-800 font-mono">98%</span>
+                    <span className="text-xs font-bold text-slate-800 font-mono">
+                      ۹۸٪
+                    </span>
                   </div>
                 </div>
 
                 <div className="space-y-1 text-center sm:text-right">
-                  <div className="text-xs text-slate-600 font-medium">دقت در بررسی داروها</div>
+                  <div className="text-xs text-slate-600 font-medium">
+                    دقت در بررسی داروها
+                  </div>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
                       <div className="w-[96%] h-full bg-teal-500 rounded-full" />
                     </div>
-                    <span className="text-xs font-bold text-slate-800 font-mono">96%</span>
+                    <span className="text-xs font-bold text-slate-800 font-mono">
+                      ۹۶٪
+                    </span>
                   </div>
                 </div>
 
                 <div className="space-y-1 text-center sm:text-right">
-                  <div className="text-xs text-slate-600 font-medium">نظم در شروع ویزیت</div>
+                  <div className="text-xs text-slate-600 font-medium">
+                    نظم در شروع ویزیت
+                  </div>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
                       <div className="w-[94%] h-full bg-teal-600 rounded-full" />
                     </div>
-                    <span className="text-xs font-bold text-slate-800 font-mono">94%</span>
+                    <span className="text-xs font-bold text-slate-800 font-mono">
+                      ۹۴٪
+                    </span>
                   </div>
                 </div>
               </div>
@@ -714,14 +812,13 @@ export default function DoctorProfilePage({ params }) {
               <div className="flex flex-wrap gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => setActiveReviewFilter('all')}
+                  onClick={() => setActiveReviewFilter("all")}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                    activeReviewFilter === 'all'
-                      ? 'bg-teal-800 text-white shadow-xs'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  }`}
-                >
-                  همه نظرات ({doctorProfile.reviews.length})
+                    activeReviewFilter === "all"
+                      ? "bg-teal-800 text-white shadow-xs"
+                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  }`}>
+                  همه نظرات ({toPersianDigits(doctorProfile.reviews.length)})
                 </button>
 
                 {doctorProfile.focusDiseases.slice(0, 4).map((cond) => (
@@ -731,10 +828,9 @@ export default function DoctorProfilePage({ params }) {
                     onClick={() => setActiveReviewFilter(cond)}
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
                       activeReviewFilter === cond
-                        ? 'bg-teal-800 text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                    }`}
-                  >
+                        ? "bg-teal-800 text-white shadow-xs"
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    }`}>
                     {cond}
                   </button>
                 ))}
@@ -750,15 +846,16 @@ export default function DoctorProfilePage({ params }) {
                   filteredReviews.map((review) => (
                     <div
                       key={review.id}
-                      className="p-5 rounded-2xl bg-white border border-slate-100 shadow-2xs space-y-3"
-                    >
+                      className="p-5 rounded-2xl bg-white border border-slate-100 shadow-2xs space-y-3">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <div className="flex items-center gap-3">
                           <div className="w-9 h-9 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-xs">
                             <User className="w-4 h-4 text-slate-500" />
                           </div>
                           <div>
-                            <div className="font-bold text-slate-900 text-sm">{review.author}</div>
+                            <div className="font-bold text-slate-900 text-sm">
+                              {review.author}
+                            </div>
                             <div className="text-[11px] text-slate-400">
                               {review.type} · {review.date}
                             </div>
@@ -767,7 +864,10 @@ export default function DoctorProfilePage({ params }) {
 
                         <div className="flex items-center gap-1 text-amber-500">
                           {Array.from({ length: review.rating }).map((_, i) => (
-                            <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
+                            <Star
+                              key={i}
+                              className="w-3.5 h-3.5 fill-amber-400"
+                            />
                           ))}
                         </div>
                       </div>
@@ -783,7 +883,9 @@ export default function DoctorProfilePage({ params }) {
 
                         <span className="flex items-center gap-1 text-slate-400">
                           <ThumbsUp className="w-3 h-3" />
-                          <span>{review.helpfulCount} نفر این نظر را مفید دانستند</span>
+                          <span>
+                            {toPersianDigits(review.helpfulCount)} نفر این نظر را مفید دانستند
+                          </span>
                         </span>
                       </div>
                     </div>
@@ -798,14 +900,17 @@ export default function DoctorProfilePage({ params }) {
           {/* ======================================================== */}
           <div className="w-full lg:w-[380px] shrink-0 lg:sticky lg:top-24 max-h-[calc(100vh-120px)] flex flex-col">
             <div className="bg-white rounded-3xl border border-slate-200/90 shadow-lg flex flex-col h-full max-h-[calc(100vh-120px)] overflow-hidden">
-              
               {/* SECTION A: SCROLLABLE UPPER BODY */}
               <div className="flex-1 overflow-y-auto p-5 sm:p-6 pb-2 pr-4 sm:pr-5 space-y-4 no-scrollbar">
                 {/* Widget Header */}
                 <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
                   <div>
-                    <h3 className="text-lg font-black text-slate-900">رزرو نوبت مشاوره</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">انتخاب زمان و شیوه ویزیت</p>
+                    <h3 className="text-lg font-black text-slate-900">
+                      رزرو نوبت مشاوره
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      انتخاب زمان و شیوه ویزیت
+                    </p>
                   </div>
 
                   <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
@@ -821,39 +926,36 @@ export default function DoctorProfilePage({ params }) {
                   <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-2xl">
                     <button
                       type="button"
-                      onClick={() => setSelectedService('video')}
+                      onClick={() => setSelectedService("video")}
                       className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center gap-1 cursor-pointer ${
-                        selectedService === 'video'
-                          ? 'bg-white text-teal-800 shadow-xs border border-slate-200/60'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
+                        selectedService === "video"
+                          ? "bg-white text-teal-800 shadow-xs border border-slate-200/60"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}>
                       <Video className="w-4 h-4" />
                       <span>تصویری</span>
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => setSelectedService('phone')}
+                      onClick={() => setSelectedService("phone")}
                       className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center gap-1 cursor-pointer ${
-                        selectedService === 'phone'
-                          ? 'bg-white text-teal-800 shadow-xs border border-slate-200/60'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
+                        selectedService === "phone"
+                          ? "bg-white text-teal-800 shadow-xs border border-slate-200/60"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}>
                       <Phone className="w-4 h-4" />
                       <span>تلفنی</span>
                     </button>
 
                     <button
                       type="button"
-                      onClick={() => setSelectedService('in_person')}
+                      onClick={() => setSelectedService("in_person")}
                       className={`py-2 px-1 rounded-xl text-xs font-bold transition-all flex flex-col items-center gap-1 cursor-pointer ${
-                        selectedService === 'in_person'
-                          ? 'bg-white text-teal-800 shadow-xs border border-slate-200/60'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
+                        selectedService === "in_person"
+                          ? "bg-white text-teal-800 shadow-xs border border-slate-200/60"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}>
                       <Building2 className="w-4 h-4" />
                       <span>حضوری</span>
                     </button>
@@ -861,10 +963,14 @@ export default function DoctorProfilePage({ params }) {
 
                   {/* Selected Service Badge & Duration */}
                   <div className="pt-1 flex items-center justify-between text-xs">
-                    <span className="font-bold text-slate-800">{serviceDetails[selectedService].title}</span>
+                    <span className="font-bold text-slate-800">
+                      {serviceDetails[selectedService].title}
+                    </span>
                     <span className="inline-flex items-center gap-1 text-slate-500 font-medium text-[11px]">
                       <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      <span>مدت: {serviceDetails[selectedService].duration}</span>
+                      <span>
+                        مدت: {serviceDetails[selectedService].duration}
+                      </span>
                     </span>
                   </div>
                 </div>
@@ -873,7 +979,9 @@ export default function DoctorProfilePage({ params }) {
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-800">
                     <span>انتخاب روز ویزیت:</span>
-                    <span className="text-[11px] text-teal-700 font-semibold">{selectedDate.fullDate}</span>
+                    <span className="text-[11px] text-teal-700 font-semibold">
+                      {selectedDate.fullDate}
+                    </span>
                   </div>
 
                   <div className="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar scroll-smooth">
@@ -889,26 +997,29 @@ export default function DoctorProfilePage({ params }) {
                           onClick={() => setSelectedDate(day)}
                           className={`shrink-0 w-20 py-2.5 rounded-2xl border text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
                             isSelected
-                              ? 'bg-teal-800 border-teal-800 text-white shadow-sm'
+                              ? "bg-teal-800 border-teal-800 text-white shadow-sm"
                               : isFullyBooked
-                              ? 'bg-slate-50 border-slate-200/60 text-slate-400 opacity-60 cursor-not-allowed'
-                              : 'bg-white border-slate-200 text-slate-700 hover:border-teal-600 hover:bg-slate-50'
-                          }`}
-                        >
-                          <span className={`text-[11px] font-medium ${isSelected ? 'text-teal-200' : 'text-slate-500'}`}>
+                                ? "bg-slate-50 border-slate-200/60 text-slate-400 opacity-60 cursor-not-allowed"
+                                : "bg-white border-slate-200 text-slate-700 hover:border-teal-600 hover:bg-slate-50"
+                          }`}>
+                          <span
+                            className={`text-[11px] font-medium ${isSelected ? "text-teal-200" : "text-slate-500"}`}>
                             {day.dayName}
                           </span>
-                          <span className="text-sm font-black tracking-tight">{day.dateFormatted}</span>
+                          <span className="text-sm font-black tracking-tight">
+                            {day.dateFormatted}
+                          </span>
                           <span
                             className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
                               isSelected
-                                ? 'bg-teal-900/60 text-teal-100'
+                                ? "bg-teal-900/60 text-teal-100"
                                 : isFullyBooked
-                                ? 'bg-slate-200 text-slate-500'
-                                : 'bg-teal-50 text-teal-800'
-                            }`}
-                          >
-                            {isFullyBooked ? 'تکمیل' : `${day.availableSlots} نوبت`}
+                                  ? "bg-slate-200 text-slate-500"
+                                  : "bg-teal-50 text-teal-800"
+                            }`}>
+                            {isFullyBooked
+                              ? "تکمیل"
+                              : `${toPersianDigits(day.availableSlots)} نوبت`}
                           </span>
                         </button>
                       );
@@ -928,7 +1039,7 @@ export default function DoctorProfilePage({ params }) {
                     <div className="grid grid-cols-4 gap-2">
                       {TIME_SLOTS_DATA.morning.map((slot) => {
                         const isSelected = selectedTimeSlot === slot.time;
-                        const isSoldOut = slot.status === 'sold_out';
+                        const isSoldOut = slot.status === "sold_out";
 
                         return (
                           <button
@@ -938,12 +1049,11 @@ export default function DoctorProfilePage({ params }) {
                             onClick={() => setSelectedTimeSlot(slot.time)}
                             className={`h-9 rounded-xl text-xs font-bold transition-all font-mono dir-ltr flex items-center justify-center cursor-pointer ${
                               isSelected
-                                ? 'bg-teal-800 text-white shadow-xs ring-2 ring-teal-800/20'
+                                ? "bg-teal-800 text-white shadow-xs ring-2 ring-teal-800/20"
                                 : isSoldOut
-                                ? 'bg-slate-100 text-slate-400 border border-slate-200 line-through cursor-not-allowed'
-                                : 'bg-slate-50 hover:bg-teal-50 text-slate-800 border border-slate-200 hover:border-teal-600'
-                            }`}
-                          >
+                                  ? "bg-slate-100 text-slate-400 border border-slate-200 line-through cursor-not-allowed"
+                                  : "bg-slate-50 hover:bg-teal-50 text-slate-800 border border-slate-200 hover:border-teal-600"
+                            }`}>
                             {slot.time}
                           </button>
                         );
@@ -961,7 +1071,7 @@ export default function DoctorProfilePage({ params }) {
                     <div className="grid grid-cols-3 gap-2">
                       {TIME_SLOTS_DATA.afternoon.map((slot) => {
                         const isSelected = selectedTimeSlot === slot.time;
-                        const isSoldOut = slot.status === 'sold_out';
+                        const isSoldOut = slot.status === "sold_out";
 
                         return (
                           <button
@@ -971,12 +1081,11 @@ export default function DoctorProfilePage({ params }) {
                             onClick={() => setSelectedTimeSlot(slot.time)}
                             className={`h-9 rounded-xl text-xs font-bold transition-all font-mono dir-ltr flex items-center justify-center cursor-pointer ${
                               isSelected
-                                ? 'bg-teal-800 text-white shadow-xs ring-2 ring-teal-800/20'
+                                ? "bg-teal-800 text-white shadow-xs ring-2 ring-teal-800/20"
                                 : isSoldOut
-                                ? 'bg-slate-100 text-slate-400 border border-slate-200 line-through cursor-not-allowed'
-                                : 'bg-slate-50 hover:bg-teal-50 text-slate-800 border border-slate-200 hover:border-teal-600'
-                            }`}
-                          >
+                                  ? "bg-slate-100 text-slate-400 border border-slate-200 line-through cursor-not-allowed"
+                                  : "bg-slate-50 hover:bg-teal-50 text-slate-800 border border-slate-200 hover:border-teal-600"
+                            }`}>
                             {slot.time}
                           </button>
                         );
@@ -991,19 +1100,26 @@ export default function DoctorProfilePage({ params }) {
                 {/* Checkout Summary Box */}
                 <div className="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2">
                   <div className="flex items-center justify-between text-xs text-slate-600">
-                    <span className="truncate">{serviceDetails[selectedService].title}</span>
+                    <span className="truncate">
+                      {serviceDetails[selectedService].title}
+                    </span>
                     <span className="font-bold text-teal-800 text-[11px] shrink-0">
-                      {selectedDate.dayName} {selectedDate.dateFormatted} · {selectedTimeSlot}
+                      {selectedDate.dayName} {selectedDate.dateFormatted} ·{" "}
+                      {selectedTimeSlot}
                     </span>
                   </div>
 
                   <div className="pt-1.5 border-t border-slate-200/70 flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-800">مبلغ قابل پرداخت:</span>
+                    <span className="text-xs font-bold text-slate-800">
+                      مبلغ قابل پرداخت:
+                    </span>
                     <div className="text-right">
                       <span className="text-base sm:text-lg font-black text-slate-900">
                         {formatToman(serviceDetails[selectedService].price)}
                       </span>
-                      <span className="text-xs font-semibold text-slate-500 mr-1">تومان</span>
+                      <span className="text-xs font-semibold text-slate-500 mr-1">
+                        تومان
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1013,8 +1129,7 @@ export default function DoctorProfilePage({ params }) {
                   type="button"
                   onClick={handleProceedBooking}
                   disabled={isSubmittingBooking}
-                  className="w-full h-12 rounded-xl bg-teal-800 hover:bg-teal-900 active:scale-[0.98] text-white font-bold text-sm shadow-md shadow-teal-950/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
+                  className="w-full h-12 rounded-xl bg-teal-800 hover:bg-teal-900 active:scale-[0.98] text-white font-bold text-sm shadow-md shadow-teal-950/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
                   {isSubmittingBooking ? (
                     <div className="flex items-center gap-2 text-white">
                       <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
@@ -1036,7 +1151,6 @@ export default function DoctorProfilePage({ params }) {
                   </span>
                 </div>
               </div>
-
             </div>
           </div>
         </div>
@@ -1051,7 +1165,9 @@ export default function DoctorProfilePage({ params }) {
             </div>
 
             <div className="text-center space-y-1">
-              <h3 className="text-xl font-black text-slate-900">نوبت شما با موفقیت رزرو شد</h3>
+              <h3 className="text-xl font-black text-slate-900">
+                نوبت شما با موفقیت رزرو شد
+              </h3>
               <p className="text-xs text-slate-500">
                 پیامک تایید حاوی لینک اختصاصی اتاق ویزیت به شماره زیر ارسال شد
               </p>
@@ -1061,12 +1177,16 @@ export default function DoctorProfilePage({ params }) {
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5 text-xs">
               <div className="flex justify-between">
                 <span className="text-slate-500">پزشک معالج:</span>
-                <span className="font-bold text-slate-900">{doctorProfile.name}</span>
+                <span className="font-bold text-slate-900">
+                  {doctorProfile.name}
+                </span>
               </div>
 
               <div className="flex justify-between">
                 <span className="text-slate-500">نوع نوبت:</span>
-                <span className="font-bold text-teal-800">{serviceDetails[selectedService].title}</span>
+                <span className="font-bold text-teal-800">
+                  {serviceDetails[selectedService].title}
+                </span>
               </div>
 
               <div className="flex justify-between">
@@ -1078,7 +1198,9 @@ export default function DoctorProfilePage({ params }) {
 
               <div className="flex justify-between">
                 <span className="text-slate-500">شماره ثبت شده:</span>
-                <span className="font-mono text-slate-900 font-bold">{patientPhoneNumber}</span>
+                <span className="font-mono text-slate-900 font-bold">
+                  {toPersianDigits(patientPhoneNumber)}
+                </span>
               </div>
 
               <div className="flex justify-between border-t border-slate-200 pt-2 text-slate-900">
@@ -1092,7 +1214,8 @@ export default function DoctorProfilePage({ params }) {
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200/70 text-[11px] text-amber-900 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <span>
-                ۱۰ دقیقه پیش از ساعت مقرر، پیامک یادآوری صوتی و متنی به منظور همراهی سالمند گرامی ارسال خواهد شد.
+                ۱۰ دقیقه پیش از ساعت مقرر، پیامک یادآوری صوتی و متنی به منظور
+                همراهی سالمند گرامی ارسال خواهد شد.
               </span>
             </div>
 
@@ -1101,18 +1224,16 @@ export default function DoctorProfilePage({ params }) {
                 type="button"
                 onClick={() => {
                   setBookingConfirmationModal(false);
-                  router.push('/patient/dashboard');
+                  router.push("/patient/dashboard");
                 }}
-                className="w-full h-11 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold transition-colors cursor-pointer"
-              >
+                className="w-full h-11 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold transition-colors cursor-pointer">
                 مشاهده نوبت در داشبورد بیمار
               </button>
 
               <button
                 type="button"
                 onClick={() => setBookingConfirmationModal(false)}
-                className="w-full h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
-              >
+                className="w-full h-11 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
                 بستن و ماندن در صفحه
               </button>
             </div>

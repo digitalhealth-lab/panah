@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import DoctorMegaMenu from '../../src/components/layout/DoctorMegaMenu.jsx';
 import { DOCTOR_CATEGORIES } from '../../src/data/categories.js';
+import { toPersianDigits } from '../../src/utils/formatters';
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -190,7 +191,7 @@ export default function Navbar() {
                   <span>دسته‌بندی تخصص‌های پزشکان</span>
                 </span>
                 <span className="text-[10px] bg-teal-100 text-teal-800 font-semibold px-2 py-0.5 rounded-full">
-                  {DOCTOR_CATEGORIES.length} تخصص
+                  {toPersianDigits(DOCTOR_CATEGORIES.length)} تخصص
                 </span>
               </div>
 
@@ -211,7 +212,7 @@ export default function Navbar() {
                         </div>
                         <div className="flex items-center gap-2 text-slate-400">
                           <span className="text-[10px] font-medium text-slate-500">
-                            {cat.subcategories.length} زیردسته
+                            {toPersianDigits(cat.subcategories.length)} زیردسته
                           </span>
                           <ChevronDown
                             className={`w-3.5 h-3.5 transition-transform ${
@@ -255,7 +256,7 @@ export default function Navbar() {
                             >
                               <span>{sub.title}</span>
                               <span className="text-[9px] text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded">
-                                {sub.count}
+                                {toPersianDigits(sub.count)}
                               </span>
                             </button>
                           ))}

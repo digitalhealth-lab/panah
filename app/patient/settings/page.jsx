@@ -26,7 +26,7 @@ export default function PatientSettingsPage() {
           </div>
           <div>
             <h3 className="text-lg font-black text-slate-900">حاج احمد رضایی</h3>
-            <p className="text-xs text-slate-500 mt-0.5">شماره پرونده سلامت: PN-88402 • شماره تماس: ۰۹۱۲۳۴۵۶۷۸۹</p>
+            <p className="text-xs text-slate-500 mt-0.5">شماره پرونده سلامت: PN-۸۸۴۰۲ • شماره تماس: ۰۹۱۲۳۴۵۶۷۸۹</p>
           </div>
         </div>
 

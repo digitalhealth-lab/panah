@@ -23,6 +23,7 @@ import {
   Activity,
   HeartPulse,
 } from 'lucide-react';
+import { toPersianDigits } from '@/src/utils/formatters';
 
 /**
  * Mock Comprehensive Drug Database for Geriatric & General Telemedicine
@@ -394,10 +395,10 @@ export default function DoctorPrescriptionsPage() {
                   {patient.name}
                 </h3>
                 <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200/60">
-                  {patient.gender} • {patient.age} ساله
+                  {patient.gender} • {toPersianDigits(patient.age)} ساله
                 </span>
                 <span className="text-xs font-bold text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-lg border border-teal-100">
-                  وزن: {patient.weight} کیلوگرم
+                  وزن: {toPersianDigits(patient.weight)} کیلوگرم
                 </span>
                 <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-lg border border-slate-200/60">
                   گروه خون: {patient.bloodType}
@@ -640,7 +641,7 @@ export default function DoctorPrescriptionsPage() {
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                       >
-                        {val}
+                        {toPersianDigits(val)}
                       </button>
                     ))}
                   </div>
@@ -736,7 +737,7 @@ export default function DoctorPrescriptionsPage() {
               </div>
               <div>
                 <h3 className="text-base font-black text-slate-900">
-                  اقلام نسخه جاری ({prescriptionItems.length})
+                  اقلام نسخه جاری ({toPersianDigits(prescriptionItems.length)})
                 </h3>
               </div>
             </div>
@@ -802,7 +803,7 @@ export default function DoctorPrescriptionsPage() {
                     </span>
                     <span className="text-slate-400">•</span>
                     <span className="text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">
-                      تعداد: {item.quantity} {item.form}
+                      تعداد: {toPersianDigits(item.quantity)} {item.form}
                     </span>
                   </div>
 
@@ -838,7 +839,7 @@ export default function DoctorPrescriptionsPage() {
                 <span>بررسی خودکار تداخلات: تداخل بحرانی ثبت نشد</span>
               </div>
               <span className="text-[11px] text-emerald-700 font-mono">
-                {prescriptionItems.length} قلم دارو
+                {toPersianDigits(prescriptionItems.length)} قلم دارو
               </span>
             </div>
           )}
@@ -906,7 +907,7 @@ export default function DoctorPrescriptionsPage() {
             <div className="space-y-2 text-xs text-slate-600 bg-teal-50/50 p-3.5 rounded-2xl border border-teal-100">
               <div className="flex items-center justify-between font-bold">
                 <span>تعداد اقلام ثبت‌شده:</span>
-                <span>{prescriptionItems.length} قلم دارو</span>
+                <span>{toPersianDigits(prescriptionItems.length)} قلم دارو</span>
               </div>
               <div className="flex items-center justify-between">
                 <span>پزشک معالج:</span>

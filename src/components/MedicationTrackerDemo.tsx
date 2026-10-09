@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pill, CheckCircle2, Clock, Volume2, Sparkles, AlertCircle, RotateCcw } from 'lucide-react';
 import { MOCK_MEDICATIONS, Medication } from '../data/mockData';
 import { playGentleReminderSound, playSuccessChime } from '../utils/audio';
+import { toPersianDigits } from '../utils/formatters';
 
 export const MedicationTrackerDemo: React.FC = () => {
   const [medications, setMedications] = useState<Medication[]>(MOCK_MEDICATIONS);
@@ -65,11 +66,11 @@ export const MedicationTrackerDemo: React.FC = () => {
               <div className="text-right">
                 <div className="text-xs text-slate-500 font-medium">میزان پایبندی امروز</div>
                 <div className="text-2xl sm:text-3xl font-black text-teal-800">
-                  {adherencePercent}٪
+                  {toPersianDigits(adherencePercent)}٪
                 </div>
               </div>
               <div className="w-12 h-12 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center font-bold">
-                {takenCount}/{medications.length}
+                {toPersianDigits(takenCount)}/{toPersianDigits(medications.length)}
               </div>
             </div>
           </div>

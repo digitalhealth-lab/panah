@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import { ALL_DOCTORS } from "../../src/data/doctorsData.js";
 import { DOCTOR_CATEGORIES } from "../../src/data/categories.js";
+import { toPersianDigits } from "../../src/utils/formatters";
 
 // Specialty icon mapping with custom color styles
 const SPECIALTY_META = {
@@ -171,7 +172,7 @@ export default function DoctorsListPage() {
 
   // Format currency in Persian with Toman
   const formatToman = (amount) => {
-    return Number(amount).toLocaleString("fa-IR");
+    return toPersianDigits(Number(amount).toLocaleString("en-US"));
   };
 
   // Active category definition
@@ -414,7 +415,7 @@ export default function DoctorsListPage() {
             <div className="flex items-center gap-3 sm:gap-4 shrink-0 bg-white/80 backdrop-blur-xs p-2.5 rounded-2xl border border-slate-200/70 shadow-2xs">
               <div className="px-3.5 py-2 text-center border-l border-slate-100">
                 <div className="text-base sm:text-lg font-black text-teal-800">
-                  {ALL_DOCTORS.length} پزشک
+                  {toPersianDigits(ALL_DOCTORS.length)} پزشک
                 </div>
                 <div className="text-[11px] text-slate-600 font-medium">
                   متخصص تایید شده
@@ -480,7 +481,7 @@ export default function DoctorsListPage() {
                   onClick={() => setMobileFilterDrawerOpen(true)}
                   className="lg:hidden flex items-center gap-2 py-3.5 px-4 bg-teal-50 border border-teal-200 text-teal-800 font-bold rounded-xl text-sm shrink-0">
                   <SlidersHorizontal className="w-4 h-4" />
-                  <span>فیلترها ({activeFiltersCount})</span>
+                  <span>فیلترها ({toPersianDigits(activeFiltersCount)})</span>
                 </button>
               </div>
             </div>
@@ -579,7 +580,7 @@ export default function DoctorsListPage() {
                     ? "bg-white/20 text-white"
                     : "bg-slate-100 text-slate-600"
                 }`}>
-                {ALL_DOCTORS.length}
+                {toPersianDigits(ALL_DOCTORS.length)}
               </span>
             </div>
             <div>
@@ -640,7 +641,7 @@ export default function DoctorsListPage() {
                         ? "bg-white/20 text-white"
                         : "bg-slate-100 text-slate-600"
                     }`}>
-                    {doctorCount}
+                    {toPersianDigits(doctorCount)}
                   </span>
                 </div>
                 <div>
@@ -675,11 +676,11 @@ export default function DoctorsListPage() {
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}>
                 همه (
-                {
+                {toPersianDigits(
                   ALL_DOCTORS.filter(
                     (d) => d.category === currentCategoryObj.id,
-                  ).length
-                }
+                  ).length,
+                )}
                 )
               </button>
               {currentCategoryObj.subcategories.map((sub) => (
@@ -728,7 +729,7 @@ export default function DoctorsListPage() {
                   </span>
                   {activeFiltersCount > 0 && (
                     <span className="w-5 h-5 rounded-full bg-teal-100 text-teal-800 text-xs font-bold flex items-center justify-center">
-                      {activeFiltersCount}
+                      {toPersianDigits(activeFiltersCount)}
                     </span>
                   )}
                 </div>
@@ -911,7 +912,7 @@ export default function DoctorsListPage() {
             <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-black text-slate-900">
-                  {filteredDoctors.length} پزشک متخصص
+                  {toPersianDigits(filteredDoctors.length)} پزشک متخصص
                 </span>
                 <span className="text-xs text-slate-600">
                   {selectedCategory !== "all"
@@ -1012,7 +1013,7 @@ export default function DoctorsListPage() {
                               </h3>
                               <span
                                 className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${meta.badgeBg}`}>
-                                {doctors.length} پزشک فعال
+                                {toPersianDigits(doctors.length)} پزشک فعال
                               </span>
                             </div>
                             <p className="text-xs text-slate-600 mt-1 line-clamp-1">
@@ -1298,7 +1299,7 @@ export default function DoctorsListPage() {
               type="button"
               onClick={() => setMobileFilterDrawerOpen(false)}
               className="w-full py-3 rounded-xl bg-teal-800 text-white font-bold text-xs mt-6">
-              مشاهده نتایج ({filteredDoctors.length})
+              مشاهده نتایج ({toPersianDigits(filteredDoctors.length)})
             </button>
           </div>
         </div>
@@ -1344,9 +1345,9 @@ function DoctorCard({ doctor, formatToman, onQuickBook }) {
               {/* Rating */}
               <div className="flex items-center gap-1 shrink-0 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200/60 text-xs font-bold text-amber-900">
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                <span>{doctor.rating}</span>
+                <span>{toPersianDigits(doctor.rating)}</span>
                 <span className="text-[10px] text-amber-700/80 hidden sm:inline">
-                  ({doctor.ratingCount})
+                  ({toPersianDigits(doctor.ratingCount)})
                 </span>
               </div>
             </div>
@@ -1381,7 +1382,7 @@ function DoctorCard({ doctor, formatToman, onQuickBook }) {
           ))}
           {doctor.focusDiseases.length > 3 && (
             <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-400">
-              +{doctor.focusDiseases.length - 3} مورد دیگر
+              +{toPersianDigits(doctor.focusDiseases.length - 3)} مورد دیگر
             </span>
           )}
         </div>

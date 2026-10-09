@@ -10,6 +10,7 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { MOCK_PATIENT, MOCK_DOCTOR } from '../data/mockData';
+import { toPersianDigits } from '../utils/formatters';
 
 interface SeniorHeroProps {
   onOpenPatientPortal: () => void;
@@ -105,7 +106,7 @@ export const SeniorHero: React.FC<SeniorHeroProps> = ({
                 <div className="text-left">
                   <div className="text-xs text-slate-500">پایبندی این هفته</div>
                   <div className="text-base font-black text-emerald-700">
-                    {MOCK_PATIENT.adherenceRate}٪ عالی
+                    {toPersianDigits(MOCK_PATIENT.adherenceRate)}٪ عالی
                   </div>
                 </div>
               </div>

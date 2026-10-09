@@ -17,6 +17,7 @@ import {
   CalendarCheck,
 } from 'lucide-react';
 import { DOCTOR_CATEGORIES, POPULAR_SPECIALTY_TAGS } from '../../data/categories.js';
+import { toPersianDigits } from '../../utils/formatters';
 
 const ICON_MAP = {
   Activity,
@@ -136,7 +137,7 @@ export default function DoctorMegaMenu({ onClose }) {
                         )}
                       </div>
                       <div className="text-[11px] text-slate-400 truncate mt-0.5 font-normal">
-                        {cat.subcategories.length} زیرشاخه تخصصی
+                        {toPersianDigits(cat.subcategories.length)} زیرشاخه تخصصی
                       </div>
                     </div>
                   </div>
@@ -237,7 +238,7 @@ export default function DoctorMegaMenu({ onClose }) {
                         </div>
                         
                         <div className="flex items-center gap-1 shrink-0 text-[10px] text-slate-500 font-medium bg-white px-2 py-0.5 rounded-md border border-slate-100 group-hover:border-teal-100">
-                          <span>{sub.count} پزشک</span>
+                          <span>{toPersianDigits(sub.count)} پزشک</span>
                           <ChevronLeft className="w-3 h-3 text-slate-400 group-hover:text-teal-700 group-hover:-translate-x-0.5 transition-transform" />
                         </div>
                       </div>

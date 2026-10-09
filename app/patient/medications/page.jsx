@@ -17,6 +17,7 @@ import {
   AlertCircle,
   XCircle,
 } from 'lucide-react';
+import { toPersianDigits } from '@/src/utils/formatters';
 
 /**
  * Initial Medications Mock Data for Elderly Patient Today's Schedule
@@ -181,21 +182,21 @@ export default function PatientMedicationsPage() {
                   </span>
                 ) : (
                   <span>
-                    {takenCount} از {totalCount} دارو مصرف شده است
+                    {toPersianDigits(takenCount)} از {toPersianDigits(totalCount)} دارو مصرف شده است
                   </span>
                 )}
               </div>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
                 {isAllTaken
                   ? 'شما تمام قرص‌های تجویز شده برای امروز را سر وقت مصرف کردید.'
-                  : `${totalCount - takenCount} داروی دیگر برای امروز باقی مانده است.`}
+                  : `${toPersianDigits(totalCount - takenCount)} داروی دیگر برای امروز باقی مانده است.`}
               </p>
             </div>
           </div>
 
           <div className="text-left sm:text-right self-end sm:self-auto">
             <span className="text-2xl font-black font-mono text-emerald-700">
-              {progressPercent}٪
+              {toPersianDigits(progressPercent)}٪
             </span>
             <span className="text-xs text-slate-400 block font-sans">تکمیل برنامه</span>
           </div>
@@ -238,7 +239,7 @@ export default function PatientMedicationsPage() {
                 </div>
 
                 <span className={`text-xs font-bold px-3 py-1 rounded-full border ${section.bgBadge}`}>
-                  {sectionTakenCount} از {sectionMeds.length} مصرف شد
+                  {toPersianDigits(sectionTakenCount)} از {toPersianDigits(sectionMeds.length)} مصرف شد
                 </span>
               </div>
 

@@ -13,6 +13,7 @@ import {
   Filter,
 } from 'lucide-react';
 import { MOCK_ARTICLES } from '../../src/data/articlesData';
+import { toPersianDigits } from '@/src/utils/formatters';
 
 const CATEGORIES = [
   'همه دسته‌ها',
@@ -103,7 +104,7 @@ export default function ArticlesListPage() {
         {/* Articles Grid */}
         <div className="space-y-4">
           <div className="flex items-center justify-between text-xs text-slate-500 font-bold px-1">
-            <span>نمایش {filteredArticles.length} مقاله آموزشی</span>
+            <span>نمایش {toPersianDigits(filteredArticles.length)} مقاله آموزشی</span>
             <span className="text-emerald-700 flex items-center gap-1 font-semibold">
               <ShieldCheck className="w-4 h-4" />
               <span>تمام مقالات دارای تاییدیه علمی هستند</span>

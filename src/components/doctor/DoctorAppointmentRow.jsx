@@ -18,6 +18,7 @@ import {
   subscribeToMeetingUpdates,
   getDoctorJitsiRoomUrl,
 } from '../../utils/meetingService';
+import { toPersianDigits } from '../../utils/formatters';
 
 /**
  * DoctorAppointmentRow Component
@@ -101,7 +102,7 @@ export default function DoctorAppointmentRow({ appointment }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="text-sm font-bold text-slate-900 truncate">
-                {appointment.patientName} ({appointment.patientAge} ساله)
+                {appointment.patientName} ({toPersianDigits(appointment.patientAge)} ساله)
               </span>
               {isInProgress && (
                 <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100 flex items-center gap-1">
