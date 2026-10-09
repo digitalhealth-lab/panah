@@ -19,7 +19,10 @@ export const SeniorNavbar: React.FC<NavbarProps> = ({
   onSelectPortal,
 }) => {
   return (
-    <>
+    <div
+      className="font-rokh"
+      style={{ fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif" }}
+    >
       {/* Accessible Top Banner */}
       <div
         className={`px-4 py-2 border-b text-xs sm:text-sm transition-colors ${
@@ -181,6 +184,6 @@ export const SeniorNavbar: React.FC<NavbarProps> = ({
           </div>
         </div>
       </header>
-    </>
+    </div>
   );
 };

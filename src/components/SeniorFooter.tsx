@@ -7,7 +7,10 @@ interface FooterProps {
 
 export const SeniorFooter: React.FC<FooterProps> = ({ onSelectPortal }) => {
   return (
-    <footer className="bg-slate-900 text-slate-200 py-14 border-t border-slate-800">
+    <footer
+      className="bg-slate-900 text-slate-200 py-14 border-t border-slate-800 font-rokh"
+      style={{ fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif" }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-slate-800">
           <div className="md:col-span-2 space-y-4">

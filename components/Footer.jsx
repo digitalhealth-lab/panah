@@ -25,7 +25,11 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="bg-slate-900 text-slate-400 pt-16 pb-6 border-t border-slate-800" dir="rtl">
+    <footer
+      className="bg-slate-900 text-slate-400 pt-16 pb-6 border-t border-slate-800 font-rokh"
+      dir="rtl"
+      style={{ fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif" }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* 4-Column Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">

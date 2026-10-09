@@ -29,6 +29,7 @@ import {
   PhoneCall,
   User,
 } from 'lucide-react';
+import { ALL_DOCTORS } from '../../../src/data/doctorsData.js';
 
 // Comprehensive database of doctor profiles
 const DOCTORS_DATABASE = {
@@ -267,9 +268,27 @@ export default function DoctorProfilePage({ params }) {
   const routeParams = useParams();
   const doctorId = routeParams?.id || params?.id || 'doc-1';
 
-  // Fallback to doc-1 if requested doctor not directly in DB
+  // Resolve doctor profile from DOCTORS_DATABASE or ALL_DOCTORS
   const doctorProfile = useMemo(() => {
-    return DOCTORS_DATABASE[doctorId] || DOCTORS_DATABASE['doc-1'];
+    if (DOCTORS_DATABASE[doctorId]) {
+      return DOCTORS_DATABASE[doctorId];
+    }
+    const found = ALL_DOCTORS.find((d) => d.id === doctorId);
+    if (found) {
+      return {
+        ...DOCTORS_DATABASE['doc-1'],
+        ...found,
+        reviews: DOCTORS_DATABASE['doc-1'].reviews,
+        clinics: [
+          {
+            name: found.hospital,
+            address: 'تهران، کلینیک جامع تخصصی سالمندان پناه',
+            days: 'شنبه تا چهارشنبه',
+          },
+        ],
+      };
+    }
+    return DOCTORS_DATABASE['doc-1'];
   }, [doctorId]);
 
   // Booking states
@@ -968,7 +987,7 @@ export default function DoctorProfilePage({ params }) {
               </div>
 
               {/* SECTION B: ALWAYS-VISIBLE STICKY FOOTER */}
-              <div className="sticky bottom-0 z-10 bg-white p-5 pt-3.5 border-t border-slate-150 shadow-[0_-8px_16px_rgba(0,0,0,0.03)] rounded-b-3xl space-y-3">
+              <div className="sticky bottom-0 z-10 bg-white p-5 pt-3.5 border-t border-slate-200/70 shadow-[0_-8px_16px_rgba(0,0,0,0.03)] rounded-b-3xl space-y-3">
                 {/* Checkout Summary Box */}
                 <div className="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2">
                   <div className="flex items-center justify-between text-xs text-slate-600">

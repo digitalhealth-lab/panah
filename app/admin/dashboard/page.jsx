@@ -7,92 +7,143 @@ import {
   Activity,
   Server,
   Settings,
-  LogOut,
-  ArrowRight,
   CheckCircle2,
+  Stethoscope,
+  TrendingUp,
+  CreditCard,
+  AlertTriangle,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export default function AdminDashboard() {
   return (
-    <div dir="rtl" className="min-h-screen bg-slate-50 text-slate-800">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-150 px-4 sm:px-8 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold">
-            <ShieldAlert className="w-5 h-5 text-emerald-400" />
+    <div className="space-y-6 font-rokh text-slate-900">
+      {/* 1. Server & System Health Banner */}
+      <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-xl">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold border border-emerald-500/30">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span>وضعیت سرورها: پایدار و بدون وقفه (Latency: 28ms)</span>
           </div>
-          <div>
-            <div className="text-sm sm:text-base font-black text-slate-900">
-              مرکز مدیریت پلتفرم پناه
-            </div>
-            <div className="text-[11px] text-slate-500">
-              مدیر ارشد سامانه سلامت هوشمند
-            </div>
+          <h2 className="text-xl sm:text-2xl font-black">
+            داشبورد مانیتورینگ و مدیریت کلان سامانه پناه
+          </h2>
+          <p className="text-slate-400 text-sm max-w-xl leading-relaxed">
+            نظارت زنده بر ویزیت‌های تصویری آنلاین، احراز هویت پزشکان، تسویه‌حساب‌های مالی و پایداری شبکه توزیع پیامک OTP.
+          </p>
+        </div>
+
+        <Link
+          to="/admin/analytics"
+          className="h-11 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-sm shrink-0 self-stretch sm:self-auto justify-center cursor-pointer"
+        >
+          <span>مشاهده گزارش‌های تحلیلی</span>
+        </Link>
+      </div>
+
+      {/* 2. System KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+          <div className="flex items-center justify-between text-xs text-slate-400 font-bold mb-1.5">
+            <span>اتاق‌های ویزیت فعال هم‌اکنون</span>
+            <Activity className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-slate-900">۲۴ اتاق</div>
+          <div className="text-[11px] text-emerald-600 font-medium mt-1">اتصال پایدار WebRTC بدون قطعی</div>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+          <div className="flex items-center justify-between text-xs text-slate-400 font-bold mb-1.5">
+            <span>پزشکان آنلاین</span>
+            <Stethoscope className="w-4 h-4 text-indigo-600" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-slate-900">۱۸ متخصص</div>
+          <div className="text-[11px] text-slate-500 font-medium mt-1">از مجموع ۴۸ پزشک تاییدشده</div>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+          <div className="flex items-center justify-between text-xs text-slate-400 font-bold mb-1.5">
+            <span>کاربران جدید امروز</span>
+            <Users className="w-4 h-4 text-blue-600" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-slate-900">+۱۴۵ نفر</div>
+          <div className="text-[11px] text-indigo-600 font-medium mt-1">نرخ تبدیل ۹۴٪ کد پیامکی</div>
+        </div>
+
+        <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
+          <div className="flex items-center justify-between text-xs text-slate-400 font-bold mb-1.5">
+            <span>پایداری سرور پیامک</span>
+            <Server className="w-4 h-4 text-teal-600" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-black text-emerald-600">۹۹.۸٪</div>
+          <div className="text-[11px] text-slate-500 font-medium mt-1">میانگین ارسال: ۲.۸ ثانیه</div>
+        </div>
+      </div>
+
+      {/* 3. Pending Actions & Urgent Alerts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Pending Doctor Approvals */}
+        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+              <Stethoscope className="w-5 h-5 text-indigo-600" />
+              <span>پزشکان در انتظار تایید مدارک</span>
+            </h3>
+            <span className="text-xs text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full font-bold">
+              ۳ پرونده جدید
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {[
+              { name: 'دکتر کامران شریفی', spec: 'فوق‌تخصص مغز و اعصاب سالمندان', code: 'نظام پزشکی: ۷۷۱۰۲', time: '۱ ساعت پیش' },
+              { name: 'دکتر فرشته انصاری', spec: 'متخصص چشم‌پزشکی و آب مروارید', code: 'نظام پزشکی: ۹۹۴۰۳', time: '۳ ساعت پیش' },
+            ].map((doc, idx) => (
+              <div key={idx} className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-bold text-slate-900">{doc.name}</div>
+                  <div className="text-xs text-slate-500 mt-0.5">{doc.spec} • {doc.code}</div>
+                </div>
+                <button
+                  type="button"
+                  className="h-9 px-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                >
+                  بررسی مدارک
+                </button>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <a
-            href="/"
-            className="text-xs font-bold text-slate-600 hover:text-teal-800 px-3 py-1.5 rounded-lg border border-slate-200 transition-colors"
-          >
-            صفحه اصلی
-          </a>
-          <a
-            href="/login"
-            className="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-            title="خروج"
-          >
-            <LogOut className="w-4 h-4" />
-          </a>
-        </div>
-      </header>
+        {/* System Health Logs */}
+        <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5 text-indigo-600" />
+              <span>گزارش رویدادهای زنده سیستم</span>
+            </h3>
+            <span className="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full font-bold">
+              امنیت برقرار
+            </span>
+          </div>
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-        <div className="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-xl">
-          <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold mb-3 border border-emerald-500/30">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>وضعیت سرورها: پایدار و با کمترین تاخیر (Latency: 28ms)</span>
-            </div>
-            <h1 className="text-2xl font-black">داشبورد مانیتورینگ و مدیریت کل</h1>
-            <p className="text-slate-400 text-sm mt-1 max-w-xl">
-              نظارت بر ویزیت‌های زنده، تایید هویت پزشکان جدید و مدیریت ظرفیت اتاق‌های مشاوره تصویری.
-            </p>
-          </div>
-          <a
-            href="/"
-            className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition-colors"
-          >
-            بازگشت به سایت
-          </a>
-        </div>
-
-        {/* System KPIs */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-slate-150 shadow-sm">
-            <div className="text-xs text-slate-400 font-bold mb-1">ویزیت‌های فعال هم‌اکنون</div>
-            <div className="text-3xl font-black text-teal-800">۲۴ اتاق</div>
-            <div className="text-[11px] text-emerald-600 font-medium mt-1">اتصال پایدار WebRTC</div>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-150 shadow-sm">
-            <div className="text-xs text-slate-400 font-bold mb-1">پزشکان آنلاین</div>
-            <div className="text-3xl font-black text-slate-900">۱۸ متخصص</div>
-            <div className="text-[11px] text-slate-500 font-medium mt-1">از مجموع ۴۸ پزشک تاییدشده</div>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-150 shadow-sm">
-            <div className="text-xs text-slate-400 font-bold mb-1">کاربران ثبت‌نامی امروز</div>
-            <div className="text-3xl font-black text-slate-900">+۱۴۵ نفر</div>
-            <div className="text-[11px] text-teal-700 font-medium mt-1">نرخ تبدیل ۹۴٪ کد پیامکی</div>
-          </div>
-          <div className="bg-white p-5 rounded-2xl border border-slate-150 shadow-sm">
-            <div className="text-xs text-slate-400 font-bold mb-1">پایداری پیامک OTP</div>
-            <div className="text-3xl font-black text-emerald-600">۹۹.۸٪</div>
-            <div className="text-[11px] text-slate-500 font-medium mt-1">میانگین ارسال: ۳.۲ ثانیه</div>
+          <div className="space-y-3">
+            {[
+              { title: 'بکاپ خودکار پایگاه داده با موفقیت ایجاد شد', time: '۱۰ دقیقه پیش', status: 'تایید' },
+              { title: 'اتصال درگاه پرداخت بانکی بدون خطا بررسی شد', time: '۳۰ دقیقه پیش', status: 'تایید' },
+              { title: 'گواهی امنیتی SSL تجدید و همگام‌سازی شد', time: '۲ ساعت پیش', status: 'تایید' },
+            ].map((log, idx) => (
+              <div key={idx} className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100 flex items-center justify-between text-xs">
+                <div className="flex items-center gap-2 text-slate-700 font-medium">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{log.title}</span>
+                </div>
+                <span className="text-slate-400 shrink-0">{log.time}</span>
+              </div>
+            ))}
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

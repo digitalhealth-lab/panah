@@ -22,6 +22,28 @@ export interface Doctor {
   rating: number;
 }
 
+export type AppointmentStatus = 'upcoming' | 'in-progress' | 'completed' | 'cancelled';
+
+export interface Appointment {
+  id: string;
+  doctorId: string;
+  doctorName: string;
+  doctorSpecialty: string;
+  doctorAvatar: string;
+  doctorMedicalCode: string;
+  patientId: string;
+  patientName: string;
+  patientAge: number;
+  patientAvatar?: string;
+  date: string;
+  time: string;
+  type: 'video' | 'phone';
+  typeTitle: string;
+  reason: string;
+  meetLink: string;
+  status: AppointmentStatus;
+}
+
 export interface PatientProfile {
   id: string;
   fullName: string;
@@ -99,6 +121,63 @@ export const MOCK_MEDICATIONS: Medication[] = [
     instructions: 'یک ساعت بعد از صرف شام',
     taken: false,
     colorTag: 'indigo',
+  },
+];
+
+export const MOCK_APPOINTMENTS: Appointment[] = [
+  {
+    id: 'apt-001',
+    doctorId: 'doc-001',
+    doctorName: 'دکتر مریم رضایی',
+    doctorSpecialty: 'فوق‌تخصص بیماری‌های قلب و عروق سالمندان',
+    doctorAvatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    doctorMedicalCode: '۴۴۲۹۱',
+    patientId: 'pt-001',
+    patientName: 'حاج احمد رضایی',
+    patientAge: 74,
+    date: 'امروز - ۲۴ مهر ۱۴۰۵',
+    time: '۱۷:۰۰',
+    type: 'video',
+    typeTitle: 'ویزیت تصویری مستقیم',
+    reason: 'پایش فشار خون و بررسی تداخل داروی لوزارتان',
+    meetLink: 'https://meet.jit.si/Panah-Doctor-doc-001',
+    status: 'in-progress',
+  },
+  {
+    id: 'apt-002',
+    doctorId: 'doc-001',
+    doctorName: 'دکتر مریم رضایی',
+    doctorSpecialty: 'فوق‌تخصص بیماری‌های قلب و عروق سالمندان',
+    doctorAvatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    doctorMedicalCode: '۴۴۲۹۱',
+    patientId: 'pt-002',
+    patientName: 'زهرا سادات حسینی',
+    patientAge: 68,
+    date: 'امروز - ۲۴ مهر ۱۴۰۵',
+    time: '۱۸:۱۵',
+    type: 'phone',
+    typeTitle: 'مشاوره تلفنی فوری',
+    reason: 'بررسی آزمایش خون جدید و کنترل سرگیجه صبحگاهی',
+    meetLink: 'https://meet.jit.si/Panah-Doctor-doc-001',
+    status: 'upcoming',
+  },
+  {
+    id: 'apt-003',
+    doctorId: 'doc-001',
+    doctorName: 'دکتر مریم رضایی',
+    doctorSpecialty: 'فوق‌تخصص بیماری‌های قلب و عروق سالمندان',
+    doctorAvatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    doctorMedicalCode: '۴۴۲۹۱',
+    patientId: 'pt-003',
+    patientName: 'غلامحسین کمالی',
+    patientAge: 81,
+    date: 'دیروز - ۲۳ مهر ۱۴۰۵',
+    time: '۱۹:۳۰',
+    type: 'video',
+    typeTitle: 'ویزیت تصویری تکمیلی',
+    reason: 'پایش عملکرد قلب پس از تغییر دوز متفورمین',
+    meetLink: 'https://meet.jit.si/Panah-Doctor-doc-001',
+    status: 'completed',
   },
 ];
 

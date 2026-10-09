@@ -26,15 +26,19 @@ import {
   Activity,
   HeartPulse,
   MapPin,
+  Sparkles,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { DOCTOR_CATEGORIES } from '../src/data/categories.js';
+import { MOCK_ARTICLES } from '../src/data/articlesData.js';
 
 const CATEGORIES = [
   { id: 'all', label: 'همه متخصصان' },
-  { id: 'cardiology', label: 'قلب و عروق سالمندان' },
-  { id: 'neurology', label: 'مغز، اعصاب و حافظه' },
-  { id: 'geriatrics', label: 'طب سالمندی و مفاصل' },
-  { id: 'endocrinology', label: 'دیابت و غدد' },
-  { id: 'psychiatry', label: 'روانپزشکی و آرامش خواب' },
+  ...DOCTOR_CATEGORIES.map((cat) => ({
+    id: cat.id,
+    label: cat.title,
+    subcategories: cat.subcategories,
+  })),
 ];
 
 const DOCTORS = [
@@ -182,70 +186,63 @@ const DOCTORS = [
     bio: 'انجام تست‌های تشخیصی حافظه، درمان سردردهای دوران کهولت و کنترل لرزش دست.',
     focusDiseases: ['تست حافظه', 'افت شناخت', 'فراموشی سالمندان', 'سردرد مزمن', 'آلزایمر'],
   },
+  {
+    id: 'doc-9',
+    name: 'دکتر محمدرضا باقری',
+    specialty: 'متخصص جراحی ارتوپدی، تعویض مفصل و ستون فقرات',
+    category: 'orthopedics',
+    categoryLabel: 'ارتوپدی و سلامت مفاصل',
+    councilCode: 'ن-۵۲۳۰۱',
+    hospital: 'بیمارستان شفا یحیاییان',
+    rating: 4.9,
+    consultationCount: '۲,۴۵۰',
+    isOnline: true,
+    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400',
+    avatarUrl: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400',
+    nextAvailableSlot: 'امروز، ۱۸:۰۰',
+    consultationTypes: ['ویزیت تصویری', 'حضوری'],
+    bio: 'فوق‌تخصص تعویض مفصل زانو و لگن، درمان تنگی کانال نخاعی و پوکی استخوان پیشرفته در کهنسالان.',
+    focusDiseases: ['آرتروز زانو', 'پوکی استخوان', 'کمردرد', 'تعویض مفصل', 'تنگی کانال نخاعی'],
+  },
+  {
+    id: 'doc-10',
+    name: 'دکتر مسعود خسروی',
+    specialty: 'متخصص جراحی کلیه، مجاری ادراری و پروستات',
+    category: 'urology-nephrology',
+    categoryLabel: 'کلیه، مجاری ادراری و پروستات',
+    councilCode: 'ن-۶۷۸۴۰',
+    hospital: 'بیمارستان سینا تهران',
+    rating: 4.8,
+    consultationCount: '۱,۶۲۰',
+    isOnline: true,
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400',
+    avatarUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400',
+    nextAvailableSlot: 'فردا، ۱۱:۰۰',
+    consultationTypes: ['ویزیت تصویری', 'تلفنی'],
+    bio: 'درمان غیرجراحی بزرگی خوش‌خیم پروستات (BPH)، پایش نارسایی کلیوی و رفع بی‌اختیاری ادراری سالمندان.',
+    focusDiseases: ['پروستات', 'بی‌اختیاری', 'سنگ کلیه', 'عفونت ادراری', 'کراتینین بالا'],
+  },
+  {
+    id: 'doc-11',
+    name: 'دکتر هما دانشور',
+    specialty: 'فوق‌تخصص چشم‌پزشکی و جراحی آب مروارید سالمندان',
+    category: 'ophthalmology-ent',
+    categoryLabel: 'چشم، گوش، حلق و شنوایی',
+    councilCode: 'ن-۸۱۴۹۲',
+    hospital: 'بیمارستان چشم‌پزشکی فارابی',
+    rating: 4.9,
+    consultationCount: '۱,۸۷۰',
+    isOnline: false,
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    nextAvailableSlot: 'امروز، ۲۱:۰۰',
+    consultationTypes: ['ویزیت تصویری'],
+    bio: 'ارزیابی فشار چشم (گلوکوم)، تشخیص آب مروارید و مراقبت از لکه زرد شبکیه در دیابت کهنسالی.',
+    focusDiseases: ['آب مروارید', 'فشار چشم', 'پیرچشمی', 'ماکولا', 'خشکی چشم'],
+  },
 ];
 
-const mockArticles = [
-  {
-    id: 'article-1',
-    title: 'راهنمای جامع کنترل و پایش فشار خون در سالمندان',
-    excerpt: 'توصیه‌های کاربردی متخصصان قلب جهت مدیریت نوسانات فشار خون، پایش روزانه، کاهش مصرف نمک و انتخاب رژیم غذایی بهینه.',
-    category: 'قلب و عروق',
-    date: '۱۲ مهر ۱۴۰۵',
-    readTime: '۵ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&q=80&w=600',
-    tags: ['فشار خون', 'قلب و عروق', 'نمک', 'رژیم غذایی'],
-  },
-  {
-    id: 'article-2',
-    title: 'چگونه با تمرینات ذهنی روزانه از آلزایمر پیشگیری کنیم؟',
-    excerpt: 'راهکارهای علمی و ساده برای تقویت حافظه، تعاملات اجتماعی مستمر و انجام بازی‌های فکری جهت پیشگیری از زوال عقل در سنین کهنسالی.',
-    category: 'سلامت روان',
-    date: '۸ مهر ۱۴۰۵',
-    readTime: '۴ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=600',
-    tags: ['آلزایمر', 'تست حافظه', 'مغز و اعصاب', 'تمرین ذهنی'],
-  },
-  {
-    id: 'article-3',
-    title: 'تغذیه اصولی و رژیم غذایی مناسب برای بیماران دیابتی',
-    excerpt: 'آشنایی با غذاهای با شاخص گلیسمی پایین، زمان‌بندی دقیق میان‌وعده‌ها و ترفندهای عملی تثبیت قند خون سالمندان بدون حس محرومیت.',
-    category: 'تغذیه و دیابت',
-    date: '۳ مهر ۱۴۰۵',
-    readTime: '۶ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&q=80&w=600',
-    tags: ['دیابت', 'قند خون', 'تغذیه سالمند', 'انسولین'],
-  },
-  {
-    id: 'article-4',
-    title: 'پیشگیری و مهار پوکی استخوان و آرتروز زانو در کهنسالی',
-    excerpt: 'ورزش‌های سبک تعادلی، مصرف کلسیم و ویتامین D، و راهکارهای محافظت از مفاصل در برابر ساییدگی برای سالمندان فعال.',
-    category: 'طب سالمندی و مفاصل',
-    date: '۲۸ شهریور ۱۴۰۵',
-    readTime: '۵ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&q=80&w=600',
-    tags: ['پوکی استخوان', 'درد مفاصل', 'آرتروز', 'ویتامین D'],
-  },
-  {
-    id: 'article-5',
-    title: 'راهنمای تست حافظه و نشانه‌های زودهنگام زوال عقل',
-    excerpt: 'تفاوت فراموشی‌های طبیعی با آلزایمر، زمان مراجعه به متخصص مغز و اعصاب و بررسی تست‌های غربالگری بالینی شناختی.',
-    category: 'مغز و اعصاب',
-    date: '۲۲ شهریور ۱۴۰۵',
-    readTime: '۷ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=600',
-    tags: ['تست حافظه', 'فراموشی', 'آلزایمر', 'غربالگری'],
-  },
-  {
-    id: 'article-6',
-    title: 'بهترین برنامه مدیریت و جلوگیری از تداخل دارویی در سنین بالا',
-    excerpt: 'نکات کلیدی برای سالمندانی که همزمان بیش از ۵ دارو مصرف می‌کنند و چگونگی مشورت آنلاین با متخصص برای تنظیم دوز داروها.',
-    category: 'بیماری‌های داخلی',
-    date: '۱۵ شهریور ۱۴۰۵',
-    readTime: '۴ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&q=80&w=600',
-    tags: ['تداخل دارویی', 'تنظیم دوز', 'قرص قلب', 'پزشک داخلی'],
-  },
-];
+const mockArticles = MOCK_ARTICLES;
 
 const TRENDING_SEARCHES = ['دیابت سالمندان', 'تست حافظه', 'پوکی استخوان', 'فشار خون', 'تداخل دارویی', 'آرتروز زانو'];
 
@@ -264,6 +261,7 @@ const MOCK_SEARCH_CONDITIONS = [
 
 export default function LandingPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedSubcategoryQuery, setSelectedSubcategoryQuery] = useState('');
   const sliderRef = useRef(null);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
@@ -283,6 +281,28 @@ export default function LandingPage() {
 
   // Specialties dropdown in Navbar
   const [isSpecialtiesDropdownOpen, setIsSpecialtiesDropdownOpen] = useState(false);
+
+  // Listen to URL query params (e.g. from Mega Menu ?cat=cardiology&sub=فشار+خون)
+  useEffect(() => {
+    const handleLocationChange = () => {
+      if (typeof window === 'undefined') return;
+      const params = new URLSearchParams(window.location.search);
+      const catParam = params.get('cat');
+      const subParam = params.get('sub');
+
+      if (catParam) {
+        setSelectedCategory(catParam);
+      }
+      if (subParam) {
+        setSelectedSubcategoryQuery(subParam);
+        setDoctorFilterQuery(subParam);
+      }
+    };
+
+    handleLocationChange();
+    window.addEventListener('popstate', handleLocationChange);
+    return () => window.removeEventListener('popstate', handleLocationChange);
+  }, []);
 
   // Global keyboard shortcut (⌘ K / Ctrl + K)
   useEffect(() => {
@@ -462,7 +482,7 @@ export default function LandingPage() {
                 بدون نیاز به رفت وآمد یا صف مطب؛ تنها با وارد کردن شماره همراه، در چند دقیقه با بهترین پزشکان متخصص به صورت ویدیویی گفتگو کنید.
               </p>
 
-              <div ref={searchContainerRef} className="relative z-50 w-full max-w-xl mx-auto my-4">
+              <div ref={searchContainerRef} className="relative w-full max-w-xl mx-auto my-4">
                 {/* Search Bar Capsule Wrapper */}
                 <div className="relative flex items-center h-12 w-full bg-white rounded-full border border-slate-200/90 px-3.5 shadow-sm transition-all duration-200">
                   
@@ -596,7 +616,7 @@ export default function LandingPage() {
                                   const el = document.getElementById('doctors');
                                   if (el) el.scrollIntoView({ behavior: 'smooth' });
                                 }}
-                                className="px-2.5 py-1 text-xs text-slate-600 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-lg border border-slate-150 transition-colors cursor-pointer"
+                                className="px-2.5 py-1 text-xs text-slate-600 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-lg border border-slate-200/80 transition-colors cursor-pointer"
                               >
                                 {cat.label}
                               </button>
@@ -950,9 +970,13 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="text-xs text-slate-500 font-medium bg-white px-3.5 py-1.5 rounded-full border border-slate-200/80 shadow-2xs self-start sm:self-auto">
-              {filteredDoctors.length} پزشک آماده ویزیت
-            </div>
+            <Link
+              to="/doctors"
+              className="text-xs text-teal-800 hover:text-teal-900 font-bold bg-white hover:bg-teal-50 px-4 py-2 rounded-full border border-teal-200 shadow-2xs self-start sm:self-auto flex items-center gap-1.5 transition-colors"
+            >
+              <span>مشاهده فهرست کامل و تفکیک تخصص‌ها</span>
+              <ArrowLeft className="w-3.5 h-3.5" />
+            </Link>
           </div>
 
           {/* Controls: Category Filter Tabs and In-Line Local Search */}
@@ -972,7 +996,11 @@ export default function LandingPage() {
                     <button
                       key={cat.id}
                       type="button"
-                      onClick={() => setSelectedCategory(cat.id)}
+                      onClick={() => {
+                        setSelectedCategory(cat.id);
+                        setSelectedSubcategoryQuery('');
+                        setDoctorFilterQuery('');
+                      }}
                       className={`h-10 px-4 rounded-full text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 border shrink-0 cursor-pointer ${
                         isActive
                           ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
@@ -993,14 +1021,20 @@ export default function LandingPage() {
               <input
                 type="text"
                 value={doctorFilterQuery}
-                onChange={(e) => setDoctorFilterQuery(e.target.value)}
+                onChange={(e) => {
+                  setDoctorFilterQuery(e.target.value);
+                  setSelectedSubcategoryQuery('');
+                }}
                 placeholder="جستجوی سریع پزشک یا تخصص..."
                 className="w-full h-10 pr-9.5 pl-9 text-xs sm:text-sm rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-teal-700 focus:ring-1 focus:ring-teal-700 transition-all shadow-2xs"
               />
               {doctorFilterQuery && (
                 <button
                   type="button"
-                  onClick={() => setDoctorFilterQuery('')}
+                  onClick={() => {
+                    setDoctorFilterQuery('');
+                    setSelectedSubcategoryQuery('');
+                  }}
                   className="absolute left-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-md transition-colors cursor-pointer"
                   title="پاک کردن جستجو"
                 >
@@ -1009,6 +1043,68 @@ export default function LandingPage() {
               )}
             </div>
           </div>
+
+          {/* Subcategories Filter Chips (Shown when a specific category with subcategories is active) */}
+          {selectedCategory !== 'all' && (
+            <div className="mb-6 p-3.5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex flex-wrap items-center gap-2 animate-in fade-in duration-200">
+              <span className="text-xs font-bold text-slate-600 flex items-center gap-1.5 ml-2">
+                <Sparkles className="w-3.5 h-3.5 text-teal-700" />
+                <span>زیرشاخه‌های تخصصی:</span>
+              </span>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedSubcategoryQuery('');
+                  setDoctorFilterQuery('');
+                }}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
+                  !doctorFilterQuery && !selectedSubcategoryQuery
+                    ? 'bg-teal-50 text-teal-800 border-teal-200'
+                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                همه زیردسته‌ها
+              </button>
+
+              {DOCTOR_CATEGORIES.find((c) => c.id === selectedCategory)?.subcategories.map((sub) => {
+                const queryText = sub.filterQuery || sub.title;
+                const isSubActive =
+                  doctorFilterQuery.toLowerCase() === queryText.toLowerCase() ||
+                  selectedSubcategoryQuery.toLowerCase() === queryText.toLowerCase();
+
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => {
+                      if (isSubActive) {
+                        setDoctorFilterQuery('');
+                        setSelectedSubcategoryQuery('');
+                      } else {
+                        setDoctorFilterQuery(queryText);
+                        setSelectedSubcategoryQuery(queryText);
+                      }
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer border ${
+                      isSubActive
+                        ? 'bg-teal-700 text-white border-teal-700 shadow-2xs'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-teal-200 hover:bg-teal-50/50'
+                    }`}
+                  >
+                    <span>{sub.title}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.2 rounded-md ${
+                        isSubActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500'
+                      }`}
+                    >
+                      {sub.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Slider Container with Floating Circular Navigation Buttons on Extreme Left and Right */}
           <div className="relative group">
@@ -1160,6 +1256,17 @@ export default function LandingPage() {
               </div>
             </div>
           )}
+
+          {/* View All Doctors Button */}
+          <div className="mt-8 text-center">
+            <Link
+              to="/doctors"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white border border-teal-200/90 hover:bg-teal-50 text-teal-800 text-xs sm:text-sm font-black shadow-2xs hover:shadow-sm hover:border-teal-300 transition-all group"
+            >
+              <span>مشاهده فهرست جامع تمام پزشکان، جستجو و تفکیک تخصص‌ها</span>
+              <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -1181,20 +1288,21 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <a
-              href="#articles"
+            <Link
+              to="/articles"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-teal-800 hover:text-teal-900 transition-colors group cursor-pointer"
             >
               <span>مشاهده همه مقالات</span>
               <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            </a>
+            </Link>
           </div>
 
           {/* Articles Responsive Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {mockArticles.map((article) => (
-              <article
+              <Link
                 key={article.id}
+                to={`/articles/${article.id}`}
                 className="bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.07)] hover:-translate-y-1 transition-all duration-300 overflow-hidden group flex flex-col cursor-pointer"
               >
                 {/* Image Wrapper */}
@@ -1241,19 +1349,19 @@ export default function LandingPage() {
                     <span className="text-[11px] text-slate-400">راهنمای بالینی</span>
                   </div>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
 
           {/* Mobile View All Button */}
           <div className="mt-8 text-center sm:hidden">
-            <a
-              href="#articles"
+            <Link
+              to="/articles"
               className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs"
             >
               <span>مشاهده همه مقالات سلامت</span>
               <ChevronLeft className="w-4 h-4" />
-            </a>
+            </Link>
           </div>
         </div>
       </section>

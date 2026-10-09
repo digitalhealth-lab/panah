@@ -5,11 +5,12 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: '/panah/',
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
-        'next/navigation': path.resolve(__dirname, './src/shims/next-navigation.ts'),
+        '@': path.resolve(import.meta.dirname, '.'),
+        'next/navigation': path.resolve(import.meta.dirname, './src/shims/next-navigation.ts'),
       },
     },
     server: {
