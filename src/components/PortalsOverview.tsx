@@ -31,8 +31,8 @@ export const PortalsOverview: React.FC<PortalsOverviewProps> = ({ onSelectPortal
             سه درگاه تخصصی متناسب با نیاز هر کاربر
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
-            از ساده‌ترین و خلوت‌ترین رابط کاربری برای پدربزرگ و مادربزرگ گرفته تا
-            داشبورد بالینی پیشرفته برای پزشک معالج و ابزارهای نظارتی برای خانواده.
+            از رابط کاربری درشت‌خط و دسترس‌پذیر برای سالمند گرامی تا
+            داشبورد بالینی پیشرفته برای پزشک معالج و ابزارهای راهبری کل برای مدیر سامانه.
           </p>
         </div>
 
@@ -146,7 +146,7 @@ export const PortalsOverview: React.FC<PortalsOverviewProps> = ({ onSelectPortal
             </div>
           </div>
 
-          {/* 3. ADMIN & GUARDIAN PORTAL */}
+          {/* 3. ADMIN PORTAL */}
           <div className="rounded-3xl bg-white border-2 border-slate-200 p-7 sm:p-8 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
             <div className="absolute top-0 right-0 left-0 h-2.5 bg-slate-800"></div>
 
@@ -156,34 +156,34 @@ export const PortalsOverview: React.FC<PortalsOverviewProps> = ({ onSelectPortal
                   <Shield className="w-8 h-8" />
                 </div>
                 <span className="text-xs font-bold text-slate-800 bg-slate-100 px-3 py-1 rounded-lg border border-slate-300">
-                  درگاه مدیر و خانواده
+                  درگاه مدیر سامانه
                 </span>
               </div>
 
               <div>
-                <h3 className="text-2xl font-black text-slate-900 mb-2">پنل مدیریت و سرپرست</h3>
+                <h3 className="text-2xl font-black text-slate-900 mb-2">پنل مدیریت و راهبری</h3>
                 <p className="text-slate-600 text-sm leading-relaxed">
-                  داشبورد جامع نظارتی برای فرزندان و مدیران سیستم جهت اطمینان از سلامت پدر و مادر،
-                  بررسی لاگ‌های تماس و هشدارهای پیامکی.
+                  داشبورد جامع نظارتی برای مدیران کل سامانه جهت پایش کیفیت خدمات،
+                  مدیریت دسترسی‌ها، بررسی لاگ‌های ارتباطی و تحلیل شاخص‌های پلتفرم.
                 </p>
               </div>
 
               <div className="space-y-2.5 pt-2 border-t border-slate-100">
                 <div className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="w-4 h-4 text-slate-800 shrink-0 mt-0.5" />
-                  <span>دریافت پیامک فوری در صورت فراموشی مصرف قرص</span>
+                  <span>پایش مداوم گزارش‌های سلامت و پایبندی دارویی سالمندان</span>
                 </div>
                 <div className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="w-4 h-4 text-slate-800 shrink-0 mt-0.5" />
-                  <span>رزرو و هماهنگی نوبت ویزیت تصویری توسط فرزندان</span>
+                  <span>مدیریت مدارک نظام پزشکی و فعال‌سازی دسترسی پزشکان</span>
                 </div>
                 <div className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="w-4 h-4 text-slate-800 shrink-0 mt-0.5" />
-                  <span>پایش مداوم گزارش‌های فشار خون و ضربان قلب</span>
+                  <span>نظارت بر اتاق‌های ویزیت تصویری و پایداری شبکه</span>
                 </div>
                 <div className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="w-4 h-4 text-slate-800 shrink-0 mt-0.5" />
-                  <span>ارتباط مستقیم با مرکز پشتیبانی شبانه‌روزی</span>
+                  <span>رسیدگی به تیکت‌های پشتیبانی و تنظیمات کلان سامانه</span>
                 </div>
               </div>
             </div>

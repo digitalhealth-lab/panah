@@ -107,9 +107,9 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                   <Shield className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="font-black text-lg text-slate-900">سرپرست خانواده / مدیر</div>
+                  <div className="font-black text-lg text-slate-900">مدیر سامانه</div>
                   <div className="text-xs text-slate-500 mt-1">
-                    پایش والدین، هشدارهای پیامکی و مدیریت ویزیت‌ها
+                    راهبری کل، پایش لاگ‌ها، مدیریت کاربران و ویزیت‌ها
                   </div>
                 </div>
               </button>
@@ -133,7 +133,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                 </div>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-600">همراه معرفی‌شده:</span>
+                <span className="text-xs text-slate-600">مخاطب اضطراری:</span>
                 <span className="text-xs font-bold text-slate-900">
                   {MOCK_PATIENT.emergencyContact.name}
                 </span>

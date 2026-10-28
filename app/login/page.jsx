@@ -1,26 +1,46 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   Loader2,
-  ShieldCheck,
   Phone,
   KeyRound,
   CheckCircle2,
   ArrowLeft,
+  Heart,
+  Stethoscope,
+  Shield,
+  FlaskConical,
+  X,
+  ChevronLeft,
 } from 'lucide-react';
 import { toPersianDigits } from '@/src/utils/formatters';
-
-// Mock user directory mapping phone numbers to roles and profiles
-const MOCK_USERS = {
-  '09121111111': { role: 'doctor', name: 'دکتر علیرضا صادقی' },
-  '09999999999': { role: 'admin', name: 'مدیر کل سامانه' },
-};
+import { setSession, TEST_PROFILES } from '@/src/utils/auth';
 
 export default function LoginPage() {
   const router = useRouter();
+
+  // Safe React Router navigate
+  let navigate = null;
+  try {
+    navigate = useNavigate();
+  } catch {
+    navigate = null;
+  }
+
+  // Navigation redirect helper
+  const navigateTo = (destination) => {
+    if (typeof navigate === 'function') {
+      navigate(destination);
+    } else if (router?.push) {
+      router.push(destination);
+    } else if (typeof window !== 'undefined') {
+      window.location.href = `${import.meta.env.BASE_URL}${destination.replace(/^\//, '')}`;
+    }
+  };
 
   // Step state: 'phone' or 'otp'
   const [step, setStep] = useState('phone');
@@ -33,8 +53,12 @@ export default function LoginPage() {
   // Loading & status states
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('در حال انتقال به پیشخوان کاربری...');
   const [resendCountdown, setResendCountdown] = useState(60);
   const [canResend, setCanResend] = useState(false);
+
+  // Test Roles Modal state
+  const [isTestModalOpen, setIsTestModalOpen] = useState(false);
 
   // References for OTP auto-advance inputs
   const otpRefs = [
@@ -44,6 +68,12 @@ export default function LoginPage() {
     useRef(null),
   ];
   const phoneInputRef = useRef(null);
+
+  // Reliable navigation handler for returning to homepage
+  const handleGoHome = (e) => {
+    if (e) e.preventDefault();
+    navigateTo('/');
+  };
 
   // Focus management on step change
   useEffect(() => {
@@ -108,20 +138,17 @@ export default function LoginPage() {
 
   // Step 2: Handle OTP digit input with auto-advance
   const handleOtpChange = (index, value) => {
-    // Only accept numeric digits
     const cleanedValue = value.replace(/\D/g, '');
-
-    // Handle single character
     const newOtp = [...otp];
     newOtp[index] = cleanedValue.slice(-1);
     setOtp(newOtp);
 
-    // Auto-advance to the next input if a digit was entered
+    // Auto-advance to next input
     if (cleanedValue && index < 3) {
       otpRefs[index + 1]?.current?.focus();
     }
 
-    // Auto-submit if all 4 digits are completed
+    // Auto-submit if completed
     if (cleanedValue && index === 3) {
       const fullCode = newOtp.join('');
       if (fullCode.length === 4) {
@@ -134,7 +161,6 @@ export default function LoginPage() {
   const handleOtpKeyDown = (index, e) => {
     if (e.key === 'Backspace') {
       if (!otp[index] && index > 0) {
-        // Current input is already empty, focus and clear the previous one
         otpRefs[index - 1]?.current?.focus();
         const newOtp = [...otp];
         newOtp[index - 1] = '';
@@ -181,39 +207,76 @@ export default function LoginPage() {
 
     setIsLoading(true);
 
-    // Simulate 1-second verification and authentication delay
     setTimeout(() => {
       setIsLoading(false);
       setIsSuccess(true);
 
       const cleanedPhone = phoneNumber.trim();
-      const matchedUser = MOCK_USERS[cleanedPhone];
-      const role = matchedUser ? matchedUser.role : 'patient';
 
-      // Redirect based on role
-      setTimeout(() => {
-        if (role === 'doctor') {
-          router.push('/doctor/dashboard');
-        } else if (role === 'admin') {
-          router.push('/admin/dashboard');
-        } else {
-          router.push('/patient/dashboard');
-        }
-      }, 500);
-    }, 1000);
+      // Check against mock test accounts
+      let matchedProfile = null;
+      if (cleanedPhone === TEST_PROFILES.patient.phone) {
+        matchedProfile = TEST_PROFILES.patient;
+      } else if (cleanedPhone === TEST_PROFILES.doctor.phone) {
+        matchedProfile = TEST_PROFILES.doctor;
+      } else if (cleanedPhone === TEST_PROFILES.admin.phone) {
+        matchedProfile = TEST_PROFILES.admin;
+      }
+
+      if (matchedProfile) {
+        setSession({
+          isLoggedIn: true,
+          name: matchedProfile.name,
+          role: matchedProfile.role,
+          phone: matchedProfile.phone,
+          avatar: matchedProfile.avatar,
+        });
+        setSuccessMessage(`در حال انتقال به ${matchedProfile.subtitle}...`);
+        setTimeout(() => {
+          navigateTo(matchedProfile.destination);
+        }, 500);
+      } else {
+        // Generic patient user
+        const genericUser = {
+          isLoggedIn: true,
+          name: 'کاربر گرامی (بیمار)',
+          role: 'patient',
+          phone: cleanedPhone,
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200',
+        };
+        setSession(genericUser);
+        setSuccessMessage('در حال انتقال به پنل بیمار...');
+        setTimeout(() => {
+          navigateTo('/patient/dashboard');
+        }, 500);
+      }
+    }, 800);
+  };
+
+  // Quick instant login via Test Profile modal
+  const handleInstantLoginAsTestProfile = (roleKey) => {
+    const profile = TEST_PROFILES[roleKey];
+    setIsTestModalOpen(false);
+    setIsSuccess(true);
+    setSuccessMessage(`در حال ورود به عنوان ${profile.title}...`);
+
+    setSession({
+      isLoggedIn: true,
+      name: profile.name,
+      role: profile.role,
+      phone: profile.phone,
+      avatar: profile.avatar,
+    });
+
+    setTimeout(() => {
+      navigateTo(profile.destination);
+    }, 400);
   };
 
   // Handle manual OTP form submit
   const handleOtpSubmit = (e) => {
     e.preventDefault();
     verifyOtpCode(otp.join(''));
-  };
-
-  // Quick filler for testing mock accounts
-  const handleQuickFill = (presetPhone) => {
-    setPhoneNumber(presetPhone);
-    setPhoneError('');
-    phoneInputRef.current?.focus();
   };
 
   // Resend code action
@@ -229,23 +292,31 @@ export default function LoginPage() {
     <div dir="rtl" className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       {/* Background Ambience */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/4 -right-24 w-96 h-96 bg-teal-100/50 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 -left-24 w-96 h-96 bg-emerald-100/40 rounded-full blur-3xl" />
+        <div className="absolute top-1/4 -right-24 w-96 h-96 bg-emerald-100/50 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 -left-24 w-96 h-96 bg-teal-100/40 rounded-full blur-3xl" />
       </div>
 
       {/* Main Login Card */}
-      <div className="relative z-10 bg-white w-full max-w-md p-8 rounded-3xl shadow-[0_16px_40px_rgba(0,0,0,0.06)] border border-slate-100">
-        
+      <div className="relative z-10 bg-white w-full max-w-md p-7 sm:p-9 rounded-3xl shadow-[0_16px_40px_rgba(0,0,0,0.06)] border border-slate-100">
         {/* Top Header / Branding */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-50 text-teal-800 mb-4 shadow-sm border border-teal-100/60">
-            <ShieldCheck className="w-8 h-8 text-teal-700" />
+        <div className="text-center mb-7">
+          <div className="flex justify-center mb-3.5">
+            <img
+              src={`${import.meta.env.BASE_URL}logo.png`}
+              alt="پناه - سامانه پزشکی از راه دور سالمندان"
+              className="h-14 sm:h-16 w-auto object-contain"
+              onError={(e) => {
+                if (!e.currentTarget.src.endsWith('/logo.png')) {
+                  e.currentTarget.src = '/logo.png';
+                }
+              }}
+            />
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-            ورود به پناه
+          <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+            ورود به سامانه پناه
           </h1>
-          <p className="text-slate-500 text-sm mt-1.5 font-medium">
-            سامانه جامع مراقبت و سلامت هوشمند سالمندان
+          <p className="text-slate-500 text-xs sm:text-sm mt-1.5 font-medium leading-relaxed">
+            جهت دسترسی به خدمات و پرونده پزشکی، شماره تلفن همراه خود را وارد کنید
           </p>
         </div>
 
@@ -259,19 +330,18 @@ export default function LoginPage() {
               ورود با موفقیت انجام شد
             </h2>
             <p className="text-sm text-slate-600 font-medium">
-              در حال انتقال به پیشخوان کاربری...
+              {successMessage}
             </p>
           </div>
         ) : step === 'phone' ? (
           /* STEP 1: Phone Number Input */
           <form onSubmit={handlePhoneSubmit} className="space-y-6">
             <div>
-              <label 
-                htmlFor="phone-input" 
-                className="block text-xs sm:text-sm font-bold text-slate-800 mb-2 flex items-center justify-between"
+              <label
+                htmlFor="phone-input"
+                className="block text-xs sm:text-sm font-bold text-slate-800 mb-2"
               >
-                <span>شماره تلفن همراه</span>
-                <span className="text-[11px] text-slate-400 font-normal">ورود امن بدون رمز عبور</span>
+                شماره تلفن همراه
               </label>
 
               <div className="relative">
@@ -282,13 +352,13 @@ export default function LoginPage() {
                   dir="ltr"
                   inputMode="numeric"
                   autoComplete="tel"
-                  placeholder="۰۹۱۲۳۴۵۶۷۸۹"
+                  placeholder="۰۹xxxxxxxxx"
                   value={phoneNumber}
                   onChange={(e) => {
                     setPhoneNumber(e.target.value);
                     if (phoneError) setPhoneError('');
                   }}
-                  className="w-full h-14 px-4 pl-11 text-lg font-bold rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 placeholder:text-sm placeholder:font-normal focus:bg-white focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 outline-none transition-all shadow-sm"
+                  className="w-full h-13 px-4 pl-11 text-lg font-bold rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 placeholder:text-sm placeholder:font-normal focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 outline-none transition-all shadow-xs"
                 />
                 <Phone className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
@@ -301,7 +371,7 @@ export default function LoginPage() {
               )}
             </div>
 
-            {/* Submit Button */}
+            {/* Primary CTA Button */}
             <button
               type="submit"
               disabled={isLoading}
@@ -310,45 +380,15 @@ export default function LoginPage() {
               {isLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  <span>در حال ارسال کد...</span>
+                  <span>در حال ارسال کد تایید...</span>
                 </>
               ) : (
                 <>
-                  <span>دریافت کد تایید</span>
+                  <span>دریافت کد تایید یکبار مصرف</span>
                   <ArrowLeft className="w-4 h-4" />
                 </>
               )}
             </button>
-
-            {/* Quick Testing Mock Accounts */}
-            <div className="pt-4 border-t border-slate-100">
-              <div className="text-[11px] font-semibold text-slate-400 mb-2">
-                حساب‌های تستی جهت بررسی نقش‌ها:
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill('09121111111')}
-                  className="px-2 py-1.5 text-xs text-slate-700 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-lg border border-slate-200/80 transition-colors text-center cursor-pointer font-medium"
-                >
-                  پزشک
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill('09999999999')}
-                  className="px-2 py-1.5 text-xs text-slate-700 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-lg border border-slate-200/80 transition-colors text-center cursor-pointer font-medium"
-                >
-                  مدیر سامانه
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleQuickFill('09123456789')}
-                  className="px-2 py-1.5 text-xs text-slate-700 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-lg border border-slate-200/80 transition-colors text-center cursor-pointer font-medium"
-                >
-                  بیمار / فرزند
-                </button>
-              </div>
-            </div>
           </form>
         ) : (
           /* STEP 2: 4-digit OTP Input */
@@ -374,7 +414,7 @@ export default function LoginPage() {
                     setStep('phone');
                     setOtp(['', '', '', '']);
                   }}
-                  className="text-xs text-teal-700 hover:text-teal-800 font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-xs text-emerald-700 hover:text-emerald-800 font-bold flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <span>ویرایش شماره</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -393,7 +433,7 @@ export default function LoginPage() {
                     value={digit}
                     onChange={(e) => handleOtpChange(index, e.target.value)}
                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
-                    className="w-14 h-14 text-center text-2xl font-black rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 outline-none transition-all shadow-sm"
+                    className="w-14 h-14 text-center text-2xl font-black rounded-xl bg-slate-50 border border-slate-200 text-slate-900 focus:bg-white focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10 outline-none transition-all shadow-xs"
                   />
                 ))}
               </div>
@@ -404,7 +444,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={handleResendCode}
-                    className="text-teal-700 hover:text-teal-800 font-bold transition-colors cursor-pointer"
+                    className="text-emerald-700 hover:text-emerald-800 font-bold transition-colors cursor-pointer"
                   >
                     ارسال مجدد کد تایید
                   </button>
@@ -437,17 +477,152 @@ export default function LoginPage() {
           </form>
         )}
 
-        {/* Footer info & return link */}
-        <div className="mt-8 pt-4 border-t border-slate-100 text-center">
-          <a
-            href="/"
-            className="text-xs text-slate-500 hover:text-teal-800 transition-colors inline-flex items-center gap-1.5"
+        {/* Subtle Test Profile Trigger */}
+        <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col items-center gap-3 text-center">
+          <button
+            type="button"
+            onClick={() => setIsTestModalOpen(true)}
+            className="text-xs text-slate-500 hover:text-emerald-700 underline underline-offset-4 font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <FlaskConical className="w-3.5 h-3.5 text-emerald-600" />
+            <span>ورود سریع با حساب‌های آزمایشی (نسخه دمو)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleGoHome}
+            className="text-xs text-slate-400 hover:text-slate-700 transition-colors inline-flex items-center gap-1 cursor-pointer font-medium p-1 rounded-lg"
           >
             <span>بازگشت به صفحه اصلی</span>
             <ArrowLeft className="w-3.5 h-3.5" />
-          </a>
+          </button>
         </div>
       </div>
+
+      {/* Test Profiles Glassmorphic Modal Dialog */}
+      {isTestModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="انتخاب حساب آزمایشی دمو"
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
+          onClick={() => setIsTestModalOpen(false)}
+        >
+          <div
+            className="relative bg-white/95 backdrop-blur-md rounded-3xl max-w-md w-full p-6 sm:p-7 border border-slate-200/90 shadow-2xl space-y-5 text-right"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <FlaskConical className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-black text-base text-slate-900">
+                    ورود سریع با حساب‌های آزمایشی
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    جهت بررسی امکانات نسخه دمو پناه، یکی از نقش‌ها را انتخاب کنید
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsTestModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                aria-label="بستن"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* 3 Test Profile Options */}
+            <div className="space-y-3">
+              {/* Profile 1: Patient */}
+              <button
+                type="button"
+                onClick={() => handleInstantLoginAsTestProfile('patient')}
+                className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/90 bg-white hover:bg-emerald-50/70 hover:border-emerald-300 text-right transition-all group cursor-pointer shadow-xs"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <Heart className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm text-slate-900 group-hover:text-emerald-900">
+                        {TEST_PROFILES.patient.title}
+                      </span>
+                      <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/60">
+                        بیمار
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      پیش‌فرض: {TEST_PROFILES.patient.phone} • یادآور دارو و ویزیت آنلاین
+                    </div>
+                  </div>
+                </div>
+                <ChevronLeft className="w-5 h-5 text-slate-400 group-hover:text-emerald-700 group-hover:-translate-x-1 transition-all" />
+              </button>
+
+              {/* Profile 2: Doctor */}
+              <button
+                type="button"
+                onClick={() => handleInstantLoginAsTestProfile('doctor')}
+                className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/90 bg-white hover:bg-teal-50/70 hover:border-teal-300 text-right transition-all group cursor-pointer shadow-xs"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <Stethoscope className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm text-slate-900 group-hover:text-teal-900">
+                        {TEST_PROFILES.doctor.title}
+                      </span>
+                      <span className="text-[10px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200/60">
+                        پزشک متخصص
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      پیش‌فرض: {TEST_PROFILES.doctor.phone} • میز کار بالینی و ویزیت تصویری
+                    </div>
+                  </div>
+                </div>
+                <ChevronLeft className="w-5 h-5 text-slate-400 group-hover:text-teal-700 group-hover:-translate-x-1 transition-all" />
+              </button>
+
+              {/* Profile 3: Admin */}
+              <button
+                type="button"
+                onClick={() => handleInstantLoginAsTestProfile('admin')}
+                className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-200/90 bg-white hover:bg-slate-100 hover:border-slate-400 text-right transition-all group cursor-pointer shadow-xs"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                    <Shield className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm text-slate-900 group-hover:text-slate-950">
+                        {TEST_PROFILES.admin.title}
+                      </span>
+                      <span className="text-[10px] font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-300">
+                        مدیر سامانه
+                      </span>
+                    </div>
+                    <div className="text-xs text-slate-500 mt-0.5">
+                      پیش‌فرض: {TEST_PROFILES.admin.phone} • مدیریت پلتفرم و گزارش‌ها
+                    </div>
+                  </div>
+                </div>
+                <ChevronLeft className="w-5 h-5 text-slate-400 group-hover:text-slate-800 group-hover:-translate-x-1 transition-all" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

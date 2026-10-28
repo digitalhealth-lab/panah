@@ -10,3 +10,4 @@ export const formatPrice = (price: number | string | null | undefined): string =
   if (isNaN(num)) return toPersianDigits(price);
   return toPersianDigits(new Intl.NumberFormat('en-US').format(num));
 };
+

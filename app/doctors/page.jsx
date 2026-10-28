@@ -42,6 +42,8 @@ import {
   MapPin,
   HelpCircle,
   BadgeCheck,
+  Apple,
+  MessageSquareQuote,
 } from "lucide-react";
 import { ALL_DOCTORS } from "../../src/data/doctorsData.js";
 import { DOCTOR_CATEGORIES } from "../../src/data/categories.js";
@@ -64,6 +66,22 @@ const SPECIALTY_META = {
     borderCol: "border-rose-200",
     badgeBg: "bg-rose-100 text-rose-800",
     gradient: "from-rose-500/10 to-pink-500/5",
+  },
+  pharmacology: {
+    icon: Pill,
+    bgLight: "bg-teal-50",
+    textCol: "text-teal-700",
+    borderCol: "border-teal-200",
+    badgeBg: "bg-teal-100 text-teal-800",
+    gradient: "from-teal-500/10 to-emerald-500/5",
+  },
+  nutrition: {
+    icon: Apple,
+    bgLight: "bg-lime-50",
+    textCol: "text-lime-700",
+    borderCol: "border-lime-200",
+    badgeBg: "bg-lime-100 text-lime-800",
+    gradient: "from-lime-500/10 to-green-500/5",
   },
   neurology: {
     icon: Brain,
@@ -131,13 +149,41 @@ export default function DoctorsListPage() {
   const navigate = useNavigate();
 
   // URL state sync
-  const initialCategory = searchParams.get("category") || "all";
-  const initialSearch =
-    searchParams.get("q") || searchParams.get("search") || "";
+  const initialCategoryParam = searchParams.get("category");
+  const initialQueryParam =
+    searchParams.get("query") ||
+    searchParams.get("q") ||
+    searchParams.get("search") ||
+    searchParams.get("specialty") ||
+    "";
+
+  // Helper to match category from ID or query title
+  const resolveCategory = (catParam, qParam) => {
+    if (catParam && (catParam === "all" || DOCTOR_CATEGORIES.some((c) => c.id === catParam))) {
+      return catParam;
+    }
+    if (qParam) {
+      const match = DOCTOR_CATEGORIES.find(
+        (c) =>
+          c.id === qParam ||
+          c.title.includes(qParam) ||
+          qParam.includes(c.title) ||
+          (c.subcategories && c.subcategories.some((s) => s.filterQuery === qParam || s.title.includes(qParam)))
+      );
+      if (match) return match.id;
+    }
+    return "all";
+  };
+
+  const initialResolvedCategory = resolveCategory(initialCategoryParam, initialQueryParam);
+  const initialResolvedSearch =
+    initialResolvedCategory !== "all" && DOCTOR_CATEGORIES.some((c) => c.title.includes(initialQueryParam) || initialQueryParam.includes(c.title))
+      ? ""
+      : initialQueryParam;
 
   // Filter States
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
+  const [searchQuery, setSearchQuery] = useState(initialResolvedSearch);
+  const [selectedCategory, setSelectedCategory] = useState(initialResolvedCategory);
   const [selectedSubcategory, setSelectedSubcategory] = useState(
     searchParams.get("sub") || "",
   );
@@ -169,6 +215,34 @@ export default function DoctorsListPage() {
     }
     setSearchParams(params, { replace: true });
   }, [selectedCategory, selectedSubcategory, searchQuery, setSearchParams]);
+
+  // Sync changes from external URL transitions (e.g. mega menu clicks)
+  useEffect(() => {
+    const cat = searchParams.get("category");
+    const q =
+      searchParams.get("query") ||
+      searchParams.get("q") ||
+      searchParams.get("search") ||
+      searchParams.get("specialty");
+
+    if (cat && (cat === "all" || DOCTOR_CATEGORIES.some((c) => c.id === cat))) {
+      setSelectedCategory(cat);
+    } else if (q) {
+      const match = DOCTOR_CATEGORIES.find(
+        (c) =>
+          c.id === q ||
+          c.title.includes(q) ||
+          q.includes(c.title) ||
+          (c.subcategories && c.subcategories.some((s) => s.filterQuery === q || s.title.includes(q)))
+      );
+      if (match) {
+        setSelectedCategory(match.id);
+        setSelectedSubcategory("");
+      } else {
+        setSearchQuery(q);
+      }
+    }
+  }, [searchParams]);
 
   // Format currency in Persian with Toman
   const formatToman = (amount) => {
@@ -364,10 +438,10 @@ export default function DoctorsListPage() {
 
   return (
     <div
-      className="min-h-screen bg-[#fafbfa] text-slate-800 font-rokh pb-24"
+      className="min-h-screen bg-[#fafbfa] text-slate-800 font-sans pb-24"
       dir="rtl"
       style={{
-        fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif",
+        fontFamily: "'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif",
       }}>
       {/* 1. HERO & SEARCH HEADER */}
       <section className="relative bg-gradient-to-b from-white via-slate-50 to-[#fafbfa] border-b border-slate-200/70 pt-8 pb-12 px-4 sm:px-6 overflow-hidden">
@@ -744,6 +818,33 @@ export default function DoctorsListPage() {
                 )}
               </div>
 
+              {/* Category Dropdown Selector */}
+              <div className="space-y-2">
+                <label htmlFor="category-select" className="text-xs font-bold text-slate-700 block">
+                  رشته و شاخه تخصصی
+                </label>
+                <div className="relative">
+                  <select
+                    id="category-select"
+                    value={selectedCategory}
+                    onChange={(e) => {
+                      setSelectedCategory(e.target.value);
+                      setSelectedSubcategory("");
+                    }}
+                    className="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:border-teal-700 focus:outline-none transition-all cursor-pointer">
+                    <option value="all">همه تخصص‌ها ({toPersianDigits(ALL_DOCTORS.length)})</option>
+                    {DOCTOR_CATEGORIES.map((cat) => {
+                      const count = ALL_DOCTORS.filter((d) => d.category === cat.id).length;
+                      return (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.title} ({toPersianDigits(count)})
+                        </option>
+                      );
+                    })}
+                  </select>
+                </div>
+              </div>
+
               {/* Status & Availability Toggles */}
               <div className="space-y-3">
                 <label className="text-xs font-bold text-slate-700 block">
@@ -971,24 +1072,27 @@ export default function DoctorsListPage() {
 
             {/* Empty State */}
             {filteredDoctors.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-slate-200/80 p-12 text-center shadow-2xs max-w-lg mx-auto my-8">
-                <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4">
+              <div className="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-12 text-center shadow-2xs max-w-lg mx-auto my-8 space-y-4">
+                <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-100">
                   <AlertCircle className="w-8 h-8" />
                 </div>
-                <h3 className="text-lg font-black text-slate-900 mb-2">
-                  پزشکی با فیلترهای انتخابی یافت نشد
-                </h3>
-                <p className="text-sm text-slate-600 mb-6 leading-relaxed">
-                  لطفاً کلمه جستجو را کوتاه‌تر کنید یا فیلترهای نوع ویزیت و سقف
-                  هزینه را گسترش دهید.
-                </p>
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="px-6 py-3 rounded-xl bg-teal-800 text-white font-bold text-sm shadow-md hover:bg-teal-900 transition-colors inline-flex items-center gap-2 cursor-pointer">
-                  <RotateCcw className="w-4 h-4" />
-                  <span>مشاهده تمام پزشکان</span>
-                </button>
+                <div>
+                  <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-1.5">
+                    پزشکی با این مشخصات یافت نشد
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
+                    عبارت جستجو یا فیلترهای انتخابی را تغییر دهید تا پزشکان مرتبط نمایش داده شوند.
+                  </p>
+                </div>
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-6 py-3 rounded-xl bg-teal-800 hover:bg-teal-900 text-white font-bold text-sm shadow-md transition-all inline-flex items-center gap-2 cursor-pointer active:scale-95">
+                    <RotateCcw className="w-4 h-4" />
+                    <span>نمایش همه پزشکان</span>
+                  </button>
+                </div>
               </div>
             ) : viewMode === "grouped" ? (
               /* VIEW MODE 1: GROUPED BY SPECIALTY (تفکیک مجزا برای هر تخصص) */
@@ -1134,7 +1238,7 @@ export default function DoctorsListPage() {
 
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                  شماره موبایل بیمار یا همراه:
+                  شماره تلفن همراه بیمار (سالمند):
                 </label>
                 <input
                   type="tel"
@@ -1247,6 +1351,31 @@ export default function DoctorsListPage() {
                 </button>
               </div>
 
+              {/* Category Dropdown (Mobile) */}
+              <div className="space-y-2">
+                <label htmlFor="mobile-category-select" className="text-xs font-bold text-slate-700 block">
+                  رشته و شاخه تخصصی
+                </label>
+                <select
+                  id="mobile-category-select"
+                  value={selectedCategory}
+                  onChange={(e) => {
+                    setSelectedCategory(e.target.value);
+                    setSelectedSubcategory("");
+                  }}
+                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 text-slate-800">
+                  <option value="all">همه تخصص‌ها ({toPersianDigits(ALL_DOCTORS.length)})</option>
+                  {DOCTOR_CATEGORIES.map((cat) => {
+                    const count = ALL_DOCTORS.filter((d) => d.category === cat.id).length;
+                    return (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.title} ({toPersianDigits(count)})
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
               {/* Status Toggles */}
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-700 block">
@@ -1308,133 +1437,161 @@ export default function DoctorsListPage() {
   );
 }
 
-// 7. COMPACT, CLEAN DOCTOR CARD COMPONENT
+// 7. COMPACT, SPACIOUS & ACCESSIBLE DOCTOR CARD COMPONENT
 function DoctorCard({ doctor, formatToman, onQuickBook }) {
   const meta = SPECIALTY_META[doctor.category] || SPECIALTY_META["geriatrics"];
 
   return (
-    <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-4 sm:p-5 hover:border-teal-300 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] transition-all flex flex-col justify-between group">
-      <div>
-        {/* Top Header: Avatar, Name, Council Code, Rating */}
-        <div className="flex items-start gap-3.5 mb-3.5">
-          {/* Avatar with Online Pulse */}
+    <div className="group relative flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white dark:bg-slate-50 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-200 min-h-[450px]">
+      {/* Top Clickable Section Routing to Doctor Profile */}
+      <Link
+        to={`/doctors/${doctor.id}`}
+        className="block focus:outline-none cursor-pointer flex-1"
+        title={`مشاهده پروفایل و اطلاعات کامل ${doctor.name}`}>
+        {/* 1. Unified Header Architecture (Avatar + Professional Identity) */}
+        <div className="flex items-start gap-4 p-5 pb-3">
+          {/* Avatar (Right in RTL) */}
           <div className="relative shrink-0">
             <img
               src={doctor.avatar}
               alt={doctor.name}
-              className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-slate-100 group-hover:border-teal-200 transition-colors shadow-2xs"
+              className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0 ring-2 ring-emerald-100 shadow-sm"
+              onError={(e) => {
+                e.target.src = `https://i.pravatar.cc/150?u=${doctor.id}`;
+              }}
             />
             {doctor.isOnline && (
               <span
-                className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white flex items-center justify-center shadow-xs"
+                className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 ring-2 ring-white flex items-center justify-center shadow-xs"
                 title="آنلاین هم‌اکنون">
                 <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
               </span>
             )}
           </div>
 
-          {/* Details */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <Link
-                to={`/doctors/${doctor.id}`}
-                className="text-base sm:text-lg font-black text-slate-900 hover:text-teal-800 transition-colors truncate">
+          {/* Doctor Details Column (Left of avatar in RTL) */}
+          <div className="flex-1 min-w-0 space-y-1">
+            {/* Row 1: Doctor Name + inline verified badge */}
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h3 className="text-slate-900 font-bold text-base sm:text-lg truncate group-hover:text-emerald-700 transition-colors">
                 {doctor.name}
-              </Link>
-
-              {/* Rating */}
-              <div className="flex items-center gap-1 shrink-0 bg-amber-50 px-2 py-0.5 rounded-lg border border-amber-200/60 text-xs font-bold text-amber-900">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                <span>{toPersianDigits(doctor.rating)}</span>
-                <span className="text-[10px] text-amber-700/80 hidden sm:inline">
-                  ({toPersianDigits(doctor.ratingCount)})
-                </span>
-              </div>
+              </h3>
+              <span
+                className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-100/90 shrink-0"
+                title="پزشک تاییدشده سامانه سلامت پناه">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>تاییدشده</span>
+              </span>
             </div>
 
-            {/* Specialty Title */}
-            <p className="text-xs font-bold text-teal-800 mt-0.5 line-clamp-1">
-              {doctor.title}
+            {/* Row 2: Medical Specialty */}
+            <p className="text-xs sm:text-sm text-slate-600 font-medium line-clamp-1">
+              {doctor.title || doctor.specialty}
             </p>
 
-            {/* Medical Council Code & Hospital */}
-            <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-600 truncate">
-              <span className="flex items-center gap-1 font-medium">
-                <Building2 className="w-3 h-3 text-slate-400" />
-                <span>{doctor.hospital}</span>
+            {/* Row 3 (Meta Line): Combine Rating & Council Code cleanly on a single line separated by a dot */}
+            <div className="text-xs text-slate-500 font-medium flex items-center gap-1.5 flex-wrap">
+              <span className="text-amber-500 font-bold">★</span>
+              <span className="text-slate-900 font-bold">
+                {toPersianDigits(doctor.rating)}
               </span>
-              <span>•</span>
-              <span className="font-mono text-slate-600">
-                {doctor.councilCode}
+              <span>
+                ({toPersianDigits(doctor.ratingCount || 120)} نظر)
+              </span>
+              <span className="text-slate-300">•</span>
+              <span>
+                کد نظام: {toPersianDigits(String(doctor.medicalCouncilCode || doctor.councilCode || '۸۴۹۱۲').replace('ن-', ''))}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Focus Diseases Tags */}
-        <div className="flex flex-wrap gap-1.5 mb-3.5">
-          {doctor.focusDiseases.slice(0, 3).map((disease) => (
-            <span
-              key={disease}
-              className="text-[11px] font-medium px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-100">
-              {disease}
-            </span>
-          ))}
-          {doctor.focusDiseases.length > 3 && (
-            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-md bg-slate-50 text-slate-400">
-              +{toPersianDigits(doctor.focusDiseases.length - 3)} مورد دیگر
-            </span>
-          )}
-        </div>
-
-        {/* Bio snippet */}
-        <p className="text-xs text-slate-600 leading-relaxed line-clamp-2 mb-3.5">
-          {doctor.bio}
-        </p>
-      </div>
-
-      {/* Bottom Footer: Next slot & CTAs */}
-      <div className="pt-3 border-t border-slate-100 space-y-3">
-        {/* Next Slot & Price */}
-        <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center gap-1.5 text-slate-700">
-            <Clock className="w-3.5 h-3.5 text-teal-700" />
-            <span className="font-medium">نوبت خالی:</span>
-            <span
-              className={`font-bold ${
-                doctor.availableToday ? "text-emerald-700" : "text-slate-800"
-              }`}>
-              {doctor.nextAvailableSlot}
-            </span>
+        {/* 2. Dedicated Clinical Metrics Box (Group Floating Stats) */}
+        <div className="bg-slate-50/90 border border-slate-200/90 rounded-2xl p-3 mx-5 my-2 grid grid-cols-3 divide-x divide-x-reverse divide-slate-200 text-center">
+          <div>
+            <div className="text-xs sm:text-sm font-black text-slate-900">
+              {toPersianDigits(
+                typeof doctor.experienceYears === 'number'
+                  ? `${doctor.experienceYears} سال`
+                  : (doctor.experienceYears || '۱۸ سال')
+              )}
+            </div>
+            <div className="text-[10px] text-slate-500 mt-0.5">
+              سابقه طبابت
+            </div>
           </div>
 
-          <div className="text-left">
-            <span className="text-[10px] text-slate-600 block">
-              شروع ویزیت از:
-            </span>
-            <span className="text-xs sm:text-sm font-black text-teal-800">
-              {formatToman(doctor.pricing.video)} تومان
-            </span>
+          <div>
+            <div className="text-xs sm:text-sm font-black text-slate-900">
+              {toPersianDigits(
+                doctor.successfulConsultations ||
+                (doctor.consultationCount ? `+${doctor.consultationCount}` : '+۲,۱۵۰')
+              )}
+            </div>
+            <div className="text-[10px] text-slate-500 mt-0.5">
+              ویزیت موفق
+            </div>
+          </div>
+
+          <div>
+            <div className="text-xs sm:text-sm font-black text-emerald-700">
+              {toPersianDigits(doctor.satisfactionRate || '۹۸٪')}
+            </div>
+            <div className="text-[10px] text-slate-500 mt-0.5">
+              رضایت بیماران
+            </div>
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={onQuickBook}
-            className="w-full py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-            <Calendar className="w-3.5 h-3.5 text-teal-700" />
-            <span>رزرو نوبت سریع</span>
-          </button>
-
-          <Link
-            to={`/doctors/${doctor.id}`}
-            className="w-full py-2.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold transition-all flex items-center justify-center gap-1 shadow-2xs group-hover:shadow-sm">
-            <span>پروفایل و نوبت‌ها</span>
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </Link>
+        {/* 3. Hospital & Insurance Footprint */}
+        <div className="flex items-center justify-between px-5 py-1 text-xs">
+          <div className="text-slate-600 font-medium truncate max-w-[65%] flex items-center gap-1.5">
+            <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <span className="truncate">{doctor.hospital}</span>
+          </div>
+          <span className="bg-emerald-50 text-emerald-700 border border-emerald-100/90 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0">
+            طرف قرارداد بیمه
+          </span>
         </div>
+
+        {/* 4. Consultation Modes (Compact Chips) */}
+        <div className="flex items-center gap-2 px-5 py-1.5">
+          <span className="bg-sky-50 text-sky-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
+            <Video className="w-3.5 h-3.5 shrink-0" />
+            <span>ویزیت تصویری</span>
+          </span>
+          <span className="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
+            <MessageSquareQuote className="w-3.5 h-3.5 shrink-0" />
+            <span>مشاوره متنی / صوتی</span>
+          </span>
+        </div>
+      </Link>
+
+      {/* 5. Appointment Slot & Action Button */}
+      <div className="p-5 pt-2 space-y-2.5">
+        {/* Nearest Available Slot widget */}
+        <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3 flex items-center justify-between">
+          <div className="text-emerald-800 font-bold text-xs flex items-center gap-1.5">
+            <Clock className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+            <span>نزدیکترین نوبت آزاد</span>
+          </div>
+          <div className="text-emerald-950 font-black text-sm">
+            {toPersianDigits(
+              doctor.nextAvailableSlot.includes("ساعت")
+                ? doctor.nextAvailableSlot
+                : doctor.nextAvailableSlot.replace("، ", "، ساعت ")
+            )}
+          </div>
+        </div>
+
+        {/* Full-width CTA button */}
+        <button
+          type="button"
+          onClick={onQuickBook}
+          className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+          <Calendar className="w-4 h-4" />
+          <span>دریافت نوبت ویزیت</span>
+        </button>
       </div>
     </div>
   );

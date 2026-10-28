@@ -36,6 +36,28 @@ import PatientMedicationsPage from '../app/patient/medications/page.jsx';
 import PatientAppointmentsPage from '../app/patient/appointments/page.jsx';
 import PatientRecordsPage from '../app/patient/records/page.jsx';
 import PatientSettingsPage from '../app/patient/settings/page.jsx';
+import AccessibilityWidget from '../components/AccessibilityWidget.jsx';
+import { getSession } from './utils/auth';
+
+/**
+ * Route guard to prevent unauthenticated access and back-navigation into protected panels
+ */
+function ProtectedRoute({ allowedRole, children }) {
+  const session = getSession();
+
+  if (!session || !session.isLoggedIn) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRole && session.role !== allowedRole) {
+    if (session.role === 'patient') return <Navigate to="/patient/dashboard" replace />;
+    if (session.role === 'doctor') return <Navigate to="/doctor/dashboard" replace />;
+    if (session.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
 
 export default function App() {
   return (
@@ -54,42 +76,50 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
 
         {/* Panel Routes (Dedicated Dashboard Layout) */}
-        <Route path="/dashboard/*" element={<DashboardLayout />} />
+        <Route
+          path="/dashboard/*"
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        />
 
-        {/* Doctor Panel Routes wrapped in DoctorLayout */}
+        {/* Doctor Panel Routes wrapped in DoctorLayout & ProtectedRoute */}
         <Route path="/doctor" element={<Navigate to="/doctor/dashboard" replace />} />
-        <Route path="/doctor/dashboard" element={<DoctorLayout><DoctorDashboard /></DoctorLayout>} />
-        <Route path="/doctor/appointments" element={<DoctorLayout><DoctorAppointmentsPage /></DoctorLayout>} />
-        <Route path="/doctor/patients" element={<DoctorLayout><DoctorPatientsPage /></DoctorLayout>} />
-        <Route path="/doctor/prescriptions" element={<DoctorLayout><DoctorPrescriptionsPage /></DoctorLayout>} />
-        <Route path="/doctor/consultations" element={<DoctorLayout><DoctorConsultationsPage /></DoctorLayout>} />
-        <Route path="/doctor/financials" element={<DoctorLayout><DoctorFinancialsPage /></DoctorLayout>} />
-        <Route path="/doctor/services" element={<DoctorLayout><DoctorServicesPage /></DoctorLayout>} />
-        <Route path="/doctor/reviews" element={<DoctorLayout><DoctorReviewsPage /></DoctorLayout>} />
-        <Route path="/doctor/settings" element={<DoctorLayout><DoctorSettingsPage /></DoctorLayout>} />
+        <Route path="/doctor/dashboard" element={<ProtectedRoute allowedRole="doctor"><DoctorLayout><DoctorDashboard /></DoctorLayout></ProtectedRoute>} />
+        <Route path="/doctor/appointments" element={<ProtectedRoute allowedRole="doctor"><DoctorLayout><DoctorAppointmentsPage /></DoctorLayout></ProtectedRoute>} />
+        <Route path="/doctor/patients" element={<ProtectedRoute allowedRole="doctor"><DoctorLayout><DoctorPatientsPage /></DoctorLayout></ProtectedRoute>} />
+        <Route path="/doctor/prescriptions" element={<ProtectedRoute allowedRole="doctor"><DoctorLayout><DoctorPrescriptionsPage /></DoctorLayout></ProtectedRoute>} />
+        <Route path="/doctor/consultations" element={<ProtectedRoute allowedRole="doctor"><DoctorLayout><DoctorConsultationsPage /></DoctorLayout></ProtectedRoute>} />
+        <Route path="/doctor/financials" element={<ProtectedRoute allowedRole="doctor"><DoctorLayout><DoctorFinancialsPage /></DoctorLayout></ProtectedRoute>} />
+        <Route path="/doctor/services" element={<ProtectedRoute allowedRole="doctor"><DoctorLayout><DoctorServicesPage /></DoctorLayout></ProtectedRoute>} />
+        <Route path="/doctor/reviews" element={<ProtectedRoute allowedRole="doctor"><DoctorLayout><DoctorReviewsPage /></DoctorLayout></ProtectedRoute>} />
+        <Route path="/doctor/settings" element={<ProtectedRoute allowedRole="doctor"><DoctorLayout><DoctorSettingsPage /></DoctorLayout></ProtectedRoute>} />
 
-        {/* Admin Command Center Routes wrapped in AdminLayout */}
+        {/* Admin Command Center Routes wrapped in AdminLayout & ProtectedRoute */}
         <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-        <Route path="/admin/dashboard" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
-        <Route path="/admin/analytics" element={<AdminLayout><AdminAnalyticsPage /></AdminLayout>} />
-        <Route path="/admin/doctors" element={<AdminLayout><AdminDoctorsPage /></AdminLayout>} />
-        <Route path="/admin/patients" element={<AdminLayout><AdminPatientsPage /></AdminLayout>} />
-        <Route path="/admin/roles" element={<AdminLayout><AdminRolesPage /></AdminLayout>} />
-        <Route path="/admin/appointments" element={<AdminLayout><AdminAppointmentsPage /></AdminLayout>} />
-        <Route path="/admin/prescriptions" element={<AdminLayout><AdminPrescriptionsPage /></AdminLayout>} />
-        <Route path="/admin/content" element={<AdminLayout><AdminContentPage /></AdminLayout>} />
-        <Route path="/admin/finance" element={<AdminLayout><AdminFinancePage /></AdminLayout>} />
-        <Route path="/admin/tickets" element={<AdminLayout><AdminTicketsPage /></AdminLayout>} />
-        <Route path="/admin/settings" element={<AdminLayout><AdminSettingsPage /></AdminLayout>} />
+        <Route path="/admin/dashboard" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminDashboard /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/analytics" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminAnalyticsPage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/doctors" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminDoctorsPage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/patients" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminPatientsPage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/roles" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminRolesPage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/appointments" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminAppointmentsPage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/prescriptions" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminPrescriptionsPage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/content" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminContentPage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/finance" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminFinancePage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/tickets" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminTicketsPage /></AdminLayout></ProtectedRoute>} />
+        <Route path="/admin/settings" element={<ProtectedRoute allowedRole="admin"><AdminLayout><AdminSettingsPage /></AdminLayout></ProtectedRoute>} />
 
-        {/* Patient Panel Routes wrapped in PatientLayout */}
+        {/* Patient Panel Routes wrapped in PatientLayout & ProtectedRoute */}
         <Route path="/patient" element={<Navigate to="/patient/dashboard" replace />} />
-        <Route path="/patient/dashboard" element={<PatientLayout><PatientDashboard /></PatientLayout>} />
-        <Route path="/patient/medications" element={<PatientLayout><PatientMedicationsPage /></PatientLayout>} />
-        <Route path="/patient/appointments" element={<PatientLayout><PatientAppointmentsPage /></PatientLayout>} />
-        <Route path="/patient/records" element={<PatientLayout><PatientRecordsPage /></PatientLayout>} />
-        <Route path="/patient/settings" element={<PatientLayout><PatientSettingsPage /></PatientLayout>} />
+        <Route path="/patient/dashboard" element={<ProtectedRoute allowedRole="patient"><PatientLayout><PatientDashboard /></PatientLayout></ProtectedRoute>} />
+        <Route path="/patient/medications" element={<ProtectedRoute allowedRole="patient"><PatientLayout><PatientMedicationsPage /></PatientLayout></ProtectedRoute>} />
+        <Route path="/patient/appointments" element={<ProtectedRoute allowedRole="patient"><PatientLayout><PatientAppointmentsPage /></PatientLayout></ProtectedRoute>} />
+        <Route path="/patient/records" element={<ProtectedRoute allowedRole="patient"><PatientLayout><PatientRecordsPage /></PatientLayout></ProtectedRoute>} />
+        <Route path="/patient/settings" element={<ProtectedRoute allowedRole="patient"><PatientLayout><PatientSettingsPage /></PatientLayout></ProtectedRoute>} />
       </Routes>
+      <AccessibilityWidget />
     </BrowserRouter>
   );
 }

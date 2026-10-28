@@ -10,15 +10,26 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: [
-          'rokh',
-          'Rokh',
-          '"Rokh Pro"',
+          'IRANSansXFaNum',
+          'IRANSansX',
           'Vazirmatn',
           'system-ui',
           '-apple-system',
           'BlinkMacSystemFont',
           '"Segoe UI"',
           'Roboto',
+          'sans-serif',
+        ],
+        iransans: [
+          'IRANSansXFaNum',
+          'IRANSansX',
+          'Vazirmatn',
+          'sans-serif',
+        ],
+        rokh: [
+          'IRANSansXFaNum',
+          'IRANSansX',
+          'Vazirmatn',
           'sans-serif',
         ],
       },

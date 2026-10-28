@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" class="font-sans">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,11 +9,33 @@
     <meta property="og:description" content="پلتفرم تله‌مدیسین و پایش داروی سالمندان با دسترسی آسان، تایپوگرافی خوانا و ارتباط تصویری مستقیم با پزشکان" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="/panah/logo.png" />
+    <link rel="apple-touch-icon" href="/panah/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <script>
+      (function() {
+        try {
+          var scale = localStorage.getItem('user_font_scale');
+          if (scale === 'large') {
+            document.documentElement.style.fontSize = '112.5%';
+            document.documentElement.classList.add('text-scale-lg');
+            document.documentElement.setAttribute('data-font-scale', 'large');
+          } else if (scale === 'extra-large') {
+            document.documentElement.style.fontSize = '125%';
+            document.documentElement.classList.add('text-scale-xl');
+            document.documentElement.setAttribute('data-font-scale', 'extra-large');
+          } else {
+            document.documentElement.style.fontSize = '100%';
+            document.documentElement.classList.add('text-scale-normal');
+            document.documentElement.setAttribute('data-font-scale', 'normal');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#fcfcfb] text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900" style="font-family: 'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif;">
+  <body class="bg-[#fcfcfb] text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900 font-sans" style="font-family: 'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif;">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

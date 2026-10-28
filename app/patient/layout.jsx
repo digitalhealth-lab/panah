@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useLocation, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Pill,
@@ -18,12 +18,38 @@ import {
   AlertCircle,
   HelpCircle,
 } from 'lucide-react';
+import { logout, getSession } from '../../src/utils/auth';
 
 /**
  * Universal Navigation Link wrapper:
  * Compatible with React Router DOM in this environment and easily portable to Next.js
  */
-const NavItem = ({ href, active, icon: Icon, label, badge, isDanger = false, onClick }) => {
+const NavItem = ({ href, active, icon: Icon, label, badge, isDanger = false, onClick, isAction = false }) => {
+  if (isAction) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={`group flex items-center justify-between w-full h-14 px-4 rounded-2xl transition-all duration-200 text-base lg:text-lg select-none cursor-pointer ${
+          isDanger
+            ? 'text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-medium'
+            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
+        }`}
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <Icon
+            className={`w-6 h-6 shrink-0 transition-colors ${
+              isDanger
+                ? 'text-rose-500 group-hover:text-rose-600'
+                : 'text-slate-400 group-hover:text-slate-700'
+            }`}
+          />
+          <span className="truncate">{label}</span>
+        </div>
+      </button>
+    );
+  }
+
   return (
     <Link
       to={href}
@@ -107,14 +133,21 @@ const SidebarContent = ({ currentPath, onNavigate }) => {
         <Link
           to="/"
           onClick={onNavigate}
-          className="flex items-center gap-3.5 px-2 py-1.5 rounded-2xl hover:bg-slate-50/80 transition-colors group cursor-pointer"
+          className="flex items-center gap-3 px-2 py-1.5 rounded-2xl hover:bg-slate-50/80 transition-colors group cursor-pointer"
         >
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm shrink-0 group-hover:scale-102 transition-transform">
-            <Heart className="w-6 h-6 fill-white/20" />
-          </div>
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="پناه - پنل بیمار"
+            className="h-11 w-auto object-contain shrink-0 group-hover:scale-105 transition-transform"
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith('/logo.png')) {
+                e.currentTarget.src = '/logo.png';
+              }
+            }}
+          />
           <div>
-            <div className="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-              <span>پناه</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xl font-black text-slate-900 tracking-tight">پناه</span>
               <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
                 بیمار
               </span>
@@ -159,11 +192,14 @@ const SidebarContent = ({ currentPath, onNavigate }) => {
           />
 
           <NavItem
-            href="/"
             label="خروج از حساب"
             icon={LogOut}
             isDanger={true}
-            onClick={onNavigate}
+            isAction={true}
+            onClick={() => {
+              onNavigate?.();
+              logout('/');
+            }}
           />
         </div>
 
@@ -171,7 +207,7 @@ const SidebarContent = ({ currentPath, onNavigate }) => {
         <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-2">
           <div className="flex items-center gap-2 text-emerald-900 text-xs font-bold">
             <PhoneCall className="w-4 h-4 text-emerald-700 shrink-0" />
-            <span>پشتیبانی تلفنی ۲۴ ساعته</span>
+            <span>پشتیبانی تلفنی سامانه</span>
           </div>
           <p className="text-[11px] text-emerald-800/80 leading-relaxed font-medium">
             در صورت بروز هرگونه مشکل یا نیاز به راهنمایی در نوبت‌گیری:
@@ -216,8 +252,8 @@ const PatientHeader = ({ onOpenMobileMenu }) => {
         </div>
       </div>
 
-      {/* LEFT SIDE: Persian Date & Notification Bell */}
-      <div className="flex items-center gap-3 sm:gap-4">
+      {/* LEFT SIDE: Persian Date, Emergency Action, Notification & Logout */}
+      <div className="flex items-center gap-2.5 sm:gap-3.5">
         {/* Persian Date Badge */}
         <div className="hidden sm:flex items-center gap-2 h-12 px-4 rounded-2xl bg-slate-50 border border-slate-100 text-slate-700 text-sm font-bold">
           <Calendar className="w-4 h-4 text-emerald-700 shrink-0" />
@@ -244,6 +280,17 @@ const PatientHeader = ({ onOpenMobileMenu }) => {
           <Bell className="w-5 h-5 text-slate-600" />
           <span className="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white absolute top-3 right-3 animate-pulse" />
         </button>
+
+        {/* Logout Quick Action */}
+        <button
+          type="button"
+          onClick={() => logout('/')}
+          className="h-12 px-3 sm:px-3.5 rounded-2xl bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-100 hover:border-rose-200 flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
+          title="خروج از حساب کاربری"
+        >
+          <LogOut className="w-4 h-4 text-slate-500" />
+          <span className="hidden sm:inline">خروج</span>
+        </button>
       </div>
     </header>
   );
@@ -254,6 +301,14 @@ const PatientHeader = ({ onOpenMobileMenu }) => {
  */
 export default function PatientLayout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const session = getSession();
+    if (!session || !session.isLoggedIn) {
+      navigate('/login', { replace: true });
+    }
+  }, [navigate]);
 
   // Safe path detection compatible with React Router and Next.js
   let currentPath = '/patient/dashboard';
@@ -271,8 +326,8 @@ export default function PatientLayout({ children }) {
   return (
     <div
       dir="rtl"
-      className="flex h-screen overflow-hidden bg-slate-50 font-rokh text-slate-900"
-      style={{ fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif" }}
+      className="flex h-screen overflow-hidden bg-slate-50 font-sans text-slate-900"
+      style={{ fontFamily: "'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif" }}
     >
       {/* 1. FIXED DESKTOP SIDEBAR */}
       <aside

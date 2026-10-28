@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useLocation, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   BarChart3,
@@ -25,6 +25,7 @@ import {
   UserCheck,
   Command,
 } from 'lucide-react';
+import { logout, getSession } from '../../src/utils/auth';
 
 /**
  * Categorized Navigation Groups for Admin Command Center
@@ -139,6 +140,24 @@ const ADMIN_NAVIGATION_GROUPS = [
 const AdminNavLinkItem = ({ item, active, onClick }) => {
   const Icon = item.icon;
 
+  if (item.id === 'logout') {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          onClick?.();
+          logout('/');
+        }}
+        className="group flex items-center justify-between w-full h-10 px-3 rounded-xl transition-all duration-150 text-sm select-none cursor-pointer text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-medium"
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Icon className="w-4 h-4 shrink-0 text-rose-500 group-hover:text-rose-600 transition-colors" />
+          <span className="truncate">{item.label}</span>
+        </div>
+      </button>
+    );
+  }
+
   return (
     <Link
       to={item.href}
@@ -192,12 +211,19 @@ const AdminSidebarContent = ({ currentPath, onNavigate }) => {
           onClick={onNavigate}
           className="flex items-center gap-3 px-2 py-2 rounded-2xl hover:bg-slate-50 transition-colors group cursor-pointer"
         >
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-700 to-indigo-900 text-white flex items-center justify-center shadow-xs shrink-0 group-hover:scale-102 transition-transform">
-            <Shield className="w-5 h-5 text-white" />
-          </div>
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="پناه - پنل مدیریت"
+            className="h-11 w-auto object-contain shrink-0 group-hover:scale-105 transition-transform"
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith('/logo.png')) {
+                e.currentTarget.src = '/logo.png';
+              }
+            }}
+          />
           <div>
-            <div className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-              <span>پناه</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xl font-black text-slate-900 tracking-tight">پناه</span>
               <span className="text-[10px] font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">
                 راهبری کل
               </span>
@@ -321,6 +347,17 @@ const AdminHeader = ({ onOpenMobileMenu }) => {
           <span className="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white absolute top-2 right-2 animate-pulse" />
         </button>
 
+        {/* Quick Logout Button */}
+        <button
+          type="button"
+          onClick={() => logout('/')}
+          className="h-10 px-3 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
+          title="خروج از سامانه راهبری"
+        >
+          <LogOut className="w-4 h-4 text-slate-500" />
+          <span className="hidden md:inline">خروج</span>
+        </button>
+
         {/* Quick Action Button: Add New User */}
         <button
           type="button"
@@ -340,6 +377,14 @@ const AdminHeader = ({ onOpenMobileMenu }) => {
  */
 export default function AdminLayout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const session = getSession();
+    if (!session || !session.isLoggedIn) {
+      navigate('/login', { replace: true });
+    }
+  }, [navigate]);
 
   // Safe path detection compatible with React Router and Next.js
   let currentPath = '/admin/dashboard';
@@ -357,8 +402,8 @@ export default function AdminLayout({ children }) {
   return (
     <div
       dir="rtl"
-      className="flex h-screen overflow-hidden bg-slate-50/50 font-rokh text-slate-900"
-      style={{ fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif" }}
+      className="flex h-screen overflow-hidden bg-slate-50/50 font-sans text-slate-900"
+      style={{ fontFamily: "'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif" }}
     >
       {/* 1. FIXED DESKTOP SIDEBAR (RTL Right-Hand Side) */}
       <aside

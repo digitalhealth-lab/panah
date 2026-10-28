@@ -420,7 +420,7 @@ export default function DoctorProfilePage({ params }) {
       dir="rtl"
       className="text-slate-900 font-sans selection:bg-teal-100 selection:text-teal-900"
       style={{
-        fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif",
+        fontFamily: "'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif",
       }}>
       {/* 1. BREADCRUMB & CONTEXTUAL ACTIONS STRIP */}
       <div className="bg-white border-b border-slate-200/80 shadow-2xs">
@@ -561,7 +561,7 @@ export default function DoctorProfilePage({ params }) {
                 <div className="p-3 rounded-2xl bg-[#fcfcfb] border border-slate-100">
                   <div className="flex items-center justify-center gap-1 text-amber-500 mb-0.5">
                     <Star className="w-4 h-4 fill-amber-400" />
-                    <span className="text-lg sm:text-xl font-black font-rokh! text-slate-900">
+                    <span className="text-lg sm:text-xl font-black font-sans! text-slate-900">
                       {toPersianDigits(doctorProfile.rating)}
                     </span>
                   </div>
@@ -1214,8 +1214,7 @@ export default function DoctorProfilePage({ params }) {
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200/70 text-[11px] text-amber-900 flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <span>
-                ۱۰ دقیقه پیش از ساعت مقرر، پیامک یادآوری صوتی و متنی به منظور
-                همراهی سالمند گرامی ارسال خواهد شد.
+                ۱۰ دقیقه پیش از ساعت مقرر، پیامک یادآوری صوتی و متنی جهت حضور در جلسه مشاوره برای سالمند گرامی ارسال خواهد شد.
               </span>
             </div>
 

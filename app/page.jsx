@@ -27,6 +27,14 @@ import {
   HeartPulse,
   MapPin,
   Sparkles,
+  MessageSquare,
+  RotateCcw,
+  AlertCircle,
+  Building2,
+  Award,
+  Users,
+  ThumbsUp,
+  MessageSquareQuote,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DOCTOR_CATEGORIES } from "../src/data/categories.js";
@@ -50,9 +58,16 @@ const DOCTORS = [
     category: "cardiology",
     categoryLabel: "قلب و عروق",
     councilCode: "ن-۸۴۹۱۲",
+    medicalCouncilCode: "ن-۸۴۹۱۲",
+    experienceYears: 18,
+    experienceText: "۱۸ سال سابقه طبابت تخصصی",
     hospital: "بیمارستان تخصصی قلب شهید رجایی",
     rating: 4.9,
+    ratingCount: 384,
     consultationCount: "۲,۱۵۰",
+    successfulConsultations: "+۲,۱۵۰",
+    satisfactionRate: "۹۸٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: true,
     avatar:
       "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400",
@@ -76,9 +91,16 @@ const DOCTORS = [
     category: "neurology",
     categoryLabel: "مغز و اعصاب",
     councilCode: "ن-۷۲۶۵۱",
+    medicalCouncilCode: "ن-۷۲۶۵۱",
+    experienceYears: 15,
+    experienceText: "۱۵ سال سابقه تخصصی",
     hospital: "مرکز تحقیقات مغز و اعصاب ایران",
     rating: 4.8,
+    ratingCount: 290,
     consultationCount: "۱,۶۸۰",
+    successfulConsultations: "+۱,۶۸۰",
+    satisfactionRate: "۹۶٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: true,
     avatar:
       "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400",
@@ -96,9 +118,16 @@ const DOCTORS = [
     category: "geriatrics",
     categoryLabel: "طب سالمندی و مفاصل",
     councilCode: "ن-۵۶۱۹۰",
+    medicalCouncilCode: "ن-۵۶۱۹۰",
+    experienceYears: 21,
+    experienceText: "۲۱ سال سابقه بالینی",
     hospital: "مرکز جامع توانبخشی سالمندان",
     rating: 4.9,
+    ratingCount: 412,
     consultationCount: "۲,۸۴۰",
+    successfulConsultations: "+۲,۸۴۰",
+    satisfactionRate: "۹۹٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: true,
     avatar:
       "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
@@ -122,9 +151,16 @@ const DOCTORS = [
     category: "endocrinology",
     categoryLabel: "دیابت و غدد",
     councilCode: "ن-۹۱۰۳۴",
+    medicalCouncilCode: "ن-۹۱۰۳۴",
+    experienceYears: 14,
+    experienceText: "۱۴ سال سابقه تخصصی",
     hospital: "پژوهشگاه علوم غدد و متابولیسم",
     rating: 4.9,
+    ratingCount: 220,
     consultationCount: "۱,۴۲۰",
+    successfulConsultations: "+۱,۴۲۰",
+    satisfactionRate: "۹۷٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: false,
     avatar:
       "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
@@ -148,9 +184,16 @@ const DOCTORS = [
     category: "psychiatry",
     categoryLabel: "روانپزشکی",
     councilCode: "ن-۶۳۷۱۸",
+    medicalCouncilCode: "ن-۶۳۷۱۸",
+    experienceYears: 12,
+    experienceText: "۱۲ سال سابقه بالینی",
     hospital: "مرکز روانپزشکی رازی",
     rating: 4.8,
+    ratingCount: 165,
     consultationCount: "۹۴۰",
+    successfulConsultations: "+۹۴۰",
+    satisfactionRate: "۹۵٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: true,
     avatar:
       "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=400",
@@ -174,9 +217,16 @@ const DOCTORS = [
     category: "cardiology",
     categoryLabel: "قلب و عروق",
     councilCode: "ن-۴۱۸۲۰",
+    medicalCouncilCode: "ن-۴۱۸۲۰",
+    experienceYears: 20,
+    experienceText: "۲۰ سال سابقه طبابت",
     hospital: "بیمارستان شهدای تجریش",
     rating: 4.7,
+    ratingCount: 198,
     consultationCount: "۱,۱۲۰",
+    successfulConsultations: "+۱,۱۲۰",
+    satisfactionRate: "۹۴٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: false,
     avatar:
       "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=400",
@@ -199,9 +249,16 @@ const DOCTORS = [
     category: "geriatrics",
     categoryLabel: "طب سالمندی و مفاصل",
     councilCode: "ن-۷۹۴۳۱",
+    medicalCouncilCode: "ن-۷۹۴۳۱",
+    experienceYears: 16,
+    experienceText: "۱۶ سال سابقه بالینی",
     hospital: "بیمارستان حضرت رسول اکرم (ص)",
     rating: 4.9,
+    ratingCount: 310,
     consultationCount: "۱,۹۵۰",
+    successfulConsultations: "+۱,۹۵۰",
+    satisfactionRate: "۹۸٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: true,
     avatar:
       "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
@@ -225,9 +282,16 @@ const DOCTORS = [
     category: "neurology",
     categoryLabel: "مغز و اعصاب",
     councilCode: "ن-۳۳۸۱۴",
+    medicalCouncilCode: "ن-۳۳۸۱۴",
+    experienceYears: 17,
+    experienceText: "۱۷ سال سابقه تخصصی",
     hospital: "بیمارستان امام خمینی (ره)",
     rating: 4.8,
+    ratingCount: 245,
     consultationCount: "۱,۳۴۰",
+    successfulConsultations: "+۱,۳۴۰",
+    satisfactionRate: "۹۶٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: true,
     avatar:
       "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
@@ -251,9 +315,16 @@ const DOCTORS = [
     category: "orthopedics",
     categoryLabel: "ارتوپدی و سلامت مفاصل",
     councilCode: "ن-۵۲۳۰۱",
+    medicalCouncilCode: "ن-۵۲۳۰۱",
+    experienceYears: 22,
+    experienceText: "۲۲ سال سابقه جراحی",
     hospital: "بیمارستان شفا یحیاییان",
     rating: 4.9,
+    ratingCount: 420,
     consultationCount: "۲,۴۵۰",
+    successfulConsultations: "+۲,۴۵۰",
+    satisfactionRate: "۹۹٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: true,
     avatar:
       "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
@@ -277,9 +348,16 @@ const DOCTORS = [
     category: "urology-nephrology",
     categoryLabel: "کلیه، مجاری ادراری و پروستات",
     councilCode: "ن-۶۷۸۴۰",
+    medicalCouncilCode: "ن-۶۷۸۴۰",
+    experienceYears: 19,
+    experienceText: "۱۹ سال سابقه بالینی",
     hospital: "بیمارستان سینا تهران",
     rating: 4.8,
+    ratingCount: 230,
     consultationCount: "۱,۶۲۰",
+    successfulConsultations: "+۱,۶۲۰",
+    satisfactionRate: "۹۶٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: true,
     avatar:
       "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400",
@@ -303,9 +381,16 @@ const DOCTORS = [
     category: "ophthalmology-ent",
     categoryLabel: "چشم، گوش، حلق و شنوایی",
     councilCode: "ن-۸۱۴۹۲",
+    medicalCouncilCode: "ن-۸۱۴۹۲",
+    experienceYears: 15,
+    experienceText: "۱۵ سال سابقه تخصصی",
     hospital: "بیمارستان چشم‌پزشکی فارابی",
     rating: 4.9,
+    ratingCount: 275,
     consultationCount: "۱,۸۷۰",
+    successfulConsultations: "+۱,۸۷۰",
+    satisfactionRate: "۹۸٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
     isOnline: false,
     avatar:
       "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400",
@@ -315,6 +400,72 @@ const DOCTORS = [
     consultationTypes: ["ویزیت تصویری"],
     bio: "ارزیابی فشار چشم (گلوکوم)، تشخیص آب مروارید و مراقبت از لکه زرد شبکیه در دیابت کهنسالی.",
     focusDiseases: ["آب مروارید", "فشار چشم", "پیرچشمی", "ماکولا", "خشکی چشم"],
+  },
+  {
+    id: "doc-12",
+    name: "دکتر نگین طاهری",
+    specialty: "متخصص داروسازی بالینی و تنظیم تداخلات دارویی سالمندان",
+    category: "pharmacology",
+    categoryLabel: "داروسازی بالینی",
+    councilCode: "ن-۹۳۸۱۴",
+    medicalCouncilCode: "ن-۹۳۸۱۴",
+    experienceYears: 14,
+    experienceText: "۱۴ سال سابقه داروسازی بالینی",
+    hospital: "مرکز تحقیقات علوم دارویی و بیمارستان شریعتی",
+    rating: 4.9,
+    ratingCount: 280,
+    consultationCount: "۱,۷۲۰",
+    successfulConsultations: "+۱,۷۲۰",
+    satisfactionRate: "۹۹٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
+    isOnline: true,
+    avatar:
+      "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
+    nextAvailableSlot: "امروز، ۱۷:۳۰",
+    consultationTypes: ["ویزیت تصویری", "تلفنی"],
+    bio: "پایش و اصلاح تداخلات دارویی خطرناک، تعدیل دوز داروها بر اساس عملکرد کلیه و کبد سالمند، و ارتقای پایبندی به درمان.",
+    focusDiseases: [
+      "تداخل دارویی",
+      "تنظیم دوز دارو",
+      "پلی‌فارماسی (چنددارویی)",
+      "داروهای کلیوی",
+      "داروهای رقیق‌کننده خون",
+    ],
+  },
+  {
+    id: "doc-13",
+    name: "دکتر بهاره صادقیان",
+    specialty: "متخصص تغذیه بالینی و رژیم‌درمانی سالمندان",
+    category: "nutrition",
+    categoryLabel: "تغذیه و رژیم‌درمانی",
+    councilCode: "ن-۷۴۱۱۰",
+    medicalCouncilCode: "ن-۷۴۱۱۰",
+    experienceYears: 13,
+    experienceText: "۱۳ سال سابقه تغذیه بالینی",
+    hospital: "مرکز تحقیقات تغذیه کشور",
+    rating: 4.8,
+    ratingCount: 190,
+    consultationCount: "۱,۱۵۰",
+    successfulConsultations: "+۱,۱۵۰",
+    satisfactionRate: "۹۶٪",
+    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
+    isOnline: true,
+    avatar:
+      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=400",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=400",
+    nextAvailableSlot: "امروز، ۱۶:۱۵",
+    consultationTypes: ["ویزیت تصویری", "تلفنی"],
+    bio: "تنظیم برنامه‌های غذایی متناسب با نارسایی کلیه، دیابت و فشار خون، پیشگیری از افت وزن و ضعف عضلانی دوران سالمندی.",
+    focusDiseases: [
+      "رژیم فشار خون",
+      "رژیم دیابت",
+      "تحلیل عضله (سارکوپنی)",
+      "افت وزن سالمندی",
+      "تغذیه در کهولت سن",
+    ],
   },
 ];
 
@@ -604,199 +755,133 @@ export default function LandingPage() {
     <div
       dir="rtl"
       style={{
-        fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif",
+        fontFamily: "'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif",
       }}
       className="text-slate-900 font-sans selection:bg-teal-100 selection:text-teal-900">
       {/* 3. HERO SECTION */}
-      <section id="hero" className="py-16 md:py-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <section id="hero" className="py-16 md:py-24 relative">
+        {/* Subtle background ambient gradients */}
+        <div className="absolute top-1/4 -right-20 w-96 h-96 bg-emerald-100/40 rounded-full blur-3xl pointer-events-none -z-10" />
+        <div className="absolute bottom-10 left-10 w-96 h-96 bg-teal-50/60 rounded-full blur-3xl pointer-events-none -z-10" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
             {/* Right Side - Copywriting */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="text-xs sm:text-sm font-bold text-teal-800 tracking-wide flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
-                <span>مراقبت تخصصی در کنار آرامش خانه</span>
-              </div>
-
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-black text-slate-900 tracking-tight leading-[1.3]">
-                ویزیت با پزشک متخصص؛ <br className="hidden sm:inline" />
-                <span className="text-teal-800">بدون خروج از خانه</span> و بدون
-                انتظار
-              </h1>
-
-              <p className="text-lg sm:text-xl text-slate-700 leading-relaxed font-normal max-w-xl">
-                بدون نیاز به رفت وآمد یا صف مطب؛ تنها با وارد کردن شماره همراه،
-                در چند دقیقه با بهترین پزشکان متخصص به صورت ویدیویی گفتگو کنید.
-              </p>
-
-              <div
-                ref={searchContainerRef}
-                className="relative w-full max-w-xl mx-auto my-4">
-                {/* Search Bar Capsule Wrapper */}
-                <div className="relative flex items-center h-12 w-full bg-white rounded-full border border-slate-200/90 px-3.5 shadow-sm transition-all duration-200">
-                  {/* Right-side Icon (RTL) */}
-                  <SearchIcon className="w-4 h-4 text-slate-400 shrink-0" />
-
-                  {/* Completely Flat Input - No visible focus */}
-                  <input
-                    ref={searchInputRef}
-                    type="text"
-                    value={globalSearchQuery}
-                    onChange={(e) => {
-                      setGlobalSearchQuery(e.target.value);
-                      setIsSearchFocused(true);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        handleGlobalSearchSubmit(e);
-                      }
-                    }}
-                    placeholder="جستجوی نام پزشک، تخصص، یا بیماری..."
-                    className="w-full bg-transparent px-3 text-xs text-slate-800 placeholder:text-slate-400 border-none outline-none ring-0 ring-offset-0 focus:border-none focus:outline-none focus:ring-0 focus:ring-offset-0 focus-visible:outline-none focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none [appearance:none]"
-                    style={{
-                      outline: "none",
-                      boxShadow: "none",
-                      border: "none",
-                    }}
-                    onFocus={() => setIsSearchFocused(true)}
-                    onBlur={() =>
-                      setTimeout(() => setIsSearchFocused(false), 200)
-                    }
-                  />
-
-                  {/* Left-side Badges & Button */}
-                  <div className="flex items-center gap-2 shrink-0">
-                    <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] text-slate-400 bg-slate-100 rounded border border-slate-200 dir-ltr font-sans">
-                      ⌘K
-                    </kbd>
-                    <button
-                      type="button"
-                      onClick={handleGlobalSearchSubmit}
-                      className="h-8 px-4 rounded-full bg-teal-800 hover:bg-teal-900 text-white text-xs font-medium transition-colors">
-                      جستجو
-                    </button>
-                  </div>
+            <div className="lg:col-span-7">
+              <div className="w-full max-w-2xl mx-0 flex flex-col items-start space-y-6 sm:space-y-7">
+                {/* Right-edge Aligned Research Pill Badge */}
+                <div className="self-start bg-emerald-50 text-emerald-800 border border-emerald-200/80 font-medium px-4 py-1.5 rounded-full inline-flex items-center gap-2 text-sm shadow-sm">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+                  <Sparkles className="w-4 h-4 text-emerald-700" />
+                  <span>
+                    سامانه پزشکی از راه دور برای مشاوره و تبعیت دارویی سالمندان
+                  </span>
                 </div>
 
-                {/* Soft Floating Dropdown for Search Results & Trending */}
-                {isSearchFocused && (
-                  <div className="absolute top-[calc(100%+8px)] inset-x-0 z-50 rounded-2xl bg-white p-4 shadow-[0_14px_35px_rgba(0,0,0,0.08)] border border-slate-100/90 max-h-[440px] overflow-y-auto">
-                    {!globalSearchQuery.trim() ? (
-                      <div className="space-y-4">
-                        {/* 1. Trending Searches */}
-                        <div>
-                          <div className="text-[11px] font-semibold text-slate-400 mb-2.5">
-                            جستجوهای پرطرفدار
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {[
-                              "دیابت سالمندان",
-                              "تست حافظه",
-                              "پوکی استخوان",
-                              "فشار خون",
-                              "تداخل دارویی",
-                            ].map((item) => (
-                              <button
-                                key={item}
-                                type="button"
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => handleTrendingClick(item)}
-                                className="px-3 py-1.5 text-xs text-slate-600 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-xl border border-slate-200/60 transition-colors cursor-pointer">
-                                {item}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
+                <h1 className="w-full font-black text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] tracking-tight leading-[1.3] text-right">
+                  <span className="block text-slate-900">
+                    سامانه پزشکی از راه دور برای مشاوره
+                  </span>
+                  <span className="block text-emerald-700 mt-1 sm:mt-1.5">
+                    و تبعیت دارویی سالمندان
+                  </span>
+                </h1>
 
-                        {/* 2. Top Online Doctors Preview */}
-                        <div className="pt-2 border-t border-slate-100">
-                          <div className="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between">
-                            <span>پزشکان آنلاین و آماده ویزیت</span>
-                            <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                              آماده گفتگو
-                            </span>
-                          </div>
-                          <div className="space-y-1.5">
-                            {DOCTORS.slice(0, 2).map((doc) => (
-                              <div
-                                key={doc.id}
-                                onMouseDown={(e) => e.preventDefault()}
-                                onClick={() => {
-                                  setSelectedDoctor(doc);
-                                  setIsSearchFocused(false);
-                                }}
-                                className="flex items-center justify-between p-2.5 rounded-xl hover:bg-teal-50/50 transition-colors cursor-pointer group border border-transparent hover:border-teal-100">
-                                <div className="flex items-center gap-2.5">
-                                  <div className="relative">
-                                    <img
-                                      src={doc.avatar || doc.avatarUrl}
-                                      alt={doc.name}
-                                      className="w-9 h-9 rounded-full object-cover border border-slate-100"
-                                      onError={(e) => {
-                                        e.target.src = `https://i.pravatar.cc/150?u=${doc.id}`;
-                                      }}
-                                    />
-                                    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-                                  </div>
-                                  <div>
-                                    <div className="text-xs font-bold text-slate-900 group-hover:text-teal-800 transition-colors">
-                                      {doc.name}
-                                    </div>
-                                    <div className="text-[11px] text-slate-500 line-clamp-1">
-                                      {doc.specialty}
-                                    </div>
-                                  </div>
-                                </div>
-                                <span className="text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg shrink-0 transition-colors">
-                                  نوبت‌گیری
-                                </span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
+                <p className="w-full text-right text-slate-600 text-lg md:text-xl leading-relaxed font-medium">
+                  دسترسی به نسخه‌های دارویی، یادآوری زمان مصرف دارو و مشاوره از
+                  راه دور با پزشک یا متخصصان، برای همراهی بهتر سالمندان در مسیر
+                  درمان.
+                </p>
 
-                        {/* 3. Popular Specialties */}
-                        <div className="pt-2 border-t border-slate-100">
-                          <div className="text-[11px] font-semibold text-slate-400 mb-2">
-                            تخصص‌های پرمراجعه
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {CATEGORIES.filter((c) => c.id !== "all").map(
-                              (cat) => (
+                {/* Search Bar Capsule Wrapper - 56px height & Accessible styling */}
+                <div ref={searchContainerRef} className="relative w-full">
+                  {/* Search Bar Capsule Wrapper - 56px height & Accessible styling */}
+                  <div className="relative flex items-center h-14 w-full bg-white rounded-xl border border-slate-300 px-4 shadow-xs focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all duration-200">
+                    {/* Right-side Icon (RTL) */}
+                    <SearchIcon className="w-5 h-5 text-slate-500 shrink-0" />
+
+                    {/* Accessible Input - Legible 16px text */}
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={globalSearchQuery}
+                      onChange={(e) => {
+                        setGlobalSearchQuery(e.target.value);
+                        setIsSearchFocused(true);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          handleGlobalSearchSubmit(e);
+                        }
+                      }}
+                      placeholder="جستجوی نام پزشک، تخصص، یا بیماری..."
+                      className="w-full bg-transparent px-3 text-base text-slate-800 placeholder:text-slate-400 border-none outline-none ring-0 ring-offset-0 focus:outline-none shadow-none"
+                      style={{
+                        outline: "none",
+                        boxShadow: "none",
+                        border: "none",
+                      }}
+                      onFocus={() => setIsSearchFocused(true)}
+                      onBlur={() =>
+                        setTimeout(() => setIsSearchFocused(false), 200)
+                      }
+                    />
+
+                    {/* Left-side Badges & Button */}
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <kbd className="hidden sm:inline-block px-2 py-1 text-xs text-slate-500 bg-slate-100 rounded-md border border-slate-200 dir-ltr font-sans">
+                        ⌘K
+                      </kbd>
+                      <button
+                        type="button"
+                        onClick={handleGlobalSearchSubmit}
+                        className="h-10 px-5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition-colors shadow-xs">
+                        جستجو
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Soft Floating Dropdown for Search Results & Trending */}
+                  {isSearchFocused && (
+                    <div className="absolute top-[calc(100%+8px)] inset-x-0 z-50 rounded-2xl bg-white p-4 shadow-[0_14px_35px_rgba(0,0,0,0.08)] border border-slate-100/90 max-h-[440px] overflow-y-auto">
+                      {!globalSearchQuery.trim() ? (
+                        <div className="space-y-4">
+                          {/* 1. Trending Searches */}
+                          <div>
+                            <div className="text-[11px] font-semibold text-slate-400 mb-2.5">
+                              جستجوهای پرطرفدار
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {[
+                                "دیابت سالمندان",
+                                "تست حافظه",
+                                "پوکی استخوان",
+                                "فشار خون",
+                                "تداخل دارویی",
+                              ].map((item) => (
                                 <button
-                                  key={cat.id}
+                                  key={item}
                                   type="button"
                                   onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => {
-                                    setSelectedCategory(cat.id);
-                                    setIsSearchFocused(false);
-                                    const el =
-                                      document.getElementById("doctors");
-                                    if (el)
-                                      el.scrollIntoView({ behavior: "smooth" });
-                                  }}
-                                  className="px-2.5 py-1 text-xs text-slate-600 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-lg border border-slate-200/80 transition-colors cursor-pointer">
-                                  {cat.label}
+                                  onClick={() => handleTrendingClick(item)}
+                                  className="px-3 py-1.5 text-xs text-slate-600 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-xl border border-slate-200/60 transition-colors cursor-pointer">
+                                  {item}
                                 </button>
-                              ),
-                            )}
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        {/* 1. Matching Doctors (Fake Search Result) */}
-                        {searchMatchingDoctors.length > 0 && (
-                          <div>
+
+                          {/* 2. Top Online Doctors Preview */}
+                          <div className="pt-2 border-t border-slate-100">
                             <div className="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between">
-                              <span>پزشکان متخصص</span>
-                              <span className="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-full">
-                                {toPersianDigits(searchMatchingDoctors.length)} پزشک یافت شد
+                              <span>پزشکان آنلاین و آماده ویزیت</span>
+                              <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                آماده گفتگو
                               </span>
                             </div>
                             <div className="space-y-1.5">
-                              {searchMatchingDoctors.map((doc) => (
+                              {DOCTORS.slice(0, 2).map((doc) => (
                                 <div
                                   key={doc.id}
                                   onMouseDown={(e) => e.preventDefault()}
@@ -805,195 +890,81 @@ export default function LandingPage() {
                                     setIsSearchFocused(false);
                                   }}
                                   className="flex items-center justify-between p-2.5 rounded-xl hover:bg-teal-50/50 transition-colors cursor-pointer group border border-transparent hover:border-teal-100">
-                                  <div className="flex items-center gap-3">
+                                  <div className="flex items-center gap-2.5">
                                     <div className="relative">
                                       <img
                                         src={doc.avatar || doc.avatarUrl}
                                         alt={doc.name}
-                                        className="w-10 h-10 rounded-full object-cover border border-slate-100"
+                                        className="w-9 h-9 rounded-full object-cover border border-slate-100"
                                         onError={(e) => {
                                           e.target.src = `https://i.pravatar.cc/150?u=${doc.id}`;
                                         }}
                                       />
-                                      {doc.isOnline && (
-                                        <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-                                      )}
+                                      <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
                                     </div>
                                     <div>
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-800 transition-colors">
-                                          {doc.name}
-                                        </span>
-                                        <span className="flex items-center gap-0.5 text-[10px] text-amber-500 font-bold">
-                                          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                                          {toPersianDigits(doc.rating)}
-                                        </span>
+                                      <div className="text-xs font-bold text-slate-900 group-hover:text-teal-800 transition-colors">
+                                        {doc.name}
                                       </div>
                                       <div className="text-[11px] text-slate-500 line-clamp-1">
-                                        {doc.specialty} • {doc.hospital}
+                                        {doc.specialty}
                                       </div>
-                                      {doc.focusDiseases &&
-                                        doc.focusDiseases.length > 0 && (
-                                          <div className="flex flex-wrap gap-1 mt-1">
-                                            {doc.focusDiseases
-                                              .slice(0, 3)
-                                              .map((dis, idx) => (
-                                                <span
-                                                  key={idx}
-                                                  className="text-[10px] bg-slate-100 group-hover:bg-teal-100/60 text-slate-600 group-hover:text-teal-900 px-1.5 py-0.5 rounded-md transition-colors">
-                                                  {dis}
-                                                </span>
-                                              ))}
-                                          </div>
-                                        )}
                                     </div>
                                   </div>
-                                  <span className="text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl shrink-0 transition-colors">
-                                    ویزیت آنلاین
+                                  <span className="text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg shrink-0 transition-colors">
+                                    نوبت‌گیری
                                   </span>
                                 </div>
                               ))}
                             </div>
                           </div>
-                        )}
 
-                        {/* 2. Matching Conditions & Symptoms */}
-                        {searchMatchingConditions.length > 0 && (
+                          {/* 3. Popular Specialties */}
                           <div className="pt-2 border-t border-slate-100">
                             <div className="text-[11px] font-semibold text-slate-400 mb-2">
-                              بیماری‌ها و موضوعات درمانی
-                            </div>
-                            <div className="flex flex-wrap gap-2">
-                              {searchMatchingConditions.map((cond) => (
-                                <button
-                                  key={cond.id}
-                                  type="button"
-                                  onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => {
-                                    setDoctorFilterQuery(cond.specialty);
-                                    setIsSearchFocused(false);
-                                    const el =
-                                      document.getElementById("doctors");
-                                    if (el)
-                                      el.scrollIntoView({ behavior: "smooth" });
-                                  }}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-700 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-xl border border-slate-200/70 transition-colors cursor-pointer">
-                                  <Activity className="w-3.5 h-3.5 text-teal-700" />
-                                  <span className="font-medium">
-                                    {cond.name}
-                                  </span>
-                                  <span className="text-[10px] text-slate-400">
-                                    ({cond.specialty})
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* 3. Matching Articles */}
-                        {searchMatchingArticles.length > 0 && (
-                          <div className="pt-2 border-t border-slate-100">
-                            <div className="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between">
-                              <span>دانشنامه سلامت</span>
-                              <span className="text-[10px] text-teal-800 font-bold">
-                                {toPersianDigits(searchMatchingArticles.length)} مقاله
-                              </span>
-                            </div>
-                            <div className="space-y-1.5">
-                              {searchMatchingArticles.map((art) => (
-                                <a
-                                  key={art.id}
-                                  href="#articles"
-                                  onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => setIsSearchFocused(false)}
-                                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors group">
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
-                                      <BookOpen className="w-4 h-4" />
-                                    </div>
-                                    <div className="min-w-0">
-                                      <div className="text-xs font-bold text-slate-800 group-hover:text-teal-800 transition-colors truncate">
-                                        {art.title}
-                                      </div>
-                                      <div className="text-[10px] text-slate-400">
-                                        {art.category} • {art.readTime}
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <ChevronLeft className="w-4 h-4 text-slate-400 group-hover:text-teal-800 transition-colors shrink-0" />
-                                </a>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* 4. Matching Specialties */}
-                        {searchMatchingCategories.length > 0 && (
-                          <div className="pt-2 border-t border-slate-100">
-                            <div className="text-[11px] font-semibold text-slate-400 mb-2">
-                              تخصص‌های مرتبط
+                              تخصص‌های پرمراجعه
                             </div>
                             <div className="flex flex-wrap gap-1.5">
-                              {searchMatchingCategories.map((cat) => (
-                                <button
-                                  key={cat.id}
-                                  type="button"
-                                  onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => {
-                                    setSelectedCategory(cat.id);
-                                    setIsSearchFocused(false);
-                                    const el =
-                                      document.getElementById("doctors");
-                                    if (el)
-                                      el.scrollIntoView({ behavior: "smooth" });
-                                  }}
-                                  className="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-teal-50 hover:text-teal-800 transition-colors text-slate-700 cursor-pointer">
-                                  {cat.label}
-                                </button>
-                              ))}
+                              {CATEGORIES.filter((c) => c.id !== "all").map(
+                                (cat) => (
+                                  <button
+                                    key={cat.id}
+                                    type="button"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => {
+                                      setSelectedCategory(cat.id);
+                                      setIsSearchFocused(false);
+                                      const el =
+                                        document.getElementById("doctors");
+                                      if (el)
+                                        el.scrollIntoView({
+                                          behavior: "smooth",
+                                        });
+                                    }}
+                                    className="px-2.5 py-1 text-xs text-slate-600 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-lg border border-slate-200/80 transition-colors cursor-pointer">
+                                    {cat.label}
+                                  </button>
+                                ),
+                              )}
                             </div>
                           </div>
-                        )}
-
-                        {/* 5. Empty State */}
-                        {!hasSearchResults && (
-                          <div className="text-center py-4">
-                            <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
-                              <SearchIcon className="w-5 h-5" />
-                            </div>
-                            <p className="text-xs sm:text-sm text-slate-700 font-bold">
-                              نتیجه مستقیمی برای «{globalSearchQuery}» یافت نشد.
-                            </p>
-                            <p className="text-[11px] text-slate-400 mt-1">
-                              می‌توانید عبارات پرطرفدار زیر را جستجو کنید یا از
-                              پزشکان پیشنهادی کمک بگیرید:
-                            </p>
-                            <div className="flex flex-wrap justify-center gap-1.5 mt-2.5">
-                              {TRENDING_SEARCHES.map((chip) => (
-                                <button
-                                  key={chip}
-                                  type="button"
-                                  onMouseDown={(e) => e.preventDefault()}
-                                  onClick={() => handleTrendingClick(chip)}
-                                  className="px-2.5 py-1 text-[11px] text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors cursor-pointer">
-                                  {chip}
-                                </button>
-                              ))}
-                            </div>
-
-                            {/* Suggested Doctors as Fallback Fake Data */}
-                            <div className="mt-4 pt-3 border-t border-slate-100 text-right">
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          {/* 1. Matching Doctors (Fake Search Result) */}
+                          {searchMatchingDoctors.length > 0 && (
+                            <div>
                               <div className="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between">
-                                <span>
-                                  پزشکان برتر آنلاین برای مشاوره فوری:
-                                </span>
-                                <span className="text-[10px] text-emerald-600 font-bold">
-                                  آماده ویزیت
+                                <span>پزشکان متخصص</span>
+                                <span className="text-[10px] text-teal-800 font-bold bg-teal-50 px-2 py-0.5 rounded-full">
+                                  {toPersianDigits(
+                                    searchMatchingDoctors.length,
+                                  )}{" "}
+                                  پزشک یافت شد
                                 </span>
                               </div>
                               <div className="space-y-1.5">
-                                {DOCTORS.slice(0, 2).map((doc) => (
+                                {searchMatchingDoctors.map((doc) => (
                                   <div
                                     key={doc.id}
                                     onMouseDown={(e) => e.preventDefault()}
@@ -1001,115 +972,354 @@ export default function LandingPage() {
                                       setSelectedDoctor(doc);
                                       setIsSearchFocused(false);
                                     }}
-                                    className="flex items-center justify-between p-2 rounded-xl hover:bg-teal-50/50 transition-colors cursor-pointer border border-slate-100/80 group">
-                                    <div className="flex items-center gap-2.5">
-                                      <img
-                                        src={doc.avatar || doc.avatarUrl}
-                                        alt={doc.name}
-                                        className="w-8 h-8 rounded-full object-cover"
-                                        onError={(e) => {
-                                          e.target.src = `https://i.pravatar.cc/150?u=${doc.id}`;
-                                        }}
-                                      />
+                                    className="flex items-center justify-between p-2.5 rounded-xl hover:bg-teal-50/50 transition-colors cursor-pointer group border border-transparent hover:border-teal-100">
+                                    <div className="flex items-center gap-3">
+                                      <div className="relative">
+                                        <img
+                                          src={doc.avatar || doc.avatarUrl}
+                                          alt={doc.name}
+                                          className="w-10 h-10 rounded-full object-cover border border-slate-100"
+                                          onError={(e) => {
+                                            e.target.src = `https://i.pravatar.cc/150?u=${doc.id}`;
+                                          }}
+                                        />
+                                        {doc.isOnline && (
+                                          <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+                                        )}
+                                      </div>
                                       <div>
-                                        <div className="text-xs font-bold text-slate-800 group-hover:text-teal-800 transition-colors">
-                                          {doc.name}
+                                        <div className="flex items-center gap-2">
+                                          <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-800 transition-colors">
+                                            {doc.name}
+                                          </span>
+                                          <span className="flex items-center gap-0.5 text-[10px] text-amber-500 font-bold">
+                                            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                                            {toPersianDigits(doc.rating)}
+                                          </span>
                                         </div>
-                                        <div className="text-[10px] text-slate-500 line-clamp-1">
-                                          {doc.specialty}
+                                        <div className="text-[11px] text-slate-500 line-clamp-1">
+                                          {doc.specialty} • {doc.hospital}
                                         </div>
+                                        {doc.focusDiseases &&
+                                          doc.focusDiseases.length > 0 && (
+                                            <div className="flex flex-wrap gap-1 mt-1">
+                                              {doc.focusDiseases
+                                                .slice(0, 3)
+                                                .map((dis, idx) => (
+                                                  <span
+                                                    key={idx}
+                                                    className="text-[10px] bg-slate-100 group-hover:bg-teal-100/60 text-slate-600 group-hover:text-teal-900 px-1.5 py-0.5 rounded-md transition-colors">
+                                                    {dis}
+                                                  </span>
+                                                ))}
+                                            </div>
+                                          )}
                                       </div>
                                     </div>
-                                    <span className="text-[11px] text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg font-medium group-hover:bg-teal-100 transition-colors">
-                                      نوبت‌گیری
+                                    <span className="text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl shrink-0 transition-colors">
+                                      ویزیت آنلاین
                                     </span>
                                   </div>
                                 ))}
                               </div>
                             </div>
-                          </div>
-                        )}
+                          )}
+
+                          {/* 2. Matching Conditions & Symptoms */}
+                          {searchMatchingConditions.length > 0 && (
+                            <div className="pt-2 border-t border-slate-100">
+                              <div className="text-[11px] font-semibold text-slate-400 mb-2">
+                                بیماری‌ها و موضوعات درمانی
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                {searchMatchingConditions.map((cond) => (
+                                  <button
+                                    key={cond.id}
+                                    type="button"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => {
+                                      setDoctorFilterQuery(cond.specialty);
+                                      setIsSearchFocused(false);
+                                      const el =
+                                        document.getElementById("doctors");
+                                      if (el)
+                                        el.scrollIntoView({
+                                          behavior: "smooth",
+                                        });
+                                    }}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-700 bg-slate-50 hover:bg-teal-50 hover:text-teal-800 rounded-xl border border-slate-200/70 transition-colors cursor-pointer">
+                                    <Activity className="w-3.5 h-3.5 text-teal-700" />
+                                    <span className="font-medium">
+                                      {cond.name}
+                                    </span>
+                                    <span className="text-[10px] text-slate-400">
+                                      ({cond.specialty})
+                                    </span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* 3. Matching Articles */}
+                          {searchMatchingArticles.length > 0 && (
+                            <div className="pt-2 border-t border-slate-100">
+                              <div className="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between">
+                                <span>دانشنامه سلامت</span>
+                                <span className="text-[10px] text-teal-800 font-bold">
+                                  {toPersianDigits(
+                                    searchMatchingArticles.length,
+                                  )}{" "}
+                                  مقاله
+                                </span>
+                              </div>
+                              <div className="space-y-1.5">
+                                {searchMatchingArticles.map((art) => (
+                                  <a
+                                    key={art.id}
+                                    href="#articles"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => setIsSearchFocused(false)}
+                                    className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors group">
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                      <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                                        <BookOpen className="w-4 h-4" />
+                                      </div>
+                                      <div className="min-w-0">
+                                        <div className="text-xs font-bold text-slate-800 group-hover:text-teal-800 transition-colors truncate">
+                                          {art.title}
+                                        </div>
+                                        <div className="text-[10px] text-slate-400">
+                                          {art.category} • {art.readTime}
+                                        </div>
+                                      </div>
+                                    </div>
+                                    <ChevronLeft className="w-4 h-4 text-slate-400 group-hover:text-teal-800 transition-colors shrink-0" />
+                                  </a>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* 4. Matching Specialties */}
+                          {searchMatchingCategories.length > 0 && (
+                            <div className="pt-2 border-t border-slate-100">
+                              <div className="text-[11px] font-semibold text-slate-400 mb-2">
+                                تخصص‌های مرتبط
+                              </div>
+                              <div className="flex flex-wrap gap-1.5">
+                                {searchMatchingCategories.map((cat) => (
+                                  <button
+                                    key={cat.id}
+                                    type="button"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => {
+                                      setSelectedCategory(cat.id);
+                                      setIsSearchFocused(false);
+                                      const el =
+                                        document.getElementById("doctors");
+                                      if (el)
+                                        el.scrollIntoView({
+                                          behavior: "smooth",
+                                        });
+                                    }}
+                                    className="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-teal-50 hover:text-teal-800 transition-colors text-slate-700 cursor-pointer">
+                                    {cat.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* 5. Empty State */}
+                          {!hasSearchResults && (
+                            <div className="text-center py-4">
+                              <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
+                                <SearchIcon className="w-5 h-5" />
+                              </div>
+                              <p className="text-xs sm:text-sm text-slate-700 font-bold">
+                                نتیجه مستقیمی برای «{globalSearchQuery}» یافت
+                                نشد.
+                              </p>
+                              <p className="text-[11px] text-slate-400 mt-1">
+                                می‌توانید عبارات پرطرفدار زیر را جستجو کنید یا
+                                از پزشکان پیشنهادی کمک بگیرید:
+                              </p>
+                              <div className="flex flex-wrap justify-center gap-1.5 mt-2.5">
+                                {TRENDING_SEARCHES.map((chip) => (
+                                  <button
+                                    key={chip}
+                                    type="button"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleTrendingClick(chip)}
+                                    className="px-2.5 py-1 text-[11px] text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-lg transition-colors cursor-pointer">
+                                    {chip}
+                                  </button>
+                                ))}
+                              </div>
+
+                              {/* Suggested Doctors as Fallback Fake Data */}
+                              <div className="mt-4 pt-3 border-t border-slate-100 text-right">
+                                <div className="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between">
+                                  <span>پزشکان آنلاین و آماده مشاوره:</span>
+                                  <span className="text-[10px] text-emerald-600 font-bold">
+                                    آماده ویزیت
+                                  </span>
+                                </div>
+                                <div className="space-y-1.5">
+                                  {DOCTORS.slice(0, 2).map((doc) => (
+                                    <div
+                                      key={doc.id}
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() => {
+                                        setSelectedDoctor(doc);
+                                        setIsSearchFocused(false);
+                                      }}
+                                      className="flex items-center justify-between p-2 rounded-xl hover:bg-teal-50/50 transition-colors cursor-pointer border border-slate-100/80 group">
+                                      <div className="flex items-center gap-2.5">
+                                        <img
+                                          src={doc.avatar || doc.avatarUrl}
+                                          alt={doc.name}
+                                          className="w-8 h-8 rounded-full object-cover"
+                                          onError={(e) => {
+                                            e.target.src = `https://i.pravatar.cc/150?u=${doc.id}`;
+                                          }}
+                                        />
+                                        <div>
+                                          <div className="text-xs font-bold text-slate-800 group-hover:text-teal-800 transition-colors">
+                                            {doc.name}
+                                          </div>
+                                          <div className="text-[10px] text-slate-500 line-clamp-1">
+                                            {doc.specialty}
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <span className="text-[11px] text-teal-800 bg-teal-50 px-2.5 py-1 rounded-lg font-medium group-hover:bg-teal-100 transition-colors">
+                                        نوبت‌گیری
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Hero CTAs - Aligned to shared container width */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full">
+                  <a
+                    href="#doctors"
+                    className="group flex items-center justify-center gap-2.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-md font-semibold px-5 py-3.5 rounded-xl text-base transition-colors active:scale-[0.98] cursor-pointer w-full">
+                    <Stethoscope className="w-5 h-5 text-white shrink-0" />
+                    <span>شروع مشاوره و مشاهده پزشکان</span>
+                    <ArrowLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1 shrink-0" />
+                  </a>
+
+                  <a
+                    href="#teleconsultation"
+                    className="flex items-center justify-center gap-2 border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 shadow-sm font-medium px-5 py-3.5 rounded-xl transition-all text-base w-full">
+                    <BookOpen className="w-5 h-5 text-emerald-700 shrink-0" />
+                    <span>راهنمای استفاده از سامانه</span>
+                  </a>
+                </div>
+
+                {/* 3 Clean Bento-style Feature Cards (Light & Clean Aesthetic) */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full pt-1">
+                  {/* Card 1: پرونده شواهدمحور */}
+                  <div className="bg-slate-50/90 hover:bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-200 rounded-2xl p-4 flex flex-col justify-between">
+                    <div className="flex items-center gap-2.5 mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center shrink-0">
+                        <Activity className="w-5 h-5 text-purple-600" />
                       </div>
-                    )}
+                      <h3 className="text-slate-900 font-bold text-sm">
+                        پرونده شواهدمحور
+                      </h3>
+                    </div>
+                    <p className="text-slate-600 text-xs leading-relaxed font-medium">
+                      دسترسی متمرکز پزشک و سالمند به نسخه‌ها و سوابق درمانی
+                    </p>
                   </div>
-                )}
-              </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-1">
-                <a
-                  href="/login"
-                  className="group flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 shadow-lg shadow-emerald-900/20 hover:brightness-110 active:scale-[0.98] ring-2 ring-transparent hover:ring-emerald-500/30 transition-all duration-300 text-white text-sm font-semibold cursor-pointer">
-                  <span>ورود به سامانه</span>
-                  <ArrowLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" />
-                </a>
+                  {/* Card 2: پایش دارویی */}
+                  <div className="bg-slate-50/90 hover:bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-200 rounded-2xl p-4 flex flex-col justify-between">
+                    <div className="flex items-center gap-2.5 mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                        <Bell className="w-5 h-5 text-emerald-600" />
+                      </div>
+                      <h3 className="text-slate-900 font-bold text-sm">
+                        پایش دارویی
+                      </h3>
+                    </div>
+                    <p className="text-slate-600 text-xs leading-relaxed font-medium">
+                      یادآوری هوشمند زمان مصرف و ثبت سابقه پایبندی به درمان
+                    </p>
+                  </div>
 
-                <a
-                  href="#doctors"
-                  className="h-11 px-5 rounded-xl font-semibold text-sm text-slate-800 bg-white hover:bg-slate-50 border border-slate-300 flex items-center justify-center gap-2 transition-colors shadow-2xs">
-                  <Stethoscope className="w-4 h-4 text-teal-700" />
-                  <span>مشاهده پزشکان متخصص</span>
-                </a>
-              </div>
-
-              {/* Trust Badges */}
-              <div className="pt-4 flex flex-wrap items-center gap-6 text-xs sm:text-sm text-slate-700 font-semibold">
-                <span className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>پشتیبانی تلفنی ۲۴ ساعته</span>
-                </span>
-                <span className="text-slate-300">·</span>
-                <span className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>نسخه الکترونیک و بیمه</span>
-                </span>
-                <span className="text-slate-300">·</span>
-                <span className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>ورود ساده تنها با کد پیامکی</span>
-                </span>
+                  {/* Card 3: ارتباط چندوجهی */}
+                  <div className="bg-slate-50/90 hover:bg-white border border-slate-200/80 shadow-sm hover:shadow-md transition-all duration-200 rounded-2xl p-4 flex flex-col justify-between">
+                    <div className="flex items-center gap-2.5 mb-2">
+                      <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0">
+                        <Video className="w-5 h-5 text-sky-600" />
+                      </div>
+                      <h3 className="text-slate-900 font-bold text-sm">
+                        ارتباط چندوجهی
+                      </h3>
+                    </div>
+                    <p className="text-slate-600 text-xs leading-relaxed font-medium">
+                      ویزیت تصویری مستقیم و مشاوره متنی ناهمزمان با متخصصان
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
             {/* Left Side - Visual Asset & Glassmorphism */}
-            <div className="lg:col-span-5">
-              <div className="relative w-full max-w-[500px] aspect-[4/5] mx-auto">
-                {/* Main Image */}
-                <img
-                  src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&q=80&w=1000"
-                  alt="مراقبت تخصصی و ویزیت آنلاین پزشک در کنار آرامش خانه"
-                  className="w-full h-full object-cover rounded-3xl shadow-[0_25px_50px_-12px_rgba(4,47,46,0.15)]"
-                  onError={(e) => {
-                    e.currentTarget.src =
-                      "https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&q=80&w=800";
-                  }}
-                />
+            <div className="lg:col-span-5 relative flex items-center justify-center">
+              <div className="relative w-full max-w-[460px] aspect-[4/5] mx-auto my-6 sm:my-8">
+                {/* Image Container with clean medical visual tone & warm healthcare colors */}
+                <div className="w-full h-full rounded-3xl overflow-hidden border border-slate-200/80 shadow-xl relative bg-white">
+                  <img
+                    src={`${import.meta.env.BASE_URL}landing.jpeg`}
+                    alt="سامانه پزشکی از راه دور برای مشاوره و تبعیت دارویی سالمندان"
+                    className="w-full h-full object-cover"
+                    onError={(e) => {
+                      if (!e.currentTarget.src.endsWith('/landing.jpeg')) {
+                        e.currentTarget.src = '/landing.jpeg';
+                      }
+                    }}
+                  />
+                </div>
 
-                {/* Floating Card 1 (Top-Right Overlay - Doctor Status) */}
-                <div className="absolute -right-3 sm:-right-6 top-8 sm:top-10 backdrop-blur-md bg-white/90 border border-white/60 shadow-xl rounded-2xl p-3.5 flex items-center gap-3 z-10 max-w-[280px]">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+                {/* Floating Card 1 (Top-Right - Doctor Status) */}
+                <div className="absolute -top-4 -right-4 z-20 bg-white/95 backdrop-blur-md border border-white/90 shadow-xl rounded-2xl p-3.5 flex items-center gap-3 max-w-[270px]">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center shrink-0">
                     <span className="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse" />
                   </div>
                   <div>
                     <div className="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
-                      پزشک آنلاین آماده گفتگو
+                      مشاوره با پزشکان
                     </div>
-                    <div className="text-[11px] sm:text-xs text-slate-500 font-medium mt-1">
-                      زمان انتظار: کمتر از ۵ دقیقه
+                    <div className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
+                      ارتباط تصویری و متنی از راه دور
                     </div>
                   </div>
                 </div>
 
-                {/* Floating Card 2 (Bottom-Left Overlay - Pill Reminder) */}
-                <div className="absolute -left-3 sm:-left-6 bottom-8 sm:bottom-12 backdrop-blur-md bg-white/90 border border-white/60 shadow-xl rounded-2xl p-3.5 flex items-center gap-3 z-10 max-w-[280px]">
-                  <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                {/* Floating Card 2 (Bottom-Left - Pill Reminder) */}
+                <div className="absolute -bottom-4 -left-4 z-20 bg-white/95 backdrop-blur-md border border-white/90 shadow-xl rounded-2xl p-3.5 flex items-center gap-3 max-w-[270px]">
+                  <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center shrink-0">
                     <Pill className="w-5 h-5 text-teal-700" />
                   </div>
                   <div>
                     <div className="text-xs sm:text-sm font-bold text-slate-900 leading-tight">
-                      یادآور مصرف قرص قلب
+                      یادآوری زمان مصرف دارو
                     </div>
-                    <div className="text-[11px] sm:text-xs text-slate-500 font-medium mt-1">
-                      ارسال پیامک صوتی به تلفن همراه
+                    <div className="text-[11px] sm:text-xs text-slate-500 font-medium mt-0.5">
+                      ثبت و ارتقای تبعیت دارویی
                     </div>
                   </div>
                 </div>
@@ -1129,14 +1339,14 @@ export default function LandingPage() {
             <div className="space-y-1.5">
               <div className="text-xs sm:text-sm font-bold text-teal-800 flex items-center gap-2">
                 <Stethoscope className="w-4 h-4 text-teal-700" />
-                <span>پزشکان متخصص همراه پناه</span>
+                <span>پزشکان و متخصصان فعال در حوزه سالمندی</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-                مشاوره با برترین متخصصان طب سالمندی
+                لیست پزشکان و متخصصان
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                پزشکان مجرب با تجربه سال‌ها طبابت و پایش بیماران کهنسال، آماده
-                ویزیت تصویری و تلفنی هستند.
+                مشاوره تخصصی و ارزیابی بالینی از راه دور در حوزه‌های طب سالمندی،
+                قلب و عروق، مغز و اعصاب، غدد و بیماری‌های مزمن.
               </p>
             </div>
 
@@ -1307,104 +1517,189 @@ export default function LandingPage() {
               className="flex gap-5 overflow-x-auto snap-x snap-mandatory py-4 px-1 scroll-smooth"
               style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}>
               {filteredDoctors.length === 0 ? (
-                <div className="w-full text-center py-12 bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.04)] px-4">
-                  <p className="text-slate-800 font-bold text-sm sm:text-base">
-                    پزشکی با این مشخصات یافت نشد.
-                  </p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    عبارت جستجو یا دسته‌بندی انتخابی را تغییر دهید تا نتایج
-                    بهتری دریافت کنید.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory("all");
-                      setDoctorFilterQuery("");
-                    }}
-                    className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-50 text-teal-800 hover:bg-teal-100 text-xs font-bold transition-colors cursor-pointer">
-                    <span>نمایش همه پزشکان</span>
-                  </button>
+                <div className="w-full text-center py-10 sm:py-14 bg-white rounded-3xl border border-slate-200/80 shadow-2xs px-4 max-w-md mx-auto my-4 space-y-3.5">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-100">
+                    <AlertCircle className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <h4 className="text-slate-900 font-black text-base sm:text-lg">
+                      پزشکی با این مشخصات یافت نشد
+                    </h4>
+                    <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
+                      عبارت جستجو یا دسته‌بندی انتخابی را تغییر دهید تا نتایج
+                      بهتری دریافت کنید.
+                    </p>
+                  </div>
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory("all");
+                        setDoctorFilterQuery("");
+                        setSelectedSubcategoryQuery("");
+                      }}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95">
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>نمایش همه پزشکان</span>
+                    </button>
+                  </div>
                 </div>
               ) : (
                 filteredDoctors.map((doctor) => (
                   <div
                     key={doctor.id}
-                    className="w-[285px] sm:w-[305px] shrink-0 snap-start">
-                    <div className="group relative flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.08)] hover:-translate-y-1 transition-all duration-300">
-                      {/* Header: Avatar, Name, Specialty, Rating */}
-                      <div className="flex items-start gap-3.5">
-                        <div className="relative shrink-0">
-                          <img
-                            src={doctor.avatar}
-                            alt={doctor.name}
-                            className="w-13 h-13 rounded-full object-cover ring-2 ring-slate-100"
-                            onError={(e) => {
-                              e.target.src = `https://i.pravatar.cc/150?u=${doctor.id}`;
-                            }}
-                          />
-                          <span className="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-                        </div>
+                    className="w-[320px] sm:w-[350px] shrink-0 snap-start">
+                    <div className="group relative flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white dark:bg-slate-50 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-200 min-h-[450px]">
+                      {/* Top Clickable Section Routing to Doctor Profile */}
+                      <Link
+                        to={`/doctors/${doctor.id}`}
+                        className="block focus:outline-none cursor-pointer flex-1"
+                        title={`مشاهده پروفایل و اطلاعات کامل ${doctor.name}`}>
+                        {/* 1. Unified Header Architecture (Avatar + Professional Identity) */}
+                        <div className="flex items-start gap-4 p-5 pb-3">
+                          {/* Avatar (Right in RTL) */}
+                          <div className="relative shrink-0">
+                            <img
+                              src={doctor.avatar}
+                              alt={doctor.name}
+                              className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0 ring-2 ring-emerald-100 shadow-sm"
+                              onError={(e) => {
+                                e.target.src = `https://i.pravatar.cc/150?u=${doctor.id}`;
+                              }}
+                            />
+                            {doctor.isOnline && (
+                              <span
+                                className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 ring-2 ring-white flex items-center justify-center shadow-xs"
+                                title="آنلاین هم‌اکنون">
+                                <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                              </span>
+                            )}
+                          </div>
 
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <h3 className="text-base font-bold text-slate-800 truncate">
-                              {doctor.name}
-                            </h3>
-                            <div className="flex items-center gap-1 text-xs text-amber-500 font-medium">
-                              <span>★</span>
-                              <span className="text-slate-600 font-semibold">
+                          {/* Doctor Details Column (Left of avatar in RTL) */}
+                          <div className="flex-1 min-w-0 space-y-1">
+                            {/* Row 1: Doctor Name + inline verified badge */}
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <h3 className="text-slate-900 font-bold text-base sm:text-lg truncate group-hover:text-emerald-700 transition-colors">
+                                {doctor.name}
+                              </h3>
+                              <span
+                                className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-100/90 shrink-0"
+                                title="پزشک تاییدشده سامانه سلامت پناه">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>تاییدشده</span>
+                              </span>
+                            </div>
+
+                            {/* Row 2: Medical Specialty */}
+                            <p className="text-xs sm:text-sm text-slate-600 font-medium line-clamp-1">
+                              {doctor.specialty}
+                            </p>
+
+                            {/* Row 3 (Meta Line): Combine Rating & Council Code cleanly on a single line separated by a dot */}
+                            <div className="text-xs text-slate-500 font-medium flex items-center gap-1.5 flex-wrap">
+                              <span className="text-amber-500 font-bold">★</span>
+                              <span className="text-slate-900 font-bold">
                                 {toPersianDigits(doctor.rating)}
+                              </span>
+                              <span>
+                                ({toPersianDigits(doctor.ratingCount || 120)} نظر)
+                              </span>
+                              <span className="text-slate-300">•</span>
+                              <span>
+                                کد نظام: {toPersianDigits(String(doctor.medicalCouncilCode || doctor.councilCode || '۸۴۹۱۲').replace('ن-', ''))}
                               </span>
                             </div>
                           </div>
-                          <p className="text-xs text-slate-500 mt-1 line-clamp-1">
-                            {doctor.specialty}
-                          </p>
                         </div>
-                      </div>
 
-                      {/* Next Available Slot */}
-                      <div className="mt-4 flex items-center justify-between bg-emerald-50/60 border border-emerald-100/80 px-3.5 py-2 rounded-xl text-xs">
-                        <span className="text-slate-600 flex items-center gap-1.5 font-medium">
-                          <ClockIcon className="w-3.5 h-3.5 text-emerald-600" />
-                          نزدیکترین زمان:
-                        </span>
-                        <span
-                          className="font-semibold text-emerald-800"
-                          dir="ltr">
-                          {doctor.nextAvailableSlot}
-                        </span>
-                      </div>
+                        {/* 2. Dedicated Clinical Metrics Box (Group Floating Stats) */}
+                        <div className="bg-slate-50/90 border border-slate-200/90 rounded-2xl p-3 mx-5 my-2 grid grid-cols-3 divide-x divide-x-reverse divide-slate-200 text-center">
+                          <div>
+                            <div className="text-xs sm:text-sm font-black text-slate-900">
+                              {toPersianDigits(
+                                typeof doctor.experienceYears === 'number'
+                                  ? `${doctor.experienceYears} سال`
+                                  : (doctor.experienceYears || '۱۸ سال')
+                              )}
+                            </div>
+                            <div className="text-[10px] text-slate-500 mt-0.5">
+                              سابقه طبابت
+                            </div>
+                          </div>
 
-                      {/* Details & Visit Types */}
-                      <div className="mt-3.5 space-y-2.5 border-t border-slate-100 pt-3 text-xs">
-                        <div className="flex items-center justify-between text-slate-600">
-                          <span className="truncate max-w-[160px] text-slate-700">
-                            {doctor.hospital}
+                          <div>
+                            <div className="text-xs sm:text-sm font-black text-slate-900">
+                              {toPersianDigits(
+                                doctor.successfulConsultations ||
+                                (doctor.consultationCount ? `+${doctor.consultationCount}` : '+۲,۱۵۰')
+                              )}
+                            </div>
+                            <div className="text-[10px] text-slate-500 mt-0.5">
+                              ویزیت موفق
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="text-xs sm:text-sm font-black text-emerald-700">
+                              {toPersianDigits(doctor.satisfactionRate || '۹۸٪')}
+                            </div>
+                            <div className="text-[10px] text-slate-500 mt-0.5">
+                              رضایت بیماران
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 3. Hospital & Insurance Footprint */}
+                        <div className="flex items-center justify-between px-5 py-1 text-xs">
+                          <div className="text-slate-600 font-medium truncate max-w-[65%] flex items-center gap-1.5">
+                            <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                            <span className="truncate">{doctor.hospital}</span>
+                          </div>
+                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-100/90 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0">
+                            طرف قرارداد بیمه
                           </span>
-                          <span className="text-slate-500 font-medium">
-                            {doctor.consultationCount}+ ویزیت
+                        </div>
+
+                        {/* 4. Consultation Modes (Compact Chips) */}
+                        <div className="flex items-center gap-2 px-5 py-1.5">
+                          <span className="bg-sky-50 text-sky-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
+                            <Video className="w-3.5 h-3.5 shrink-0" />
+                            <span>ویزیت تصویری</span>
+                          </span>
+                          <span className="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
+                            <MessageSquareQuote className="w-3.5 h-3.5 shrink-0" />
+                            <span>مشاوره متنی / صوتی</span>
                           </span>
                         </div>
+                      </Link>
 
-                        <div className="flex items-center gap-2 pt-0.5">
-                          {doctor.consultationTypes.map((type) => (
-                            <span
-                              key={type}
-                              className="px-2.5 py-1 rounded-md bg-white border border-slate-200/80 text-slate-600 text-[11px]">
-                              {type}
-                            </span>
-                          ))}
+                      {/* 5. Appointment Slot & Action Button */}
+                      <div className="p-5 pt-2 space-y-2.5">
+                        {/* Nearest Available Slot widget */}
+                        <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-2xl p-3 flex items-center justify-between">
+                          <div className="text-emerald-800 font-bold text-xs flex items-center gap-1.5">
+                            <ClockIcon className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                            <span>نزدیکترین نوبت آزاد</span>
+                          </div>
+                          <div className="text-emerald-950 font-black text-sm">
+                            {toPersianDigits(
+                              doctor.nextAvailableSlot.includes("ساعت")
+                                ? doctor.nextAvailableSlot
+                                : doctor.nextAvailableSlot.replace("، ", "، ساعت ")
+                            )}
+                          </div>
                         </div>
-                      </div>
 
-                      {/* Action Button */}
-                      <a
-                        href={`/doctors/${doctor.id}`}
-                        className="mt-5 w-full h-10 rounded-xl bg-teal-800 hover:bg-teal-900 active:scale-[0.99] text-white text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-sm">
-                        <CalendarIcon className="w-3.5 h-3.5" />
-                        دریافت نوبت و مشاهده پروفایل
-                      </a>
+                        {/* Full-width CTA button */}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedDoctor(doctor)}
+                          className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+                          <CalendarIcon className="w-4 h-4" />
+                          <span>دریافت نوبت ویزیت</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))
@@ -1447,29 +1742,30 @@ export default function LandingPage() {
 
       {/* 5. HEALTH BLOG / ARTICLES SECTION */}
       <section
-        id="articles"
+        id="education"
         className="py-20 md:py-24 bg-slate-50/50 border-b border-slate-200/70">
+        <div id="articles" />
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           {/* Section Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div className="space-y-1.5">
               <div className="text-xs sm:text-sm font-bold text-teal-800 flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-teal-700" />
-                <span>دانشنامه سلامت و سبک زندگی</span>
+                <span>دانشنامه سلامت سالمندان</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-                آموزش‌های کاربردی برای سلامت سالمندان
+                آموزشهای کاربردی
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 max-w-xl">
-                تازه‌ترین مقالات تخصصی، راهنماهای پیشگیری و توصیه‌های تغذیه‌ای
-                تایید شده توسط پزشکان متخصص طب سالمندی.
+                مجموعه راهنماهای آموزشی و بالینی مبتنی بر شواهد برای خودمدیریتی،
+                رژیم درمانی و ارتقای سلامت سالمندان.
               </p>
             </div>
 
             <Link
               to="/articles"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-teal-800 hover:text-teal-900 transition-colors group cursor-pointer">
-              <span>مشاهده همه مقالات</span>
+              <span>مشاهده همه آموزش‌ها</span>
               <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             </Link>
           </div>
@@ -1543,115 +1839,169 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 6. MINIMALIST FEATURE BLOCKS */}
-      <section id="features" className="py-20 md:py-24 bg-white">
+      {/* 6. CORE SERVICES / CAPABILITIES GRID */}
+      <section id="teleconsultation" className="py-20 md:py-24 bg-white">
+        <div id="features" />
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
+          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
             <span className="text-xs sm:text-sm font-bold text-teal-800">
-              خدمات شفاف و متمرکز
+              قابلیت‌های کلیدی سامانه پزشکی از راه دور
             </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900">
-              هر آنچه برای سلامت سالمند در منزل نیاز است
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 leading-tight">
+              دریافت مشاوره آنلاین با متخصصان و پزشکان فعال در حوزه سالمندی
             </h2>
-            <p className="text-sm sm:text-base text-slate-700 font-medium">
-              بدون امکانات اضافی یا پیچیدگی‌های غیرضروری؛ سه خدمت کلیدی با
-              بالاترین استاندارد کیفی
+            <p className="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+              ارائه بستر یکپارچه تله‌مدیسین، پایش منظم دوزهای دارویی و آموزش‌های
+              استاندارد بالینی با هدف ارتقای پایبندی به درمان.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-[#fcfcfb] rounded-2xl border border-slate-200/90 p-8 space-y-4 hover:border-slate-300 transition-colors">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                <Video className="w-6 h-6" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Pillar 1: مشاوره ویدیویی */}
+            <div className="group relative isolate overflow-hidden rounded-[36px_16px_32px_16px] bg-white/85 backdrop-blur-md border border-slate-200/60 hover:border-emerald-300/80 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 p-7 flex flex-col justify-between">
+              {/* Ambient Background Glow */}
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-emerald-200/35 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-700 -z-10" />
+
+              <div>
+                {/* Organic Blob Icon Container */}
+                <div className="rounded-[28px_14px_24px_16px] w-16 h-16 flex items-center justify-center shrink-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-transparent border border-emerald-400/30 text-emerald-600 shadow-inner group-hover:rotate-6 group-hover:scale-105 transition-all duration-500">
+                  <Video className="w-7 h-7" />
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 group-hover:text-emerald-800 transition-colors mt-6 mb-3">
+                  مشاوره ویدیویی
+                </h3>
+                <p className="text-slate-600 text-sm leading-relaxed min-h-[72px]">
+                  برقراری ارتباط تصویری مستقیم و امن با پزشکان و متخصصان جهت
+                  ارزیابی بالینی علائم، بررسی وضعیت عمومی و ارائه توصیه‌های
+                  درمانی از راه دور.
+                </p>
               </div>
-              <h3 className="text-xl font-black text-slate-900">
-                ویزیت ویدیویی آسان
-              </h3>
-              <p className="text-sm text-slate-700 leading-relaxed">
-                با یک لمس ساده و بدون نیاز به نصب هرگونه نرم‌افزار، با پزشک
-                متخصص به صورت تصویری گفتگو کنید و شرح حال خود را مطرح نمایید.
-              </p>
+              <div>
+                <span className="mt-6 inline-flex items-center text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100/90">
+                  ویزیت تصویری چهره‌به‌چهره
+                </span>
+              </div>
             </div>
 
-            <div className="bg-[#fcfcfb] rounded-2xl border border-slate-200/90 p-8 space-y-4 hover:border-slate-300 transition-colors">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                <Bell className="w-6 h-6" />
+            {/* Pillar 2: مشاوره متنی */}
+            <div className="group relative isolate overflow-hidden rounded-[36px_16px_32px_16px] bg-white/85 backdrop-blur-md border border-slate-200/60 hover:border-emerald-300/80 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 p-7 flex flex-col justify-between">
+              {/* Ambient Background Glow */}
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-emerald-200/35 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-700 -z-10" />
+
+              <div>
+                {/* Organic Blob Icon Container */}
+                <div className="rounded-[28px_14px_24px_16px] w-16 h-16 flex items-center justify-center shrink-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-transparent border border-emerald-400/30 text-emerald-600 shadow-inner group-hover:rotate-6 group-hover:scale-105 transition-all duration-500">
+                  <MessageSquare className="w-7 h-7" />
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 group-hover:text-emerald-800 transition-colors mt-6 mb-3">
+                  مشاوره متنی
+                </h3>
+                <p className="text-slate-600 text-sm leading-relaxed min-h-[72px]">
+                  امکان ارسال پیام‌های متنی، طرح پرسش‌های تشخیصی و دارویی، ارسال
+                  مدارک پزشکی و دریافت پاسخ مکتوب و بالینی از متخصصان حوزه
+                  سالمندی.
+                </p>
               </div>
-              <h3 className="text-xl font-black text-slate-900">
-                یادآور داروی هوشمند
-              </h3>
-              <p className="text-sm text-slate-700 leading-relaxed">
-                اعلام پیامکی و صوتی زمان مصرف قرص‌ها با زبان فارسی سلیس. در صورت
-                عدم تایید مصرف، پیام اطلاع‌رسانی برای فرزندان ارسال می‌شود.
-              </p>
+              <div>
+                <span className="mt-6 inline-flex items-center text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100/90">
+                  پاسخگویی مکتوب و بالینی
+                </span>
+              </div>
             </div>
 
-            <div className="bg-[#fcfcfb] rounded-2xl border border-slate-200/90 p-8 space-y-4 hover:border-slate-300 transition-colors">
-              <div className="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                <ShieldCheck className="w-6 h-6" />
+            {/* Pillar 3: یادآوری مصرف دارو */}
+            <div className="group relative isolate overflow-hidden rounded-[36px_16px_32px_16px] bg-white/85 backdrop-blur-md border border-slate-200/60 hover:border-emerald-300/80 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 p-7 flex flex-col justify-between">
+              {/* Ambient Background Glow */}
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-emerald-200/35 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-700 -z-10" />
+
+              <div>
+                {/* Organic Blob Icon Container */}
+                <div className="rounded-[28px_14px_24px_16px] w-16 h-16 flex items-center justify-center shrink-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-transparent border border-emerald-400/30 text-emerald-600 shadow-inner group-hover:rotate-6 group-hover:scale-105 transition-all duration-500">
+                  <Bell className="w-7 h-7" />
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 group-hover:text-emerald-800 transition-colors mt-6 mb-3">
+                  یادآوری مصرف دارو
+                </h3>
+                <p className="text-slate-600 text-sm leading-relaxed min-h-[72px]">
+                  ثبت دقیق زمان‌بندی دوزهای دارویی، ارسال هشدارهای بموقع و پایش
+                  تبعیت درمانی جهت جلوگیری از فراموشی یا مصرف نادرست داروها.
+                </p>
               </div>
-              <h3 className="text-xl font-black text-slate-900">
-                همراهی مداوم خانواده
-              </h3>
-              <p className="text-sm text-slate-700 leading-relaxed">
-                فرزندان می‌توانند از راه دور روند مصرف منظم دارو و
-                خلاصه‌نسخه‌های پزشک را با خیالی آسوده دنبال کرده و نوبت رزرو
-                کنند.
-              </p>
+              <div>
+                <span className="mt-6 inline-flex items-center text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100/90">
+                  ارتقای پایبندی درمانی
+                </span>
+              </div>
+            </div>
+
+            {/* Pillar 4: آموزش‌های کاربردی */}
+            <div className="group relative isolate overflow-hidden rounded-[36px_16px_32px_16px] bg-white/85 backdrop-blur-md border border-slate-200/60 hover:border-emerald-300/80 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 p-7 flex flex-col justify-between">
+              {/* Ambient Background Glow */}
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-emerald-200/35 rounded-full blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-700 -z-10" />
+
+              <div>
+                {/* Organic Blob Icon Container */}
+                <div className="rounded-[28px_14px_24px_16px] w-16 h-16 flex items-center justify-center shrink-0 bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-transparent border border-emerald-400/30 text-emerald-600 shadow-inner group-hover:rotate-6 group-hover:scale-105 transition-all duration-500">
+                  <BookOpen className="w-7 h-7" />
+                </div>
+                <h3 className="text-xl font-bold text-slate-900 group-hover:text-emerald-800 transition-colors mt-6 mb-3">
+                  آموزش‌های کاربردی
+                </h3>
+                <p className="text-slate-600 text-sm leading-relaxed min-h-[72px]">
+                  دسترسی به آموزش‌های سلامت شواهد‌محور، راهنماهای خودمراقبتی،
+                  پیشگیری از خطرات کهولت سن و توصیه‌های تخصصی تایید شده توسط
+                  پزشکان.
+                </p>
+              </div>
+              <div>
+                <span className="mt-6 inline-flex items-center text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100/90">
+                  راهنماهای مبتنی بر شواهد
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 6. SENIOR ACCESSIBILITY WHY-US */}
+      {/* 7. RESEARCH BENEFITS SECTION */}
       <section
         id="why-us"
         className="py-20 bg-[#f8f9f8] border-t border-slate-200/70">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-8">
-          <div className="space-y-3">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="text-center space-y-3">
             <span className="text-xs sm:text-sm font-bold text-teal-800">
-              استانداردهای طراحی سالمندمحور
+              مزایای بالینی و مبتنی بر پژوهش
             </span>
             <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-              چرا تجربه کار با پناه برای پدر و مادرها دلپذیر است؟
+              چرا استفاده از پناه برای سالمندان مفید است؟
             </h2>
             <p className="text-sm sm:text-base text-slate-700 font-medium max-w-2xl mx-auto leading-relaxed">
-              ما تمام پیچیدگی‌ها، دکمه‌های ریز و منوهای گیج‌کننده را حذف
-              کرده‌ایم تا هر سالمندی بتواند با استقلال کامل از خدمات پزشکی در
-              منزل بهره‌مند شود.
+              ارزیابی‌های پژوهشی نشان می‌دهد که به‌کارگیری سامانه پزشکی از راه
+              دور و پایش منظم دارویی، تاثیر قابل‌توجهی در بهبود نتایج درمانی و
+              کیفیت زندگی سالمندان دارد.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-right">
-            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-2">
-              <div className="font-bold text-slate-900 text-base">
-                قلم رخ با کنتراست بالا
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 text-right">
+            {[
+              "حذف رفت‌وآمدهای غیرضروری برای دریافت خدمات مشاوره‌ای",
+              "امکان ارتباط آنلاین با پزشکان و متخصصان",
+              "دسترسی سالمند و پزشک به اطلاعات و نسخه‌های دارویی",
+              "دسترسی به آموزش‌های سلامت مبتنی بر شواهد",
+              "دریافت یادآور برای مصرف به‌موقع داروها",
+              "دسترسی سالمند و پزشک به خلاصه پرونده پزشکی از طریق پنل اختصاصی",
+            ].map((benefit, idx) => (
+              <div
+                key={idx}
+                className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-2xs hover:shadow-xs transition-shadow flex items-start gap-3.5">
+                <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0 mt-0.5">
+                  <CheckCircle2 className="w-5 h-5 text-teal-700" />
+                </div>
+                <p className="text-sm font-bold text-slate-800 leading-relaxed">
+                  {benefit}
+                </p>
               </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                متن‌ها درشت و کاملاً خوانا هستند تا نیازی به عینک ذره‌بینی یا
-                بزرگ‌نمایی صفحه نباشد.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-2">
-              <div className="font-bold text-slate-900 text-base">
-                ورود تک‌مرحله‌ای با پیامک
-              </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                نیازی به به خاطر سپردن گذرواژه‌های انگلیسی یا نام کاربری پیچیده
-                نیست.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-2xl bg-white border border-slate-200/80 space-y-2">
-              <div className="font-bold text-slate-900 text-base">
-                پشتیبانی تلفنی مستقیم
-              </div>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                کارشناسان صبور در هر مرحله می‌توانند سالمند و خانواده را تلفنی
-                راهنمایی نمایند.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -1757,7 +2107,7 @@ export default function LandingPage() {
 
                   <div>
                     <label className="block text-xs font-bold text-slate-800 mb-1">
-                      شماره همراه بیمار یا فرزند
+                      شماره تلفن همراه بیمار (سالمند)
                     </label>
                     <input
                       type="tel"

@@ -1,40 +1,109 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  --font-rokh: 'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-sans: 'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-rokh: 'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  --font-iransans: 'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 }
 
 /* 
-  Rokh (رخ) Font Definitions
+  IRANSansXFaNum Font Definitions
   Loaded from src/fonts with local fallbacks
 */
 @font-face {
-  font-family: 'rokh';
+  font-family: 'IRANSansXFaNum';
   font-style: normal;
   font-weight: 100;
-  src: url('./fonts/RokhFaNum-HairLine.woff2') format('woff2'),
-       url('./fonts/Rokh-HairLine.woff2') format('woff2');
+  src: url('./fonts/IRANSansXFaNum-Thin.ttf') format('truetype');
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'rokh';
+  font-family: 'IRANSansXFaNum';
   font-style: normal;
   font-weight: 200;
-  src: url('./fonts/RokhFaNum-Thin.woff2') format('woff2'),
-       url('./fonts/Rokh-Thin.woff2') format('woff2');
+  src: url('./fonts/IRANSansXFaNum-UltraLight.ttf') format('truetype');
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 300;
+  src: url('./fonts/IRANSansXFaNum-Light.ttf') format('truetype'),
+       local('IRANSansXFaNum Light'), local('IRANSansXFaNum-Light');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./fonts/IRANSansXFaNum-Regular.ttf') format('truetype'),
+       local('IRANSansXFaNum'), local('IRANSansXFaNum Regular'), local('IRANSansXFaNum-Regular');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 500;
+  src: url('./fonts/IRANSansXFaNum-Medium.ttf') format('truetype'),
+       local('IRANSansXFaNum Medium'), local('IRANSansXFaNum-Medium');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 600;
+  src: url('./fonts/IRANSansXFaNum-DemiBold.ttf') format('truetype'),
+       local('IRANSansXFaNum DemiBold'), local('IRANSansXFaNum-DemiBold');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./fonts/IRANSansXFaNum-Bold.ttf') format('truetype'),
+       local('IRANSansXFaNum Bold'), local('IRANSansXFaNum-Bold');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 800;
+  src: url('./fonts/IRANSansXFaNum-ExtraBold.ttf') format('truetype'),
+       local('IRANSansXFaNum ExtraBold'), local('IRANSansXFaNum-ExtraBold');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 900;
+  src: url('./fonts/IRANSansXFaNum-Black.ttf') format('truetype'),
+       url('./fonts/IRANSansXFaNum-Heavy.ttf') format('truetype'),
+       local('IRANSansXFaNum Black'), local('IRANSansXFaNum-Black'), local('IRANSansXFaNum Heavy');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IRANSansXFaNum';
+  font-style: normal;
+  font-weight: 950;
+  src: url('./fonts/IRANSansXFaNum-ExtraBlack.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* Backward compatibility aliases */
 @font-face {
   font-family: 'rokh';
   font-style: normal;
   font-weight: 300;
-  src: url('./fonts/RokhFaNum-Light.woff2') format('woff2'),
-       url('./fonts/RokhFaNum-ExtraLight.woff2') format('woff2'),
-       url('./fonts/Rokh-Light.woff2') format('woff2'),
-       local('Rokh Light'), local('Rokh-Light'), local('RokhPro-Light');
+  src: url('./fonts/IRANSansXFaNum-Light.ttf') format('truetype');
   font-display: swap;
 }
 
@@ -42,10 +111,7 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 400;
-  src: url('./fonts/Rokh-Regular.woff2') format('woff2'),
-       url('./fonts/Rokh-Normal.woff2') format('woff2'),
-       url('./fonts/RokhFaNum-Light.woff2') format('woff2'),
-       local('Rokh'), local('rokh'), local('Rokh Regular'), local('Rokh-Regular'), local('RokhPro-Regular'), local('Rokh Pro');
+  src: url('./fonts/IRANSansXFaNum-Regular.ttf') format('truetype');
   font-display: swap;
 }
 
@@ -53,18 +119,7 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 500;
-  src: url('./fonts/Rokh-Medium.woff2') format('woff2'),
-       local('Rokh Medium'), local('Rokh-Medium'), local('RokhPro-Medium');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'rokh';
-  font-style: normal;
-  font-weight: 600;
-  src: url('./fonts/RokhFaNum-SemiBold.woff2') format('woff2'),
-       url('./fonts/Rokh-SemiBold.woff2') format('woff2'),
-       local('Rokh SemiBold'), local('Rokh-SemiBold'), local('RokhPro-SemiBold');
+  src: url('./fonts/IRANSansXFaNum-Medium.ttf') format('truetype');
   font-display: swap;
 }
 
@@ -72,18 +127,7 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 700;
-  src: url('./fonts/Rokh-Bold.woff2') format('woff2'),
-       local('Rokh Bold'), local('Rokh-Bold'), local('RokhPro-Bold');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'rokh';
-  font-style: normal;
-  font-weight: 800;
-  src: url('./fonts/RokhFaNum-ExtraBold.woff2') format('woff2'),
-       url('./fonts/Rokh-ExtraBold.woff2') format('woff2'),
-       local('Rokh ExtraBold'), local('Rokh-ExtraBold'), local('Rokh Heavy'), local('RokhPro-Heavy');
+  src: url('./fonts/IRANSansXFaNum-Bold.ttf') format('truetype');
   font-display: swap;
 }
 
@@ -91,15 +135,15 @@
   font-family: 'rokh';
   font-style: normal;
   font-weight: 900;
-  src: url('./fonts/Rokh-Black.woff2') format('woff2'),
-       url('./fonts/Rokh-UltraBold.woff2') format('woff2'),
-       local('Rokh Black'), local('Rokh-Black'), local('RokhPro-Black');
+  src: url('./fonts/IRANSansXFaNum-Black.ttf') format('truetype');
   font-display: swap;
 }
 
 @layer base {
   :root {
-    --font-rokh: 'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --font-sans: 'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --font-iransans: 'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    --font-rokh: 'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     --background: #fcfcfb;
     --foreground: #0f172a;
   }
@@ -111,7 +155,7 @@
   optgroup,
   select,
   textarea {
-    font-family: var(--font-rokh) !important;
+    font-family: var(--font-sans) !important;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -120,13 +164,29 @@
   body {
     background-color: var(--background);
     color: var(--foreground);
-    line-height: 1.8;
+    font-size: 1rem;
+    line-height: 1.75;
   }
 
-  /* Firefox */
   html {
+    font-size: 100%;
     scrollbar-width: thin;
     scrollbar-color: #cbd5e1 transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    transition: font-size 0.2s ease-in-out;
+  }
+
+  html.text-scale-normal {
+    font-size: 100%;
+  }
+
+  html.text-scale-lg {
+    font-size: 112.5%;
+  }
+
+  html.text-scale-xl {
+    font-size: 125%;
   }
 
   /* Webkit (Chrome, Edge, Safari) */
@@ -193,7 +253,9 @@ button, a {
   scrollbar-width: none;
 }
 
-/* Explicit Rokh font utility */
+/* Font utilities */
+.font-sans,
+.font-iransans,
 .font-rokh {
-  font-family: var(--font-rokh) !important;
+  font-family: var(--font-sans) !important;
 }

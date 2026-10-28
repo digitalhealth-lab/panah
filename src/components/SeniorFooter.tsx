@@ -9,27 +9,36 @@ export const SeniorFooter: React.FC<FooterProps> = ({ onSelectPortal }) => {
   return (
     <footer
       className="bg-slate-900 text-slate-200 py-14 border-t border-slate-800 font-rokh"
-      style={{ fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif" }}
+      style={{ fontFamily: "'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif" }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-slate-800">
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-teal-600 text-white flex items-center justify-center">
-                <Heart className="w-6 h-6 fill-white/20" />
+              <div className="bg-white p-1.5 rounded-xl shadow-xs shrink-0">
+                <img
+                  src={`${import.meta.env.BASE_URL}logo.png`}
+                  alt="لوگوی پناه"
+                  className="h-8 w-auto object-contain"
+                  onError={(e) => {
+                    if (!e.currentTarget.src.endsWith('/logo.png')) {
+                      e.currentTarget.src = '/logo.png';
+                    }
+                  }}
+                />
               </div>
               <span className="text-2xl font-black text-white">پناه</span>
             </div>
             <p className="text-slate-400 text-sm sm:text-base leading-relaxed max-w-lg">
-              نخستین سامانه تخصصی پزشکی از راه دور و پایش دارویی سالمندان ایران.
-              توسعه‌یافته با تمرکز ویژه بر استانداردهای دسترسی‌پذیری جهانی و تکریم سالمندان گرامی.
+              سامانه پزشکی از راه دور برای مشاوره و تبعیت دارویی سالمندان.
+              توسعه‌یافته با تمرکز ویژه بر استانداردهای دسترسی‌پذیری و پشتیبانی از مسیر درمان کهنسالان.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-400 font-medium">
-              <span>خط مشاوره تلفنی سالمند: ۰۲۱-۸۸۹۹۰۰۰۰</span>
+              <span>مرکز پشتیبانی سالمند: ۰۲۱-۸۸۹۹۰۰۰۰</span>
               <span>·</span>
-              <span>پاسخگویی ۲۴ ساعته</span>
+              <span>مشاوره و تبعیت دارویی</span>
               <span>·</span>
-              <span>ارتباط با پزشک خانواده</span>
+              <span>ارتباط با پزشکان و متخصصان</span>
             </div>
           </div>
 

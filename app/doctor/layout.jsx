@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useLocation, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Calendar,
@@ -24,6 +24,7 @@ import {
   Activity,
   Pill,
 } from 'lucide-react';
+import { logout, getSession } from '../../src/utils/auth';
 
 /**
  * Navigation Groups Configuration for Doctor SaaS Panel
@@ -115,6 +116,24 @@ const NAVIGATION_GROUPS = [
 const NavLinkItem = ({ item, active, onClick }) => {
   const Icon = item.icon;
 
+  if (item.id === 'logout') {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          onClick?.();
+          logout('/');
+        }}
+        className="group flex items-center justify-between w-full h-11 px-3.5 rounded-xl transition-all duration-150 text-sm select-none cursor-pointer text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-medium"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <Icon className="w-4.5 h-4.5 shrink-0 text-rose-500 group-hover:text-rose-600 transition-colors" />
+          <span className="truncate">{item.label}</span>
+        </div>
+      </button>
+    );
+  }
+
   return (
     <Link
       to={item.href}
@@ -168,12 +187,19 @@ const DoctorSidebarContent = ({ currentPath, onNavigate }) => {
           onClick={onNavigate}
           className="flex items-center gap-3 px-2 py-2 rounded-2xl hover:bg-slate-50 transition-colors group cursor-pointer"
         >
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-teal-700 to-emerald-700 text-white flex items-center justify-center shadow-xs shrink-0 group-hover:scale-102 transition-transform">
-            <Stethoscope className="w-5 h-5 text-white" />
-          </div>
+          <img
+            src={`${import.meta.env.BASE_URL}logo.png`}
+            alt="پناه - پنل پزشک"
+            className="h-11 w-auto object-contain shrink-0 group-hover:scale-105 transition-transform"
+            onError={(e) => {
+              if (!e.currentTarget.src.endsWith('/logo.png')) {
+                e.currentTarget.src = '/logo.png';
+              }
+            }}
+          />
           <div>
-            <div className="text-xl font-black text-slate-900 tracking-tight flex items-center gap-1.5">
-              <span>پناه</span>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xl font-black text-slate-900 tracking-tight">پناه</span>
               <span className="text-[10px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-100">
                 پنل پزشک
               </span>
@@ -306,6 +332,17 @@ const DoctorHeader = ({ isOnline, onToggleOnline, onOpenMobileMenu }) => {
           <span className="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white absolute top-2 right-2 animate-pulse" />
         </button>
 
+        {/* Quick Logout Button */}
+        <button
+          type="button"
+          onClick={() => logout('/')}
+          className="h-10 px-3 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-100 hover:border-rose-200 flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
+          title="خروج از سامانه"
+        >
+          <LogOut className="w-4 h-4 text-slate-500" />
+          <span className="hidden md:inline">خروج</span>
+        </button>
+
         {/* Primary Action Button: New Prescription */}
         <button
           type="button"
@@ -326,6 +363,14 @@ const DoctorHeader = ({ isOnline, onToggleOnline, onOpenMobileMenu }) => {
 export default function DoctorLayout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const session = getSession();
+    if (!session || !session.isLoggedIn) {
+      navigate('/login', { replace: true });
+    }
+  }, [navigate]);
 
   // Safe path detection compatible with React Router and Next.js
   let currentPath = '/doctor/dashboard';
@@ -343,8 +388,8 @@ export default function DoctorLayout({ children }) {
   return (
     <div
       dir="rtl"
-      className="flex h-screen overflow-hidden bg-slate-50 font-rokh text-slate-900"
-      style={{ fontFamily: "'rokh', 'Rokh', 'Rokh Pro', 'Vazirmatn', sans-serif" }}
+      className="flex h-screen overflow-hidden bg-slate-50 font-sans text-slate-900"
+      style={{ fontFamily: "'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif" }}
     >
       {/* 1. FIXED DESKTOP SIDEBAR (RTL Right-Hand Side) */}
       <aside
