@@ -6,14 +6,17 @@ import { defineConfig, Plugin } from "vite";
 function panahApiPlugin(): Plugin {
   return {
     name: "panah-sqlite-api-plugin",
+    apply: "serve",
     async configureServer(server) {
+      const middlewareModule = "./server/api/middleware.ts";
       const { createApiMiddleware } =
-        await import("./server/api/middleware.ts");
+        await import(/* @vite-ignore */ middlewareModule);
       server.middlewares.use(createApiMiddleware());
     },
     async configurePreviewServer(server) {
+      const middlewareModule = "./server/api/middleware.ts";
       const { createApiMiddleware } =
-        await import("./server/api/middleware.ts");
+        await import(/* @vite-ignore */ middlewareModule);
       server.middlewares.use(createApiMiddleware());
     },
   };
