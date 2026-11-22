@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { useLocation, Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { useLocation, Link, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   BarChart3,
@@ -24,109 +24,109 @@ import {
   Activity,
   UserCheck,
   Command,
-} from 'lucide-react';
-import { logout, getSession } from '../../src/utils/auth';
+} from "lucide-react";
+import { logout, getSession } from "../../src/utils/auth";
 
 /**
  * Categorized Navigation Groups for Admin Command Center
  */
 const ADMIN_NAVIGATION_GROUPS = [
   {
-    title: 'نمای کلی',
+    title: "نمای کلی",
     links: [
       {
-        id: 'dashboard',
-        label: 'داشبورد کلان',
-        href: '/admin/dashboard',
+        id: "dashboard",
+        label: "داشبورد کلان",
+        href: "/admin/dashboard",
         icon: LayoutDashboard,
       },
       {
-        id: 'analytics',
-        label: 'آمار و گزارش‌ها',
-        href: '/admin/analytics',
+        id: "analytics",
+        label: "آمار و گزارش‌ها",
+        href: "/admin/analytics",
         icon: BarChart3,
       },
     ],
   },
   {
-    title: 'مدیریت کاربران',
+    title: "مدیریت کاربران",
     links: [
       {
-        id: 'doctors',
-        label: 'مدیریت پزشکان',
-        href: '/admin/doctors',
+        id: "doctors",
+        label: "مدیریت پزشکان",
+        href: "/admin/doctors",
         icon: Stethoscope,
-        badge: '۳ تایید',
+        badge: "۳ تایید",
       },
       {
-        id: 'patients',
-        label: 'مدیریت بیماران',
-        href: '/admin/patients',
+        id: "patients",
+        label: "مدیریت بیماران",
+        href: "/admin/patients",
         icon: Users,
       },
       {
-        id: 'roles',
-        label: 'نقش‌ها و دسترسی‌ها',
-        href: '/admin/roles',
+        id: "roles",
+        label: "نقش‌ها و دسترسی‌ها",
+        href: "/admin/roles",
         icon: ShieldCheck,
       },
     ],
   },
   {
-    title: 'عملیات و محتوا',
+    title: "عملیات و محتوا",
     links: [
       {
-        id: 'appointments',
-        label: 'لیست تمام نوبت‌ها',
-        href: '/admin/appointments',
+        id: "appointments",
+        label: "لیست تمام نوبت‌ها",
+        href: "/admin/appointments",
         icon: CalendarRange,
-        badge: '۲۴ فعال',
+        badge: "۲۴ فعال",
       },
       {
-        id: 'prescriptions',
-        label: 'داروخانه و نسخه‌ها',
-        href: '/admin/prescriptions',
+        id: "prescriptions",
+        label: "داروخانه و نسخه‌ها",
+        href: "/admin/prescriptions",
         icon: Pill,
       },
       {
-        id: 'content',
-        label: 'دانشنامه سلامت',
-        href: '/admin/content',
+        id: "content",
+        label: "دانشنامه سلامت",
+        href: "/admin/content",
         icon: FileText,
       },
     ],
   },
   {
-    title: 'مالی و پشتیبانی',
+    title: "مالی و پشتیبانی",
     links: [
       {
-        id: 'finance',
-        label: 'تراکنش‌ها و تسویه‌حساب',
-        href: '/admin/finance',
+        id: "finance",
+        label: "تراکنش‌ها و تسویه‌حساب",
+        href: "/admin/finance",
         icon: CreditCard,
       },
       {
-        id: 'tickets',
-        label: 'تیکت‌های پشتیبانی',
-        href: '/admin/tickets',
+        id: "tickets",
+        label: "تیکت‌های پشتیبانی",
+        href: "/admin/tickets",
         icon: LifeBuoy,
-        badge: '۵ باز',
+        badge: "۵ باز",
       },
     ],
   },
   {
-    title: 'سیستم',
+    title: "سیستم",
     links: [
       {
-        id: 'settings',
-        label: 'تنظیمات پلتفرم',
-        href: '/admin/settings',
+        id: "settings",
+        label: "تنظیمات پلتفرم",
+        href: "/admin/settings",
         icon: Settings,
       },
       {
-        id: 'logout',
-        label: 'خروج از سامانه',
-        href: '/',
+        id: "logout",
+        label: "خروج از سامانه",
+        href: "/",
         icon: LogOut,
         isDanger: true,
       },
@@ -140,16 +140,15 @@ const ADMIN_NAVIGATION_GROUPS = [
 const AdminNavLinkItem = ({ item, active, onClick }) => {
   const Icon = item.icon;
 
-  if (item.id === 'logout') {
+  if (item.id === "logout") {
     return (
       <button
         type="button"
         onClick={() => {
           onClick?.();
-          logout('/');
+          logout("/");
         }}
-        className="group flex items-center justify-between w-full h-10 px-3 rounded-xl transition-all duration-150 text-sm select-none cursor-pointer text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-medium"
-      >
+        className="group flex items-center justify-between w-full h-10 px-3 rounded-xl transition-all duration-150 text-sm select-none cursor-pointer text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-medium">
         <div className="flex items-center gap-2.5 min-w-0">
           <Icon className="w-4 h-4 shrink-0 text-rose-500 group-hover:text-rose-600 transition-colors" />
           <span className="truncate">{item.label}</span>
@@ -164,20 +163,19 @@ const AdminNavLinkItem = ({ item, active, onClick }) => {
       onClick={onClick}
       className={`group flex items-center justify-between w-full h-10 px-3 rounded-xl transition-all duration-150 text-sm select-none cursor-pointer ${
         active
-          ? 'bg-indigo-50 text-indigo-700 font-semibold border-r-4 border-indigo-600 shadow-2xs'
+          ? "bg-indigo-50 text-indigo-700 font-semibold border-r-4 border-indigo-600 shadow-2xs"
           : item.isDanger
-          ? 'text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-medium'
-          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
-      }`}
-    >
+            ? "text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-medium"
+            : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium"
+      }`}>
       <div className="flex items-center gap-2.5 min-w-0">
         <Icon
           className={`w-4 h-4 shrink-0 transition-colors ${
             active
-              ? 'text-indigo-600'
+              ? "text-indigo-600"
               : item.isDanger
-              ? 'text-rose-500 group-hover:text-rose-600'
-              : 'text-slate-400 group-hover:text-slate-600'
+                ? "text-rose-500 group-hover:text-rose-600"
+                : "text-slate-400 group-hover:text-slate-600"
           }`}
         />
         <span className="truncate">{item.label}</span>
@@ -187,10 +185,9 @@ const AdminNavLinkItem = ({ item, active, onClick }) => {
         <span
           className={`text-[10px] px-2 py-0.5 rounded-md font-semibold shrink-0 ${
             active
-              ? 'bg-indigo-200/80 text-indigo-900'
-              : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'
-          }`}
-        >
+              ? "bg-indigo-200/80 text-indigo-900"
+              : "bg-slate-100 text-slate-600 group-hover:bg-slate-200"
+          }`}>
           {item.badge}
         </span>
       )}
@@ -209,21 +206,22 @@ const AdminSidebarContent = ({ currentPath, onNavigate }) => {
         <Link
           to="/"
           onClick={onNavigate}
-          className="flex items-center gap-3 px-2 py-2 rounded-2xl hover:bg-slate-50 transition-colors group cursor-pointer"
-        >
+          className="flex items-center gap-3 px-2 py-2 rounded-2xl hover:bg-slate-50 transition-colors group cursor-pointer">
           <img
             src={`${import.meta.env.BASE_URL}logo.png`}
             alt="پناه - پنل مدیریت"
             className="h-11 w-auto object-contain shrink-0 group-hover:scale-105 transition-transform"
             onError={(e) => {
-              if (!e.currentTarget.src.endsWith('/logo.png')) {
-                e.currentTarget.src = '/logo.png';
+              if (!e.currentTarget.src.endsWith("/logo.png")) {
+                e.currentTarget.src = "/logo.png";
               }
             }}
           />
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="text-xl font-black text-slate-900 tracking-tight">پناه</span>
+              <span className="text-xl font-black text-slate-900 tracking-tight">
+                پناه
+              </span>
               <span className="text-[10px] font-bold text-indigo-800 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">
                 راهبری کل
               </span>
@@ -245,7 +243,7 @@ const AdminSidebarContent = ({ currentPath, onNavigate }) => {
                 {group.links.map((link) => {
                   const isActive =
                     currentPath === link.href ||
-                    (link.href !== '/admin/dashboard' &&
+                    (link.href !== "/admin/dashboard" &&
                       !link.isDanger &&
                       currentPath.startsWith(link.href));
 
@@ -291,7 +289,7 @@ const AdminSidebarContent = ({ currentPath, onNavigate }) => {
  * Admin Top Header Component with Global Search
  */
 const AdminHeader = ({ onOpenMobileMenu }) => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
 
   return (
     <header className="h-20 shrink-0 bg-white border-b border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] px-4 sm:px-8 flex items-center justify-between z-30 font-rokh select-none gap-4">
@@ -301,8 +299,7 @@ const AdminHeader = ({ onOpenMobileMenu }) => {
           type="button"
           onClick={onOpenMobileMenu}
           className="lg:hidden h-10 w-10 rounded-xl text-slate-700 bg-slate-50 border border-slate-200/80 flex items-center justify-center hover:bg-slate-100 transition-colors cursor-pointer"
-          aria-label="باز کردن منوی راهبری"
-        >
+          aria-label="باز کردن منوی راهبری">
           <Menu className="w-5 h-5" />
         </button>
 
@@ -341,8 +338,7 @@ const AdminHeader = ({ onOpenMobileMenu }) => {
           type="button"
           className="h-10 w-10 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-100 flex items-center justify-center text-slate-700 relative transition-colors cursor-pointer"
           aria-label="هشدارهای سامانه"
-          title="۴ هشدار جدید و تایید مدارک"
-        >
+          title="۴ هشدار جدید و تایید مدارک">
           <Bell className="w-4.5 h-4.5 text-slate-600" />
           <span className="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white absolute top-2 right-2 animate-pulse" />
         </button>
@@ -350,10 +346,9 @@ const AdminHeader = ({ onOpenMobileMenu }) => {
         {/* Quick Logout Button */}
         <button
           type="button"
-          onClick={() => logout('/')}
+          onClick={() => logout("/")}
           className="h-10 px-3 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200/80 hover:border-rose-200 flex items-center gap-1.5 text-xs font-bold transition-colors cursor-pointer"
-          title="خروج از سامانه راهبری"
-        >
+          title="خروج از سامانه راهبری">
           <LogOut className="w-4 h-4 text-slate-500" />
           <span className="hidden md:inline">خروج</span>
         </button>
@@ -361,11 +356,10 @@ const AdminHeader = ({ onOpenMobileMenu }) => {
         {/* Quick Action Button: Add New User */}
         <button
           type="button"
-          className="h-10 px-3.5 sm:px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
-        >
+          className="h-10 px-3.5 sm:px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer">
           <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">افزودن کاربر جدید +</span>
-          <span className="sm:hidden">کاربر +</span>
+          <span className="hidden sm:inline">افزودن کاربر جدید</span>
+          <span className="sm:hidden">کاربر</span>
         </button>
       </div>
     </header>
@@ -382,19 +376,19 @@ export default function AdminLayout({ children }) {
   useEffect(() => {
     const session = getSession();
     if (!session || !session.isLoggedIn) {
-      navigate('/login', { replace: true });
+      navigate("/login", { replace: true });
     }
   }, [navigate]);
 
   // Safe path detection compatible with React Router and Next.js
-  let currentPath = '/admin/dashboard';
+  let currentPath = "/admin/dashboard";
   try {
     const location = useLocation();
     if (location && location.pathname) {
       currentPath = location.pathname;
     }
   } catch {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       currentPath = window.location.pathname;
     }
   }
@@ -403,13 +397,13 @@ export default function AdminLayout({ children }) {
     <div
       dir="rtl"
       className="flex h-screen overflow-hidden bg-slate-50/50 font-sans text-slate-900"
-      style={{ fontFamily: "'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif" }}
-    >
+      style={{
+        fontFamily: "'IRANSansXFaNum', 'IRANSansX', 'Vazirmatn', sans-serif",
+      }}>
       {/* 1. FIXED DESKTOP SIDEBAR (RTL Right-Hand Side) */}
       <aside
         className="w-72 shrink-0 bg-white border-l border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] hidden lg:flex flex-col z-40"
-        aria-label="ناوبری راهبری سیستم"
-      >
+        aria-label="ناوبری راهبری سیستم">
         <AdminSidebarContent currentPath={currentPath} />
       </aside>
 
@@ -426,13 +420,14 @@ export default function AdminLayout({ children }) {
           {/* Slide-out Sidebar Panel */}
           <div className="relative w-72 max-w-[85vw] h-full bg-white shadow-2xl flex flex-col z-50 animate-in slide-in-from-right duration-200">
             <div className="p-3 border-b border-slate-100 flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-500 pr-2">منوی راهبری کل</span>
+              <span className="text-xs font-bold text-slate-500 pr-2">
+                منوی راهبری کل
+              </span>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 className="h-9 w-9 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="بستن منو"
-              >
+                aria-label="بستن منو">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -454,9 +449,7 @@ export default function AdminLayout({ children }) {
 
         {/* Dynamic Page Content Viewport */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
-          <div className="max-w-7xl mx-auto">
-            {children}
-          </div>
+          <div className="max-w-7xl mx-auto">{children}</div>
         </main>
       </div>
     </div>

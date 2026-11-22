@@ -12,7 +12,7 @@ export default function DoctorFinancialsPage() {
             کیف پول، درآمد و تراکنش‌ها
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            گزارش مالی ویزیت‌های انجام شده، مبالغ تسویه شده و مانده قابل برداشت
+            گزارش مالی مشاوره‌های انجام شده، مبالغ تسویه شده و مانده قابل برداشت
           </p>
         </div>
 
@@ -37,8 +37,8 @@ export default function DoctorFinancialsPage() {
           <div className="text-[11px] text-teal-600 mt-1">رشد ۱۸٪ نسبت به ماه گذشته</div>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.02)]">
-          <div className="text-xs font-bold text-slate-400 mb-1">مجموع ویزیت‌های تسویه شده</div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900">۱۴۲ ویزیت</div>
+          <div className="text-xs font-bold text-slate-400 mb-1">مجموع مشاوره‌های تسویه شده</div>
+          <div className="text-2xl sm:text-3xl font-black text-slate-900">۱۴۲ مشاوره</div>
           <div className="text-[11px] text-slate-400 mt-1">با کسر کارمزد پناه</div>
         </div>
       </div>

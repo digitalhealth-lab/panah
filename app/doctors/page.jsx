@@ -48,6 +48,9 @@ import {
 import { ALL_DOCTORS } from "../../src/data/doctorsData.js";
 import { DOCTOR_CATEGORIES } from "../../src/data/categories.js";
 import { toPersianDigits } from "../../src/utils/formatters";
+import { api } from "../../src/services/apiClient";
+import { AppointmentService, APPOINTMENTS_UPDATED_EVENT } from "../../src/services/appointmentService";
+import { getSession } from "../../src/utils/auth";
 
 // Specialty icon mapping with custom color styles
 const SPECIALTY_META = {
@@ -196,10 +199,29 @@ export default function DoctorsListPage() {
   const [viewMode, setViewMode] = useState("grouped"); // 'grouped' (separate specialties) | 'grid' (flat unified)
   const [mobileFilterDrawerOpen, setMobileFilterDrawerOpen] = useState(false);
 
+  // Dynamic doctors state backed by SQLite REST API
+  const [doctorsList, setDoctorsList] = useState(ALL_DOCTORS);
+  const [isLoadingDoctors, setIsLoadingDoctors] = useState(false);
+
+  useEffect(() => {
+    setIsLoadingDoctors(true);
+    api.get("/doctors")
+      .then((res) => {
+        if (res.success && Array.isArray(res.doctors) && res.doctors.length > 0) {
+          setDoctorsList(res.doctors);
+        }
+      })
+      .catch(() => {})
+      .finally(() => setIsLoadingDoctors(false));
+  }, []);
+
   // Quick booking modal state
   const [quickBookingDoctor, setQuickBookingDoctor] = useState(null);
   const [bookingSuccessModal, setBookingSuccessModal] = useState(false);
   const [bookedDetails, setBookedDetails] = useState(null);
+  const [quickBookingPhone, setQuickBookingPhone] = useState("09123456789");
+  const [isSubmittingQuickBooking, setIsSubmittingQuickBooking] = useState(false);
+  const [quickBookingError, setQuickBookingError] = useState(null);
 
   // Sync category changes with URL
   useEffect(() => {
@@ -213,8 +235,12 @@ export default function DoctorsListPage() {
     if (searchQuery.trim()) {
       params.set("q", searchQuery.trim());
     }
-    setSearchParams(params, { replace: true });
-  }, [selectedCategory, selectedSubcategory, searchQuery, setSearchParams]);
+    const newQuery = params.toString();
+    const currentQuery = searchParams.toString();
+    if (newQuery !== currentQuery) {
+      setSearchParams(params, { replace: true });
+    }
+  }, [selectedCategory, selectedSubcategory, searchQuery]);
 
   // Sync changes from external URL transitions (e.g. mega menu clicks)
   useEffect(() => {
@@ -226,7 +252,7 @@ export default function DoctorsListPage() {
       searchParams.get("specialty");
 
     if (cat && (cat === "all" || DOCTOR_CATEGORIES.some((c) => c.id === cat))) {
-      setSelectedCategory(cat);
+      setSelectedCategory((prev) => (prev !== cat ? cat : prev));
     } else if (q) {
       const match = DOCTOR_CATEGORIES.find(
         (c) =>
@@ -236,10 +262,10 @@ export default function DoctorsListPage() {
           (c.subcategories && c.subcategories.some((s) => s.filterQuery === q || s.title.includes(q)))
       );
       if (match) {
-        setSelectedCategory(match.id);
-        setSelectedSubcategory("");
+        setSelectedCategory((prev) => (prev !== match.id ? match.id : prev));
+        setSelectedSubcategory((prev) => (prev !== "" ? "" : prev));
       } else {
-        setSearchQuery(q);
+        setSearchQuery((prev) => (prev !== q ? q : prev));
       }
     }
   }, [searchParams]);
@@ -293,19 +319,19 @@ export default function DoctorsListPage() {
 
   // Filtered and sorted doctors
   const filteredDoctors = useMemo(() => {
-    return ALL_DOCTORS.filter((doctor) => {
+    return doctorsList.filter((doctor) => {
       // 1. Search Query Match
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
-        const matchName = doctor.name.toLowerCase().includes(query);
-        const matchSpecialty = doctor.specialty.toLowerCase().includes(query);
-        const matchSub = doctor.subSpecialty.toLowerCase().includes(query);
-        const matchHospital = doctor.hospital.toLowerCase().includes(query);
-        const matchCode = doctor.councilCode.toLowerCase().includes(query);
-        const matchDiseases = doctor.focusDiseases.some((d) =>
+        const matchName = doctor.name?.toLowerCase().includes(query);
+        const matchSpecialty = doctor.specialty?.toLowerCase().includes(query);
+        const matchSub = doctor.subSpecialty?.toLowerCase().includes(query);
+        const matchHospital = doctor.hospital?.toLowerCase().includes(query);
+        const matchCode = doctor.councilCode?.toLowerCase().includes(query);
+        const matchDiseases = doctor.focusDiseases?.some((d) =>
           d.toLowerCase().includes(query),
         );
-        const matchBio = doctor.bio.toLowerCase().includes(query);
+        const matchBio = doctor.bio?.toLowerCase().includes(query);
 
         if (
           !matchName &&
@@ -328,10 +354,10 @@ export default function DoctorsListPage() {
       // 3. Subcategory Filter
       if (selectedSubcategory) {
         const sub = selectedSubcategory.toLowerCase();
-        const matchFocus = doctor.focusDiseases.some((d) =>
+        const matchFocus = doctor.focusDiseases?.some((d) =>
           d.toLowerCase().includes(sub),
         );
-        const matchSubSpec = doctor.subSpecialty.toLowerCase().includes(sub);
+        const matchSubSpec = doctor.subSpecialty?.toLowerCase().includes(sub);
         if (!matchFocus && !matchSubSpec) {
           return false;
         }
@@ -339,7 +365,7 @@ export default function DoctorsListPage() {
 
       // 4. Consultation Type
       if (consultationType !== "all") {
-        if (!doctor.consultationTypes.includes(consultationType)) {
+        if (!doctor.consultationTypes?.includes(consultationType)) {
           return false;
         }
       }
@@ -361,8 +387,8 @@ export default function DoctorsListPage() {
 
       // 8. Max Price
       const minDoctorFee = Math.min(
-        doctor.pricing.video || 999999,
-        doctor.pricing.phone || 999999,
+        doctor.pricing?.video || 999999,
+        doctor.pricing?.phone || 999999,
       );
       if (minDoctorFee > maxPrice) {
         return false;
@@ -371,22 +397,23 @@ export default function DoctorsListPage() {
       return true;
     }).sort((a, b) => {
       if (sortBy === "rating") {
-        return b.rating - a.rating;
+        return (b.rating || 0) - (a.rating || 0);
       }
       if (sortBy === "consultations") {
-        return b.consultationCountNum - a.consultationCountNum;
+        return (b.consultationCountNum || 0) - (a.consultationCountNum || 0);
       }
       if (sortBy === "price_asc") {
-        return a.pricing.video - b.pricing.video;
+        return (a.pricing?.video || 0) - (b.pricing?.video || 0);
       }
       if (sortBy === "slot") {
         if (a.availableToday && !b.availableToday) return -1;
         if (!a.availableToday && b.availableToday) return 1;
-        return b.rating - a.rating;
+        return (b.rating || 0) - (a.rating || 0);
       }
       return 0;
     });
   }, [
+    doctorsList,
     searchQuery,
     selectedCategory,
     selectedSubcategory,
@@ -423,17 +450,79 @@ export default function DoctorsListPage() {
     return groups;
   }, [filteredDoctors, selectedCategory]);
 
-  // Handle Quick Booking
-  const handleConfirmQuickBooking = (e) => {
+  // Handle Quick Booking with real SQLite API integration
+  const handleConfirmQuickBooking = async (e) => {
     e.preventDefault();
     if (!quickBookingDoctor) return;
-    setBookedDetails({
-      doctor: quickBookingDoctor,
-      time: quickBookingDoctor.nextAvailableSlot,
-      code: "APT-" + Math.floor(100000 + Math.random() * 900000),
-    });
-    setQuickBookingDoctor(null);
-    setBookingSuccessModal(true);
+
+    setIsSubmittingQuickBooking(true);
+    setQuickBookingError(null);
+
+    try {
+      const session = getSession();
+      const pName = session?.name || "بیمار محترم";
+      const pPhone = quickBookingPhone?.trim() || session?.phone || "09123456789";
+
+      // Calculate slot date and times
+      const today = new Date();
+      let slotDate = today.toISOString().split("T")[0];
+      const slotText = quickBookingDoctor.nextAvailableSlot || "";
+      if (slotText.includes("فردا")) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        slotDate = tomorrow.toISOString().split("T")[0];
+      }
+
+      // Extract time e.g. "۱۷:۰۰" -> "17:00"
+      const matchTime = slotText.match(/[۰-۹0-9]{2}:[۰-۹0-9]{2}/);
+      let startTime = "17:00";
+      if (matchTime) {
+        startTime = matchTime[0].replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d).toString());
+      }
+      const [startHour, startMin] = startTime.split(":").map(Number);
+      const endHour = startMin + 30 >= 60 ? (startHour + 1) % 24 : startHour;
+      const endMin = (startMin + 30) % 60;
+      const endTime = `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`;
+
+      const result = AppointmentService.createAppointment({
+        doctorId: quickBookingDoctor.id || "doc-001",
+        patientId: session?.role === "patient" ? "pt-current" : "pt-guest",
+        patientName: pName,
+        patientAge: 70,
+        patientPhone: pPhone,
+        date: slotDate,
+        startTime: startTime,
+        endTime: endTime,
+        type: "video",
+        typeTitle: "مشاوره تصویری آنلاین",
+        price: quickBookingDoctor.pricing?.video || 350000,
+        reason: "رزرو فوری مشاوره از فهرست پزشکان",
+        meetLink: `https://meet.jit.si/Panah-Doctor-${quickBookingDoctor.id || "doc-001"}`,
+        status: "confirmed",
+      });
+
+      if (!result.success) {
+        setQuickBookingError(result.error || "خطا در ثبت نوبت.");
+        setIsSubmittingQuickBooking(false);
+        return;
+      }
+
+      setBookedDetails({
+        doctor: quickBookingDoctor,
+        time: quickBookingDoctor.nextAvailableSlot,
+        code: result.appointment?.id || ("APT-" + Math.floor(100000 + Math.random() * 900000)),
+        appointment: result.appointment,
+      });
+      setQuickBookingDoctor(null);
+      setBookingSuccessModal(true);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("appointmentChanged"));
+      }
+    } catch (err) {
+      setQuickBookingError("خطا در برقراری ارتباط با سرور نوبت‌دهی.");
+    } finally {
+      setIsSubmittingQuickBooking(false);
+    }
   };
 
   return (
@@ -474,14 +563,14 @@ export default function DoctorsListPage() {
             <div>
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200/70 text-teal-800 text-xs font-bold mb-3 shadow-2xs">
                 <Sparkles className="w-3.5 h-3.5 text-teal-700" />
-                <span>سامانه نوبت‌دهی و ویزیت آنلاین پزشکان سالمندان پناه</span>
+                <span>سامانه نوبت‌دهی و مشاوره آنلاین پزشکان سالمندان پناه</span>
               </div>
               <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-snug">
                 پزشکان متخصص و فوق‌تخصص سالمندان
               </h1>
               <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl leading-relaxed">
                 ارتباط مستقیم با برترین اساتید طب سالمندی، قلب، مغز و اعصاب، غدد
-                و ارتوپدی به صورت ویزیت تصویری، تلفنی و نوبت حضوری
+                و ارتوپدی به صورت مشاوره تصویری، تلفنی و نوبت حضوری
               </p>
             </div>
 
@@ -489,7 +578,7 @@ export default function DoctorsListPage() {
             <div className="flex items-center gap-3 sm:gap-4 shrink-0 bg-white/80 backdrop-blur-xs p-2.5 rounded-2xl border border-slate-200/70 shadow-2xs">
               <div className="px-3.5 py-2 text-center border-l border-slate-100">
                 <div className="text-base sm:text-lg font-black text-teal-800">
-                  {toPersianDigits(ALL_DOCTORS.length)} پزشک
+                  {toPersianDigits(doctorsList.length)} پزشک
                 </div>
                 <div className="text-[11px] text-slate-600 font-medium">
                   متخصص تایید شده
@@ -541,10 +630,10 @@ export default function DoctorsListPage() {
                 <select
                   value={consultationType}
                   onChange={(e) => setConsultationType(e.target.value)}
-                  aria-label="نوع ویزیت"
+                  aria-label="نوع مشاوره"
                   className="w-full md:w-44 py-3.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl sm:rounded-2xl text-sm font-bold text-slate-700 focus:outline-none focus:border-teal-600 focus:ring-4 focus:ring-teal-600/10 transition-all cursor-pointer">
-                  <option value="all">همه نوع ویزیت‌ها</option>
-                  <option value="video">🎥 ویزیت تصویری</option>
+                  <option value="all">همه نوع مشاوره‌ها</option>
+                  <option value="video">🎥 مشاوره تصویری</option>
                   <option value="phone">📞 مشاوره تلفنی</option>
                   <option value="in_person">🏥 مطب حضوری</option>
                 </select>
@@ -654,7 +743,7 @@ export default function DoctorsListPage() {
                     ? "bg-white/20 text-white"
                     : "bg-slate-100 text-slate-600"
                 }`}>
-                {toPersianDigits(ALL_DOCTORS.length)}
+                {toPersianDigits(doctorsList.length)}
               </span>
             </div>
             <div>
@@ -678,7 +767,7 @@ export default function DoctorsListPage() {
               SPECIALTY_META[category.id] || SPECIALTY_META["geriatrics"];
             const Icon = meta.icon;
             const isSelected = selectedCategory === category.id;
-            const doctorCount = ALL_DOCTORS.filter(
+            const doctorCount = doctorsList.filter(
               (d) => d.category === category.id,
             ).length;
 
@@ -751,7 +840,7 @@ export default function DoctorsListPage() {
                 }`}>
                 همه (
                 {toPersianDigits(
-                  ALL_DOCTORS.filter(
+                  doctorsList.filter(
                     (d) => d.category === currentCategoryObj.id,
                   ).length,
                 )}
@@ -832,9 +921,9 @@ export default function DoctorsListPage() {
                       setSelectedSubcategory("");
                     }}
                     className="w-full py-2.5 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:bg-white focus:border-teal-700 focus:outline-none transition-all cursor-pointer">
-                    <option value="all">همه تخصص‌ها ({toPersianDigits(ALL_DOCTORS.length)})</option>
+                    <option value="all">همه تخصص‌ها ({toPersianDigits(doctorsList.length)})</option>
                     {DOCTOR_CATEGORIES.map((cat) => {
-                      const count = ALL_DOCTORS.filter((d) => d.category === cat.id).length;
+                      const count = doctorsList.filter((d) => d.category === cat.id).length;
                       return (
                         <option key={cat.id} value={cat.id}>
                           {cat.title} ({toPersianDigits(count)})
@@ -882,7 +971,7 @@ export default function DoctorsListPage() {
               {/* Consultation Type Selector */}
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-700 block">
-                  نوع ویزیت
+                  نوع مشاوره
                 </label>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <button
@@ -974,7 +1063,7 @@ export default function DoctorsListPage() {
               <div className="space-y-2 pt-2 border-t border-slate-100">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-700">
-                    سقف هزینه ویزیت:
+                    سقف هزینه مشاوره:
                   </span>
                   <span className="font-black text-teal-800">
                     تا {formatToman(maxPrice)} تومان
@@ -1045,7 +1134,7 @@ export default function DoctorsListPage() {
                       ? "bg-teal-700 text-white shadow-2xs"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}>
-                  بیشترین ویزیت
+                  بیشترین مشاوره
                 </button>
                 <button
                   type="button"
@@ -1070,8 +1159,21 @@ export default function DoctorsListPage() {
               </div>
             </div>
 
-            {/* Empty State */}
-            {filteredDoctors.length === 0 ? (
+            {/* Loading / Empty State */}
+            {isLoadingDoctors ? (
+              <div className="space-y-4">
+                {[1, 2, 3].map((n) => (
+                  <div key={n} className="bg-white rounded-3xl border border-slate-200/80 p-6 animate-pulse flex flex-col sm:flex-row gap-6">
+                    <div className="w-24 h-24 rounded-2xl bg-slate-200 shrink-0" />
+                    <div className="flex-1 space-y-3">
+                      <div className="h-6 w-48 bg-slate-200 rounded-lg" />
+                      <div className="h-4 w-32 bg-slate-100 rounded-lg" />
+                      <div className="h-4 w-64 bg-slate-100 rounded-lg" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : filteredDoctors.length === 0 ? (
               <div className="bg-white rounded-3xl border border-slate-200/80 p-8 sm:p-12 text-center shadow-2xs max-w-lg mx-auto my-8 space-y-4">
                 <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto border border-amber-100">
                   <AlertCircle className="w-8 h-8" />
@@ -1207,12 +1309,12 @@ export default function DoctorsListPage() {
               className="mt-5 space-y-4">
               <div>
                 <label className="text-xs font-bold text-slate-700 block mb-1.5">
-                  نوع ویزیت انتخابی:
+                  نوع مشاوره انتخابی:
                 </label>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="p-3 rounded-xl border border-teal-600 bg-teal-50/50 flex items-center gap-2 font-bold text-teal-900">
                     <Video className="w-4 h-4 text-teal-700" />
-                    <span>ویزیت تصویری آنلاین</span>
+                    <span>مشاوره تصویری آنلاین</span>
                   </div>
                   <div className="p-3 rounded-xl border border-slate-200 text-slate-600 flex items-center gap-2">
                     <Phone className="w-4 h-4 text-slate-500" />
@@ -1242,21 +1344,28 @@ export default function DoctorsListPage() {
                 </label>
                 <input
                   type="tel"
-                  defaultValue="09123456789"
+                  value={quickBookingPhone}
+                  onChange={(e) => setQuickBookingPhone(e.target.value)}
                   required
                   placeholder="۰۹۱۲..."
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-600"
                 />
                 <span className="text-[11px] text-slate-600 mt-1 block">
-                  لینک ورود به ویزیت بلافاصله از طریق پیامک برای این شماره ارسال
+                  لینک ورود به مشاوره بلافاصله از طریق پیامک برای این شماره ارسال
                   می‌شود.
                 </span>
               </div>
 
+              {quickBookingError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                  {quickBookingError}
+                </div>
+              )}
+
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
                 <div>
                   <span className="text-xs text-slate-600 block">
-                    مبلغ ویزیت تصویری:
+                    مبلغ مشاوره تصویری:
                   </span>
                   <span className="text-base font-black text-teal-800">
                     {formatToman(quickBookingDoctor.pricing.video)} تومان
@@ -1271,8 +1380,9 @@ export default function DoctorsListPage() {
                   </Link>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold shadow-md transition-colors cursor-pointer">
-                    تایید و ثبت نهایی نوبت
+                    disabled={isSubmittingQuickBooking}
+                    className="px-6 py-2.5 rounded-xl bg-teal-800 hover:bg-teal-900 disabled:opacity-50 text-white text-xs font-bold shadow-md transition-colors cursor-pointer">
+                    {isSubmittingQuickBooking ? "در حال ثبت نوبت..." : "تایید و ثبت نهایی نوبت"}
                   </button>
                 </div>
               </div>
@@ -1294,8 +1404,8 @@ export default function DoctorsListPage() {
               نوبت شما با موفقیت ثبت شد
             </h4>
             <p className="text-xs sm:text-sm text-slate-600 mb-6 leading-relaxed">
-              نوبت ویزیت با {bookedDetails.doctor.name} در ساعت{" "}
-              {bookedDetails.time} رزرو گردید. پیامک تایید حاوی لینک ویزیت
+              نوبت مشاوره با {bookedDetails.doctor.name} در ساعت{" "}
+              {bookedDetails.time} رزرو گردید. پیامک تایید حاوی لینک مشاوره
               تصویری ارسال شد.
             </p>
 
@@ -1364,9 +1474,9 @@ export default function DoctorsListPage() {
                     setSelectedSubcategory("");
                   }}
                   className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50 text-slate-800">
-                  <option value="all">همه تخصص‌ها ({toPersianDigits(ALL_DOCTORS.length)})</option>
+                  <option value="all">همه تخصص‌ها ({toPersianDigits(doctorsList.length)})</option>
                   {DOCTOR_CATEGORIES.map((cat) => {
-                    const count = ALL_DOCTORS.filter((d) => d.category === cat.id).length;
+                    const count = doctorsList.filter((d) => d.category === cat.id).length;
                     return (
                       <option key={cat.id} value={cat.id}>
                         {cat.title} ({toPersianDigits(count)})
@@ -1402,7 +1512,7 @@ export default function DoctorsListPage() {
               {/* Consultation Type */}
               <div className="space-y-2">
                 <label className="text-xs font-bold text-slate-700 block">
-                  نوع ویزیت
+                  نوع مشاوره
                 </label>
                 <select
                   value={consultationType}
@@ -1457,7 +1567,9 @@ function DoctorCard({ doctor, formatToman, onQuickBook }) {
               alt={doctor.name}
               className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0 ring-2 ring-emerald-100 shadow-sm"
               onError={(e) => {
-                e.target.src = `https://i.pravatar.cc/150?u=${doctor.id}`;
+                e.target.src = (doctor.gender === 'female' || (doctor.avatar && doctor.avatar.includes('woman')))
+                  ? `${import.meta.env.BASE_URL || '/'}doctors/woman1.png`
+                  : `${import.meta.env.BASE_URL || '/'}doctors/man1.png`;
               }}
             />
             {doctor.isOnline && (
@@ -1529,7 +1641,7 @@ function DoctorCard({ doctor, formatToman, onQuickBook }) {
               )}
             </div>
             <div className="text-[10px] text-slate-500 mt-0.5">
-              ویزیت موفق
+              مشاوره موفق
             </div>
           </div>
 
@@ -1558,7 +1670,7 @@ function DoctorCard({ doctor, formatToman, onQuickBook }) {
         <div className="flex items-center gap-2 px-5 py-1.5">
           <span className="bg-sky-50 text-sky-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
             <Video className="w-3.5 h-3.5 shrink-0" />
-            <span>ویزیت تصویری</span>
+            <span>مشاوره تصویری</span>
           </span>
           <span className="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
             <MessageSquareQuote className="w-3.5 h-3.5 shrink-0" />
@@ -1590,7 +1702,7 @@ function DoctorCard({ doctor, formatToman, onQuickBook }) {
           onClick={onQuickBook}
           className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
           <Calendar className="w-4 h-4" />
-          <span>دریافت نوبت ویزیت</span>
+          <span>دریافت نوبت مشاوره</span>
         </button>
       </div>
     </div>

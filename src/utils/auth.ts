@@ -4,6 +4,9 @@ export interface UserSession {
   role: "patient" | "doctor" | "admin";
   avatar?: string;
   phone: string;
+  doctorId?: string;
+  patientId?: string;
+  token?: string;
 }
 
 export interface TestProfile extends UserSession {
@@ -38,8 +41,7 @@ export const TEST_PROFILES: Record<
     subtitle: "متخصص طب سالمندی و هیئت علمی",
     role: "doctor",
     phone: "09122222222",
-    avatar:
-      "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=200",
+    avatar: "/panah/doctors/woman1.png",
     destination: "/doctor/dashboard",
   },
   admin: {
@@ -83,7 +85,6 @@ export function setSession(user: UserSession): void {
 
   // Dispatch auth event to notify Navbar and other components
   window.dispatchEvent(new Event(AUTH_EVENT));
-  window.dispatchEvent(new Event("storage"));
 }
 
 /**
@@ -152,7 +153,6 @@ export function clearSession(): void {
 
   // Notify all listeners
   window.dispatchEvent(new Event(AUTH_EVENT));
-  window.dispatchEvent(new Event("storage"));
 }
 
 /**

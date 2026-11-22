@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Calendar,
   TrendingUp,
@@ -11,8 +11,54 @@ import {
 import { Link } from 'react-router-dom';
 import { MOCK_APPOINTMENTS } from '../../../src/data/mockData';
 import DoctorAppointmentRow from '../../../src/components/doctor/DoctorAppointmentRow';
+import {
+  AppointmentService,
+  APPOINTMENTS_UPDATED_EVENT,
+} from '../../../src/services/appointmentService';
+import { toPersianDigits } from '../../../src/utils/formatters';
+import { getSession } from '../../../src/utils/auth';
 
 export default function DoctorDashboard() {
+  const session = getSession();
+  const doctorId = session?.doctorId || 'doc-001';
+  const doctorName = session?.name || 'دکتر مریم رضایی';
+
+  const [appointments, setAppointments] = useState(() => {
+    try {
+      AppointmentService.init(doctorId);
+      return AppointmentService.getAppointments(doctorId, { timeframe: 'all' });
+    } catch {
+      return MOCK_APPOINTMENTS;
+    }
+  });
+
+  useEffect(() => {
+    AppointmentService.fetchAppointments(doctorId, { timeframe: 'all' }).then(setAppointments);
+
+    const handleUpdate = () => {
+      try {
+        const list = AppointmentService.getAppointments(doctorId, { timeframe: 'all' });
+        setAppointments(list);
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    window.addEventListener(APPOINTMENTS_UPDATED_EVENT, handleUpdate);
+    return () => {
+      window.removeEventListener(APPOINTMENTS_UPDATED_EVENT, handleUpdate);
+    };
+  }, [doctorId]);
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayAppointments = appointments.filter(
+    (a) => a.date === todayStr && a.status !== 'cancelled'
+  );
+  const displayQueue = todayAppointments.length > 0 ? todayAppointments : appointments.slice(0, 3);
+  const uniquePatientsCount = new Set(
+    appointments.filter((a) => a.status !== 'cancelled').map((a) => a.patientPhone || a.patientName)
+  ).size;
+
   return (
     <div className="space-y-6 font-rokh text-slate-900">
       {/* 1. Welcome Hero Banner */}
@@ -23,10 +69,10 @@ export default function DoctorDashboard() {
             <span>مطب ابری فعال • اتصال به شبکه سلامت پناه</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black">
-            پیشخوان ویزیت دکتر مریم رضایی
+            پیشخوان مشاوره {doctorName}
           </h2>
           <p className="text-teal-100/90 text-sm max-w-xl leading-relaxed">
-            امروز ۴ ویزیت تصویری و ۱ مشاوره تلفنی تنظیم شده است. نخستین بیمار در اتاق انتظار آماده ورود به ویزیت است.
+            امروز {toPersianDigits(todayAppointments.length)} نوبت در تقویم کاری شما ثبت شده است. مراجعین و جلسات در دسترس شما قرار دارند.
           </p>
         </div>
 
@@ -43,11 +89,16 @@ export default function DoctorDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.02)]">
           <div className="flex items-center justify-between text-xs text-slate-400 font-bold mb-1.5">
-            <span>ویزیت‌های امروز</span>
+            <span>مشاوره‌های امروز</span>
             <Calendar className="w-4 h-4 text-teal-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900">۵ نوبت</div>
-          <div className="text-[11px] text-teal-700 font-medium mt-1">۳ تصویری، ۲ تلفنی</div>
+          <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            {toPersianDigits(todayAppointments.length)} نوبت
+          </div>
+          <div className="text-[11px] text-teal-700 font-medium mt-1">
+            {toPersianDigits(todayAppointments.filter((a) => a.type === 'video').length)} تصویری،{' '}
+            {toPersianDigits(todayAppointments.filter((a) => a.type !== 'video').length)} تلفنی/سایر
+          </div>
         </div>
 
         <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.02)]">
@@ -55,7 +106,9 @@ export default function DoctorDashboard() {
             <span>بیماران تحت پایش</span>
             <Users className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-black text-slate-900">۴۸ سالمند</div>
+          <div className="text-2xl sm:text-3xl font-black text-slate-900">
+            {toPersianDigits(uniquePatientsCount || appointments.length)} سالمند
+          </div>
           <div className="text-[11px] text-emerald-600 font-medium mt-1">پایش فشار خون و قند</div>
         </div>
 
@@ -93,7 +146,7 @@ export default function DoctorDashboard() {
         </div>
 
         <div className="space-y-3">
-          {MOCK_APPOINTMENTS.map((apt) => (
+          {displayQueue.map((apt) => (
             <DoctorAppointmentRow key={apt.id} appointment={apt} />
           ))}
         </div>

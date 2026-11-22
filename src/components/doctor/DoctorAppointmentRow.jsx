@@ -47,11 +47,18 @@ export default function DoctorAppointmentRow({ appointment }) {
 
     const unsubscribe = subscribeToMeetingUpdates(handleUpdate);
     return unsubscribe;
-  }, [appointment]);
+  }, [appointment?.id, appointment?.meetLink, appointment?.meetingLink, appointment?.doctorId]);
 
-  const isInProgress = appointment.status === 'in-progress';
-  const isUpcoming = appointment.status === 'upcoming';
+  const isInProgress =
+    appointment.status === 'in-progress' ||
+    appointment.status === 'in_progress' ||
+    appointment.status === 'in_waiting';
+  const isUpcoming =
+    appointment.status === 'upcoming' ||
+    appointment.status === 'confirmed' ||
+    appointment.status === 'pending_confirmation';
   const isCompleted = appointment.status === 'completed';
+  const timeDisplay = appointment.time || appointment.startTime || '';
 
   const handleRegisterGoogleMeet = (e) => {
     e.preventDefault();
@@ -127,7 +134,7 @@ export default function DoctorAppointmentRow({ appointment }) {
           <div className="text-left sm:text-right">
             <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-slate-400" />
-              <span>ساعت {appointment.time}</span>
+              <span>ساعت {toPersianDigits(timeDisplay)}</span>
             </div>
             <div className="text-[11px] text-teal-700 font-semibold mt-0.5">
               {appointment.typeTitle}
@@ -153,11 +160,11 @@ export default function DoctorAppointmentRow({ appointment }) {
                     ? 'bg-teal-800 hover:bg-teal-900 text-white'
                     : 'bg-teal-700 hover:bg-teal-800 text-white'
                 }`}
-                title={isGoogleMeet ? 'ورود به گوگل میت همگام‌شده' : 'ورود به اتاق ویزیت تصویری Jitsi'}
+                title={isGoogleMeet ? 'ورود به گوگل میت همگام‌شده' : 'ورود به اتاق مشاوره تصویری Jitsi'}
               >
                 <Video className="w-4 h-4 shrink-0" />
                 <span>
-                  {isGoogleMeet ? 'شروع ویزیت (Google Meet)' : 'شروع ویزیت (Jitsi)'}
+                  {isGoogleMeet ? 'شروع مشاوره (Google Meet)' : 'شروع مشاوره (Jitsi)'}
                 </span>
                 <ExternalLink className="w-3 h-3 text-teal-200 shrink-0" />
               </a>

@@ -153,7 +153,7 @@ const SidebarContent = ({ currentPath, onNavigate }) => {
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium mt-0.5">
-              سامانه سلامت و ویزیت سالمندان
+              سامانه سلامت و مشاوره سالمندان
             </p>
           </div>
         </Link>

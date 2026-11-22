@@ -11,14 +11,14 @@ export default function DoctorReviewsPage() {
           نظرات و بازخوردهای مراجعین
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          دیدگاه‌های ثبت‌شده توسط سالمندان و خانواده‌های آن‌ها پس از جلسات ویزیت
+          دیدگاه‌های ثبت‌شده توسط سالمندان و خانواده‌های آن‌ها پس از جلسات مشاوره
         </p>
       </div>
 
       <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.02)] space-y-4">
         {[
           { name: 'فرزند حاج احمد رضایی', comment: 'خانم دکتر با حوصله بسیار زیاد به شرح حال پدرم گوش دادند و داروهای قبلی که تداخل داشت رو اصلاح کردند. خدا خیرتون بده.', date: 'دیروز', rating: 5 },
-          { name: 'زهرا سادات حسینی', comment: 'بسیار پزشک دلسوز و متعهدی هستند. ویزیت تصویری به راحتی با گوشی برگزار شد.', date: '۳ روز پیش', rating: 5 },
+          { name: 'زهرا سادات حسینی', comment: 'بسیار پزشک دلسوز و متعهدی هستند. مشاوره تصویری به راحتی با گوشی برگزار شد.', date: '۳ روز پیش', rating: 5 },
         ].map((rev, idx) => (
           <div key={idx} className="p-4 rounded-2xl bg-slate-50/70 border border-slate-100 space-y-2">
             <div className="flex items-center justify-between">

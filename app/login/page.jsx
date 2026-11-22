@@ -87,7 +87,7 @@ export default function LoginPage() {
   // Resend countdown timer for step 2
   useEffect(() => {
     let timer;
-    if (step === 'otp' && resendCountdown > 0) {
+    if (step === 'otp') {
       timer = setInterval(() => {
         setResendCountdown((prev) => {
           if (prev <= 1) {
@@ -98,8 +98,10 @@ export default function LoginPage() {
         });
       }, 1000);
     }
-    return () => clearInterval(timer);
-  }, [step, resendCountdown]);
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [step]);
 
   // Validate Iranian mobile phone number
   const validatePhone = (number) => {
@@ -559,7 +561,7 @@ export default function LoginPage() {
                       </span>
                     </div>
                     <div className="text-xs text-slate-500 mt-0.5">
-                      پیش‌فرض: {TEST_PROFILES.patient.phone} • یادآور دارو و ویزیت آنلاین
+                      پیش‌فرض: {TEST_PROFILES.patient.phone} • یادآور دارو و مشاوره آنلاین
                     </div>
                   </div>
                 </div>
@@ -586,7 +588,7 @@ export default function LoginPage() {
                       </span>
                     </div>
                     <div className="text-xs text-slate-500 mt-0.5">
-                      پیش‌فرض: {TEST_PROFILES.doctor.phone} • میز کار بالینی و ویزیت تصویری
+                      پیش‌فرض: {TEST_PROFILES.doctor.phone} • میز کار بالینی و مشاوره تصویری
                     </div>
                   </div>
                 </div>

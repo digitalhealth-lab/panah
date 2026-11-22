@@ -9,7 +9,11 @@
     "postbuild": "node -e \"import fs from 'node:fs'; fs.copyFileSync('dist/index.html', 'dist/404.html')\"",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test": "tsx test/appointmentService.test.ts && tsx test/apiEndpoints.test.ts && tsx test/e2eCrossPanel.test.ts && tsx test/phase2Integration.test.ts && tsx test/phase25Security.test.ts && tsx test/phase3Journeys.test.ts && tsx test/doctorPrescriptions.test.ts && tsx test/patientMedications.test.ts && tsx test/networkLeakAssertion.test.ts",
+    "db:init": "tsx -e \"import { seedDatabase } from './server/db/seed.ts'; seedDatabase(undefined, true);\"",
+    "db:seed": "tsx -e \"import { seedDatabase } from './server/db/seed.ts'; seedDatabase(undefined, true);\"",
+    "serve:api": "tsx server/index.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

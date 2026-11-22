@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useMemo } from "react";
 import {
   Heart,
   Calendar as CalendarIcon,
@@ -38,8 +38,13 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DOCTOR_CATEGORIES } from "../src/data/categories.js";
+import { ALL_DOCTORS } from "../src/data/doctorsData.js";
 import { MOCK_ARTICLES } from "../src/data/articlesData.js";
 import { toPersianDigits } from "../src/utils/formatters";
+import { AppointmentService, APPOINTMENTS_UPDATED_EVENT } from "../src/services/appointmentService";
+import { api } from "../src/services/apiClient";
+import { getSession } from "../src/utils/auth";
+import { formatPersianDate, getPersianDateParts, parseISODate } from "../src/utils/jalaliDate";
 
 const CATEGORIES = [
   { id: "all", label: "همه متخصصان" },
@@ -50,424 +55,10 @@ const CATEGORIES = [
   })),
 ];
 
-const DOCTORS = [
-  {
-    id: "doc-1",
-    name: "دکتر مریم رضایی",
-    specialty: "فوق‌تخصص بیماری‌های قلب و عروق سالمندان",
-    category: "cardiology",
-    categoryLabel: "قلب و عروق",
-    councilCode: "ن-۸۴۹۱۲",
-    medicalCouncilCode: "ن-۸۴۹۱۲",
-    experienceYears: 18,
-    experienceText: "۱۸ سال سابقه طبابت تخصصی",
-    hospital: "بیمارستان تخصصی قلب شهید رجایی",
-    rating: 4.9,
-    ratingCount: 384,
-    consultationCount: "۲,۱۵۰",
-    successfulConsultations: "+۲,۱۵۰",
-    satisfactionRate: "۹۸٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "امروز، ۱۷:۰۰",
-    consultationTypes: ["ویزیت تصویری", "تماس تلفنی"],
-    bio: "پایش فشار خون مقاوم، نارسایی قلبی و تنظیم داروهای ضد انعقاد در سنین بالا.",
-    focusDiseases: [
-      "فشار خون",
-      "نارسایی قلبی",
-      "تپش قلب",
-      "چربی خون",
-      "گرفتگی عروق",
-    ],
-  },
-  {
-    id: "doc-2",
-    name: "دکتر علیرضا صادقی",
-    specialty: "متخصص مغز و اعصاب، آلزایمر و سلامت حافظه",
-    category: "neurology",
-    categoryLabel: "مغز و اعصاب",
-    councilCode: "ن-۷۲۶۵۱",
-    medicalCouncilCode: "ن-۷۲۶۵۱",
-    experienceYears: 15,
-    experienceText: "۱۵ سال سابقه تخصصی",
-    hospital: "مرکز تحقیقات مغز و اعصاب ایران",
-    rating: 4.8,
-    ratingCount: 290,
-    consultationCount: "۱,۶۸۰",
-    successfulConsultations: "+۱,۶۸۰",
-    satisfactionRate: "۹۶٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "امروز، ۱۸:۳۰",
-    consultationTypes: ["ویزیت تصویری", "تلفنی"],
-    bio: "ارزیابی افت حافظه، لرزش دست (پارکینسون) و پیشگیری از پیشرفت اختلالات شناختی.",
-    focusDiseases: ["تست حافظه", "آلزایمر", "پارکینسون", "لرزش دست", "سرگیجه"],
-  },
-  {
-    id: "doc-3",
-    name: "دکتر بهروز مرادی",
-    specialty: "متخصص طب سالمندی و توانبخشی حرکتی مفاصل",
-    category: "geriatrics",
-    categoryLabel: "طب سالمندی و مفاصل",
-    councilCode: "ن-۵۶۱۹۰",
-    medicalCouncilCode: "ن-۵۶۱۹۰",
-    experienceYears: 21,
-    experienceText: "۲۱ سال سابقه بالینی",
-    hospital: "مرکز جامع توانبخشی سالمندان",
-    rating: 4.9,
-    ratingCount: 412,
-    consultationCount: "۲,۸۴۰",
-    successfulConsultations: "+۲,۸۴۰",
-    satisfactionRate: "۹۹٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "فردا، ۱۰:۰۰",
-    consultationTypes: ["ویزیت تصویری", "تلفنی"],
-    bio: "پیشگیری از زمین‌خوردن، درمان پوکی استخوان شدید و آرتروز زانو بدون جراحی سنگین.",
-    focusDiseases: [
-      "پوکی استخوان",
-      "درد مفاصل",
-      "آرتروز زانو",
-      "کمردرد",
-      "زمین‌خوردن سالمندان",
-    ],
-  },
-  {
-    id: "doc-4",
-    name: "دکتر سارا کاظمی",
-    specialty: "فوق‌تخصص غدد، متابولیسم و دیابت سالمندی",
-    category: "endocrinology",
-    categoryLabel: "دیابت و غدد",
-    councilCode: "ن-۹۱۰۳۴",
-    medicalCouncilCode: "ن-۹۱۰۳۴",
-    experienceYears: 14,
-    experienceText: "۱۴ سال سابقه تخصصی",
-    hospital: "پژوهشگاه علوم غدد و متابولیسم",
-    rating: 4.9,
-    ratingCount: 220,
-    consultationCount: "۱,۴۲۰",
-    successfulConsultations: "+۱,۴۲۰",
-    satisfactionRate: "۹۷٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: false,
-    avatar:
-      "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "فردا، ۱۱:۳۰",
-    consultationTypes: ["ویزیت تصویری"],
-    bio: "تنظیم دقیق دوز انسولین و داروهای خوراکی قند خون به همراه برنامه تغذیه متناسب سالمند.",
-    focusDiseases: [
-      "دیابت",
-      "دیابت سالمندان",
-      "پایش قند خون",
-      "تنظیم انسولین",
-      "تیروئید",
-    ],
-  },
-  {
-    id: "doc-5",
-    name: "دکتر نیلوفر احمدی",
-    specialty: "روانپزشک سالمندی، درمان اضطراب و اختلال خواب",
-    category: "psychiatry",
-    categoryLabel: "روانپزشکی",
-    councilCode: "ن-۶۳۷۱۸",
-    medicalCouncilCode: "ن-۶۳۷۱۸",
-    experienceYears: 12,
-    experienceText: "۱۲ سال سابقه بالینی",
-    hospital: "مرکز روانپزشکی رازی",
-    rating: 4.8,
-    ratingCount: 165,
-    consultationCount: "۹۴۰",
-    successfulConsultations: "+۹۴۰",
-    satisfactionRate: "۹۵٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "امروز، ۲۰:۰۰",
-    consultationTypes: ["ویزیت تصویری", "تلفنی"],
-    bio: "درمان بی‌خوابی‌های شبانه، افسردگی ناشی از کهولت سن و بازگرداندن شادابی روحی.",
-    focusDiseases: [
-      "بی‌خوابی",
-      "افسردگی",
-      "اضطراب",
-      "تغییرات خلقی",
-      "آرامش خواب",
-    ],
-  },
-  {
-    id: "doc-6",
-    name: "دکتر کامران شفیعی",
-    specialty: "متخصص بیماری‌های داخلی و تداخل دارویی",
-    category: "cardiology",
-    categoryLabel: "قلب و عروق",
-    councilCode: "ن-۴۱۸۲۰",
-    medicalCouncilCode: "ن-۴۱۸۲۰",
-    experienceYears: 20,
-    experienceText: "۲۰ سال سابقه طبابت",
-    hospital: "بیمارستان شهدای تجریش",
-    rating: 4.7,
-    ratingCount: 198,
-    consultationCount: "۱,۱۲۰",
-    successfulConsultations: "+۱,۱۲۰",
-    satisfactionRate: "۹۴٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: false,
-    avatar:
-      "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "دوشنبه، ۰۹:۰۰",
-    consultationTypes: ["ویزیت تصویری", "تلفنی"],
-    bio: "مدیریت همزمان چند داروی مختلف جهت پیشگیری از تداخل‌های دارویی خطرناک.",
-    focusDiseases: [
-      "تداخل دارویی",
-      "تنظیم دوز دارو",
-      "فشار خون مقاوم",
-      "بیماری‌های داخلی",
-    ],
-  },
-  {
-    id: "doc-7",
-    name: "دکتر پروانه حسینی",
-    specialty: "متخصص روماتولوژی و درمان مفاصل کهنسالان",
-    category: "geriatrics",
-    categoryLabel: "طب سالمندی و مفاصل",
-    councilCode: "ن-۷۹۴۳۱",
-    medicalCouncilCode: "ن-۷۹۴۳۱",
-    experienceYears: 16,
-    experienceText: "۱۶ سال سابقه بالینی",
-    hospital: "بیمارستان حضرت رسول اکرم (ص)",
-    rating: 4.9,
-    ratingCount: 310,
-    consultationCount: "۱,۹۵۰",
-    successfulConsultations: "+۱,۹۵۰",
-    satisfactionRate: "۹۸٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "امروز، ۱۹:۱۵",
-    consultationTypes: ["ویزیت تصویری"],
-    bio: "تسکین دردهای مفصلی کهنه، درمان رماتیسم، کنترل نقرس و کاهش التهاب مفاصل سالمندان.",
-    focusDiseases: [
-      "پوکی استخوان",
-      "رماتیسم",
-      "درد زانو",
-      "نقرس",
-      "سائیدگی مفصل",
-    ],
-  },
-  {
-    id: "doc-8",
-    name: "دکتر فرهاد رستمی",
-    specialty: "متخصص نورولوژی و کلینیک حافظه سالمندی",
-    category: "neurology",
-    categoryLabel: "مغز و اعصاب",
-    councilCode: "ن-۳۳۸۱۴",
-    medicalCouncilCode: "ن-۳۳۸۱۴",
-    experienceYears: 17,
-    experienceText: "۱۷ سال سابقه تخصصی",
-    hospital: "بیمارستان امام خمینی (ره)",
-    rating: 4.8,
-    ratingCount: 245,
-    consultationCount: "۱,۳۴۰",
-    successfulConsultations: "+۱,۳۴۰",
-    satisfactionRate: "۹۶٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "فردا، ۱۶:۰۰",
-    consultationTypes: ["ویزیت تصویری", "تلفنی"],
-    bio: "انجام تست‌های تشخیصی حافظه، درمان سردردهای دوران کهولت و کنترل لرزش دست.",
-    focusDiseases: [
-      "تست حافظه",
-      "افت شناخت",
-      "فراموشی سالمندان",
-      "سردرد مزمن",
-      "آلزایمر",
-    ],
-  },
-  {
-    id: "doc-9",
-    name: "دکتر محمدرضا باقری",
-    specialty: "متخصص جراحی ارتوپدی، تعویض مفصل و ستون فقرات",
-    category: "orthopedics",
-    categoryLabel: "ارتوپدی و سلامت مفاصل",
-    councilCode: "ن-۵۲۳۰۱",
-    medicalCouncilCode: "ن-۵۲۳۰۱",
-    experienceYears: 22,
-    experienceText: "۲۲ سال سابقه جراحی",
-    hospital: "بیمارستان شفا یحیاییان",
-    rating: 4.9,
-    ratingCount: 420,
-    consultationCount: "۲,۴۵۰",
-    successfulConsultations: "+۲,۴۵۰",
-    satisfactionRate: "۹۹٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "امروز، ۱۸:۰۰",
-    consultationTypes: ["ویزیت تصویری", "حضوری"],
-    bio: "فوق‌تخصص تعویض مفصل زانو و لگن، درمان تنگی کانال نخاعی و پوکی استخوان پیشرفته در کهنسالان.",
-    focusDiseases: [
-      "آرتروز زانو",
-      "پوکی استخوان",
-      "کمردرد",
-      "تعویض مفصل",
-      "تنگی کانال نخاعی",
-    ],
-  },
-  {
-    id: "doc-10",
-    name: "دکتر مسعود خسروی",
-    specialty: "متخصص جراحی کلیه، مجاری ادراری و پروستات",
-    category: "urology-nephrology",
-    categoryLabel: "کلیه، مجاری ادراری و پروستات",
-    councilCode: "ن-۶۷۸۴۰",
-    medicalCouncilCode: "ن-۶۷۸۴۰",
-    experienceYears: 19,
-    experienceText: "۱۹ سال سابقه بالینی",
-    hospital: "بیمارستان سینا تهران",
-    rating: 4.8,
-    ratingCount: 230,
-    consultationCount: "۱,۶۲۰",
-    successfulConsultations: "+۱,۶۲۰",
-    satisfactionRate: "۹۶٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "فردا، ۱۱:۰۰",
-    consultationTypes: ["ویزیت تصویری", "تلفنی"],
-    bio: "درمان غیرجراحی بزرگی خوش‌خیم پروستات (BPH)، پایش نارسایی کلیوی و رفع بی‌اختیاری ادراری سالمندان.",
-    focusDiseases: [
-      "پروستات",
-      "بی‌اختیاری",
-      "سنگ کلیه",
-      "عفونت ادراری",
-      "کراتینین بالا",
-    ],
-  },
-  {
-    id: "doc-11",
-    name: "دکتر هما دانشور",
-    specialty: "فوق‌تخصص چشم‌پزشکی و جراحی آب مروارید سالمندان",
-    category: "ophthalmology-ent",
-    categoryLabel: "چشم، گوش، حلق و شنوایی",
-    councilCode: "ن-۸۱۴۹۲",
-    medicalCouncilCode: "ن-۸۱۴۹۲",
-    experienceYears: 15,
-    experienceText: "۱۵ سال سابقه تخصصی",
-    hospital: "بیمارستان چشم‌پزشکی فارابی",
-    rating: 4.9,
-    ratingCount: 275,
-    consultationCount: "۱,۸۷۰",
-    successfulConsultations: "+۱,۸۷۰",
-    satisfactionRate: "۹۸٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: false,
-    avatar:
-      "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "امروز، ۲۱:۰۰",
-    consultationTypes: ["ویزیت تصویری"],
-    bio: "ارزیابی فشار چشم (گلوکوم)، تشخیص آب مروارید و مراقبت از لکه زرد شبکیه در دیابت کهنسالی.",
-    focusDiseases: ["آب مروارید", "فشار چشم", "پیرچشمی", "ماکولا", "خشکی چشم"],
-  },
-  {
-    id: "doc-12",
-    name: "دکتر نگین طاهری",
-    specialty: "متخصص داروسازی بالینی و تنظیم تداخلات دارویی سالمندان",
-    category: "pharmacology",
-    categoryLabel: "داروسازی بالینی",
-    councilCode: "ن-۹۳۸۱۴",
-    medicalCouncilCode: "ن-۹۳۸۱۴",
-    experienceYears: 14,
-    experienceText: "۱۴ سال سابقه داروسازی بالینی",
-    hospital: "مرکز تحقیقات علوم دارویی و بیمارستان شریعتی",
-    rating: 4.9,
-    ratingCount: 280,
-    consultationCount: "۱,۷۲۰",
-    successfulConsultations: "+۱,۷۲۰",
-    satisfactionRate: "۹۹٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1594824813689-51a71fc08c0c?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "امروز، ۱۷:۳۰",
-    consultationTypes: ["ویزیت تصویری", "تلفنی"],
-    bio: "پایش و اصلاح تداخلات دارویی خطرناک، تعدیل دوز داروها بر اساس عملکرد کلیه و کبد سالمند، و ارتقای پایبندی به درمان.",
-    focusDiseases: [
-      "تداخل دارویی",
-      "تنظیم دوز دارو",
-      "پلی‌فارماسی (چنددارویی)",
-      "داروهای کلیوی",
-      "داروهای رقیق‌کننده خون",
-    ],
-  },
-  {
-    id: "doc-13",
-    name: "دکتر بهاره صادقیان",
-    specialty: "متخصص تغذیه بالینی و رژیم‌درمانی سالمندان",
-    category: "nutrition",
-    categoryLabel: "تغذیه و رژیم‌درمانی",
-    councilCode: "ن-۷۴۱۱۰",
-    medicalCouncilCode: "ن-۷۴۱۱۰",
-    experienceYears: 13,
-    experienceText: "۱۳ سال سابقه تغذیه بالینی",
-    hospital: "مرکز تحقیقات تغذیه کشور",
-    rating: 4.8,
-    ratingCount: 190,
-    consultationCount: "۱,۱۵۰",
-    successfulConsultations: "+۱,۱۵۰",
-    satisfactionRate: "۹۶٪",
-    insuranceSupport: "پوشش بیمه پایه و تکمیلی",
-    isOnline: true,
-    avatar:
-      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=400",
-    avatarUrl:
-      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=400",
-    nextAvailableSlot: "امروز، ۱۶:۱۵",
-    consultationTypes: ["ویزیت تصویری", "تلفنی"],
-    bio: "تنظیم برنامه‌های غذایی متناسب با نارسایی کلیه، دیابت و فشار خون، پیشگیری از افت وزن و ضعف عضلانی دوران سالمندی.",
-    focusDiseases: [
-      "رژیم فشار خون",
-      "رژیم دیابت",
-      "تحلیل عضله (سارکوپنی)",
-      "افت وزن سالمندی",
-      "تغذیه در کهولت سن",
-    ],
-  },
-];
+const DOCTORS = ALL_DOCTORS.map((doc) => ({
+  ...doc,
+  avatarUrl: doc.avatar,
+}));
 
 const mockArticles = MOCK_ARTICLES;
 
@@ -543,11 +134,24 @@ const MOCK_SEARCH_CONDITIONS = [
   },
 ];
 
+const EMPTY_MODAL_SLOTS = [];
+
 export default function LandingPage() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedSubcategoryQuery, setSelectedSubcategoryQuery] = useState("");
   const sliderRef = useRef(null);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+
+  // Dynamic Doctors List backed by SQLite API
+  const [doctorsList, setDoctorsList] = useState(DOCTORS);
+
+  useEffect(() => {
+    api.get("/doctors").then((res) => {
+      if (res.success && Array.isArray(res.doctors) && res.doctors.length > 0) {
+        setDoctorsList(res.doctors);
+      }
+    }).catch(() => {});
+  }, []);
 
   // Search states
   const [globalSearchQuery, setGlobalSearchQuery] = useState("");
@@ -556,12 +160,87 @@ export default function LandingPage() {
   const searchInputRef = useRef(null);
   const searchContainerRef = useRef(null);
 
-  // Booking Modal State
+  // Booking Modal State (Dynamic with Real SQLite Integration)
   const [selectedDoctor, setSelectedDoctor] = useState(null);
-  const [bookingDate, setBookingDate] = useState("today");
-  const [bookingTime, setBookingTime] = useState("17:00");
   const [bookingConsultType, setBookingConsultType] = useState("video");
   const [bookingSuccess, setBookingSuccess] = useState(false);
+  const [bookedAppointmentInfo, setBookedAppointmentInfo] = useState(null);
+  const [patientPhone, setPatientPhone] = useState("09123456789");
+  const [patientName, setPatientName] = useState("");
+  const [modalSlots, setModalSlots] = useState([]);
+  const [isLoadingModalSlots, setIsLoadingModalSlots] = useState(false);
+  const [modalSelectedDate, setModalSelectedDate] = useState("");
+  const [modalSelectedSlot, setModalSelectedSlot] = useState(null);
+  const [bookingError, setBookingError] = useState(null);
+  const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
+
+  // Load real available slots when doctor is selected
+  useEffect(() => {
+    if (!selectedDoctor) {
+      setModalSlots((prev) => (prev.length > 0 ? [] : prev));
+      setModalSelectedDate((prev) => (prev !== "" ? "" : prev));
+      setModalSelectedSlot((prev) => (prev !== null ? null : prev));
+      setBookingError((prev) => (prev !== null ? null : prev));
+      return;
+    }
+
+    setIsLoadingModalSlots(true);
+    setBookingError(null);
+    api.get(`/doctors/${selectedDoctor.id}/available-slots`)
+      .then((res) => {
+        if (res.success && Array.isArray(res.slots)) {
+          const valid = res.slots.filter((s) => s.status === "available" && !s.isBooked && !s.isBlocked);
+          setModalSlots(valid);
+          if (valid.length > 0) {
+            setModalSelectedDate(valid[0].date);
+            setModalSelectedSlot(valid[0]);
+          }
+        }
+      })
+      .catch(() => setBookingError("خطا در دریافت زمان‌های آزاد پزشک."))
+      .finally(() => setIsLoadingModalSlots(false));
+  }, [selectedDoctor]);
+
+  // Group slots by date for modal
+  const modalDays = useMemo(() => {
+    const map = new Map();
+    for (const s of modalSlots) {
+      if (!s.visitType || s.visitType === bookingConsultType || bookingConsultType === "all") {
+        if (!map.has(s.date)) {
+          map.set(s.date, {
+            dateStr: s.date,
+            label: formatPersianDate(s.date, "full"),
+            slots: [s],
+          });
+        } else {
+          map.get(s.date).slots.push(s);
+        }
+      }
+    }
+    return Array.from(map.values());
+  }, [modalSlots, bookingConsultType]);
+
+  const modalDaySlots = useMemo(() => {
+    const day = modalDays.find((d) => d.dateStr === modalSelectedDate);
+    return day ? day.slots : EMPTY_MODAL_SLOTS;
+  }, [modalDays, modalSelectedDate]);
+
+  useEffect(() => {
+    if (modalDays.length > 0 && !modalDays.some((d) => d.dateStr === modalSelectedDate)) {
+      setModalSelectedDate(modalDays[0].dateStr);
+    }
+  }, [modalDays, modalSelectedDate]);
+
+  useEffect(() => {
+    if (modalDaySlots.length > 0) {
+      const stillValid = modalDaySlots.find((s) => s.id === modalSelectedSlot?.id);
+      if (!stillValid) {
+        setModalSelectedSlot(modalDaySlots[0]);
+      }
+    } else {
+      setModalSelectedSlot((prev) => (prev !== null ? null : prev));
+    }
+  }, [modalDaySlots, modalSelectedSlot]);
 
   // Specialties dropdown in Navbar
   const [isSpecialtiesDropdownOpen, setIsSpecialtiesDropdownOpen] =
@@ -617,7 +296,7 @@ export default function LandingPage() {
   }, []);
 
   // Filtered doctors: combines category selection AND in-line search query
-  const filteredDoctors = DOCTORS.filter((doc) => {
+  const filteredDoctors = doctorsList.filter((doc) => {
     const matchesCategory =
       selectedCategory === "all" || doc.category === selectedCategory;
     const q = doctorFilterQuery.trim().toLowerCase();
@@ -627,16 +306,16 @@ export default function LandingPage() {
       doc.specialty.toLowerCase().includes(q) ||
       (doc.focusDiseases &&
         doc.focusDiseases.some((d) => d.toLowerCase().includes(q))) ||
-      doc.hospital.toLowerCase().includes(q) ||
-      doc.categoryLabel.toLowerCase().includes(q) ||
-      doc.bio.toLowerCase().includes(q);
+      (doc.hospital && doc.hospital.toLowerCase().includes(q)) ||
+      (doc.categoryLabel && doc.categoryLabel.toLowerCase().includes(q)) ||
+      (doc.bio && doc.bio.toLowerCase().includes(q));
     return matchesCategory && matchesQuery;
   });
 
   // Multi-entity search results for Global Search Bar
   const trimmedSearch = globalSearchQuery.trim().toLowerCase();
   const searchMatchingDoctors = trimmedSearch
-    ? DOCTORS.filter(
+    ? doctorsList.filter(
         (doc) =>
           doc.name.toLowerCase().includes(trimmedSearch) ||
           doc.specialty.toLowerCase().includes(trimmedSearch) ||
@@ -644,9 +323,9 @@ export default function LandingPage() {
             doc.focusDiseases.some((d) =>
               d.toLowerCase().includes(trimmedSearch),
             )) ||
-          doc.categoryLabel.toLowerCase().includes(trimmedSearch) ||
-          doc.hospital.toLowerCase().includes(trimmedSearch) ||
-          doc.bio.toLowerCase().includes(trimmedSearch),
+          (doc.categoryLabel && doc.categoryLabel.toLowerCase().includes(trimmedSearch)) ||
+          (doc.hospital && doc.hospital.toLowerCase().includes(trimmedSearch)) ||
+          (doc.bio && doc.bio.toLowerCase().includes(trimmedSearch)),
       )
     : [];
 
@@ -735,11 +414,53 @@ export default function LandingPage() {
 
   const handleBookingSubmit = (e) => {
     e.preventDefault();
-    setBookingSuccess(true);
-    setTimeout(() => {
-      setSelectedDoctor(null);
-      setBookingSuccess(false);
-    }, 2000);
+    if (!modalSelectedSlot) {
+      setBookingError("لطفاً یک ساعت مشاوره را انتخاب فرمایید.");
+      return;
+    }
+    if (!patientPhone.trim()) {
+      setBookingError("شماره تلفن همراه الزامی است.");
+      return;
+    }
+
+    setIsSubmittingBooking(true);
+    setBookingError(null);
+
+    try {
+      const session = getSession();
+      const pName = patientName.trim() || session?.name || "بیمار محترم";
+      const pPhone = patientPhone.trim() || session?.phone || "09123456789";
+
+      const result = AppointmentService.createAppointment({
+        doctorId: selectedDoctor.id || "doc-001",
+        patientId: session?.role === "patient" ? "pt-current" : "pt-guest",
+        patientName: pName,
+        patientAge: 72,
+        patientPhone: pPhone,
+        date: modalSelectedSlot.date,
+        startTime: modalSelectedSlot.startTime,
+        endTime: modalSelectedSlot.endTime,
+        type: bookingConsultType,
+        typeTitle: bookingConsultType === "video" ? "مشاوره تصویری آنلاین" : "تماس تلفنی مستقیم",
+        price: selectedDoctor.pricing?.[bookingConsultType] || 350000,
+        reason: "رزرو سریع مشاوره پزشکی سالمند از صفحه اصلی",
+        meetLink: `https://meet.jit.si/Panah-Doctor-${selectedDoctor.id || "doc-001"}`,
+        status: "confirmed",
+      });
+
+      if (!result.success) {
+        setBookingError(result.error || "خطا در ثبت نوبت.");
+        setIsSubmittingBooking(false);
+        return;
+      }
+
+      setBookedAppointmentInfo(result.appointment);
+      setBookingSuccess(true);
+      setIsSubmittingBooking(false);
+    } catch (err) {
+      setBookingError("خطا در ارتباط با سامانه نوبت‌دهی.");
+      setIsSubmittingBooking(false);
+    }
   };
 
   const selectCategoryFromNav = (catId) => {
@@ -874,7 +595,7 @@ export default function LandingPage() {
                           {/* 2. Top Online Doctors Preview */}
                           <div className="pt-2 border-t border-slate-100">
                             <div className="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between">
-                              <span>پزشکان آنلاین و آماده ویزیت</span>
+                              <span>پزشکان آنلاین و آماده مشاوره</span>
                               <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                                 آماده گفتگو
@@ -897,7 +618,7 @@ export default function LandingPage() {
                                         alt={doc.name}
                                         className="w-9 h-9 rounded-full object-cover border border-slate-100"
                                         onError={(e) => {
-                                          e.target.src = `https://i.pravatar.cc/150?u=${doc.id}`;
+                                          e.target.src = (doc.gender === "female" || (doc.avatar && doc.avatar.includes("woman"))) ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png` : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
                                         }}
                                       />
                                       <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
@@ -980,7 +701,7 @@ export default function LandingPage() {
                                           alt={doc.name}
                                           className="w-10 h-10 rounded-full object-cover border border-slate-100"
                                           onError={(e) => {
-                                            e.target.src = `https://i.pravatar.cc/150?u=${doc.id}`;
+                                            e.target.src = (doc.gender === "female" || (doc.avatar && doc.avatar.includes("woman"))) ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png` : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
                                           }}
                                         />
                                         {doc.isOnline && (
@@ -1017,7 +738,7 @@ export default function LandingPage() {
                                       </div>
                                     </div>
                                     <span className="text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-xl shrink-0 transition-colors">
-                                      ویزیت آنلاین
+                                      مشاوره آنلاین
                                     </span>
                                   </div>
                                 ))}
@@ -1163,7 +884,7 @@ export default function LandingPage() {
                                 <div className="text-[11px] font-semibold text-slate-400 mb-2 flex items-center justify-between">
                                   <span>پزشکان آنلاین و آماده مشاوره:</span>
                                   <span className="text-[10px] text-emerald-600 font-bold">
-                                    آماده ویزیت
+                                    آماده مشاوره
                                   </span>
                                 </div>
                                 <div className="space-y-1.5">
@@ -1182,7 +903,7 @@ export default function LandingPage() {
                                           alt={doc.name}
                                           className="w-8 h-8 rounded-full object-cover"
                                           onError={(e) => {
-                                            e.target.src = `https://i.pravatar.cc/150?u=${doc.id}`;
+                                            e.target.src = (doc.gender === "female" || (doc.avatar && doc.avatar.includes("woman"))) ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png` : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
                                           }}
                                         />
                                         <div>
@@ -1270,7 +991,7 @@ export default function LandingPage() {
                       </h3>
                     </div>
                     <p className="text-slate-600 text-xs leading-relaxed font-medium">
-                      ویزیت تصویری مستقیم و مشاوره متنی ناهمزمان با متخصصان
+                      مشاوره تصویری مستقیم و مشاوره متنی ناهمزمان با متخصصان
                     </p>
                   </div>
                 </div>
@@ -1283,12 +1004,12 @@ export default function LandingPage() {
                 {/* Image Container with clean medical visual tone & warm healthcare colors */}
                 <div className="w-full h-full rounded-3xl overflow-hidden border border-slate-200/80 shadow-xl relative bg-white">
                   <img
-                    src={`${import.meta.env.BASE_URL}landing.jpeg`}
+                    src={`${import.meta.env.BASE_URL}landing.png`}
                     alt="سامانه پزشکی از راه دور برای مشاوره و تبعیت دارویی سالمندان"
                     className="w-full h-full object-cover"
                     onError={(e) => {
-                      if (!e.currentTarget.src.endsWith('/landing.jpeg')) {
-                        e.currentTarget.src = '/landing.jpeg';
+                      if (!e.currentTarget.src.endsWith('/landing.png')) {
+                        e.currentTarget.src = '/landing.png';
                       }
                     }}
                   />
@@ -1564,7 +1285,7 @@ export default function LandingPage() {
                               alt={doctor.name}
                               className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0 ring-2 ring-emerald-100 shadow-sm"
                               onError={(e) => {
-                                e.target.src = `https://i.pravatar.cc/150?u=${doctor.id}`;
+                                e.target.src = (doctor.gender === "female" || (doctor.avatar && doctor.avatar.includes("woman"))) ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png` : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
                               }}
                             />
                             {doctor.isOnline && (
@@ -1636,7 +1357,7 @@ export default function LandingPage() {
                               )}
                             </div>
                             <div className="text-[10px] text-slate-500 mt-0.5">
-                              ویزیت موفق
+                              مشاوره موفق
                             </div>
                           </div>
 
@@ -1665,7 +1386,7 @@ export default function LandingPage() {
                         <div className="flex items-center gap-2 px-5 py-1.5">
                           <span className="bg-sky-50 text-sky-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
                             <Video className="w-3.5 h-3.5 shrink-0" />
-                            <span>ویزیت تصویری</span>
+                            <span>مشاوره تصویری</span>
                           </span>
                           <span className="bg-slate-100 text-slate-700 text-[11px] font-medium px-2.5 py-1 rounded-lg flex items-center gap-1">
                             <MessageSquareQuote className="w-3.5 h-3.5 shrink-0" />
@@ -1697,7 +1418,7 @@ export default function LandingPage() {
                           onClick={() => setSelectedDoctor(doctor)}
                           className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
                           <CalendarIcon className="w-4 h-4" />
-                          <span>دریافت نوبت ویزیت</span>
+                          <span>دریافت نوبت مشاوره</span>
                         </button>
                       </div>
                     </div>
@@ -1878,7 +1599,7 @@ export default function LandingPage() {
               </div>
               <div>
                 <span className="mt-6 inline-flex items-center text-xs font-semibold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100/90">
-                  ویزیت تصویری چهره‌به‌چهره
+                  مشاوره تصویری چهره‌به‌چهره
                 </span>
               </div>
             </div>
@@ -2012,38 +1733,89 @@ export default function LandingPage() {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 relative text-right shadow-xl">
             <button
               type="button"
-              onClick={() => setSelectedDoctor(null)}
-              className="absolute top-5 left-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold">
+              onClick={() => {
+                setSelectedDoctor(null);
+                setBookingSuccess(false);
+                setBookingError(null);
+              }}
+              className="absolute top-5 left-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold cursor-pointer">
               <X className="w-4 h-4" />
             </button>
 
             {bookingSuccess ? (
-              <div className="py-8 text-center space-y-3">
-                <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
-                <h4 className="text-xl font-black text-slate-900">
-                  نوبت مشاوره با موفقیت ثبت شد
-                </h4>
-                <p className="text-sm text-slate-700 font-medium">
-                  پیامک حاوی لینک اتاق ویزیت آنلاین به زودی برای شما ارسال
-                  می‌گردد.
-                </p>
+              <div className="py-6 text-center space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-8 h-8" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-xl font-black text-slate-900">
+                    نوبت مشاوره با موفقیت در سامانه ثبت شد
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    این نوبت در دیتابیس مرکزی پناه ذخیره شده و در پنل بیمار و پزشک قابل مشاهده است.
+                  </p>
+                </div>
+
+                {bookedAppointmentInfo && (
+                  <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-right space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">پزشک معالج:</span>
+                      <span className="font-bold text-slate-900">{selectedDoctor.name}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">شیوه مشاوره:</span>
+                      <span className="font-bold text-teal-800">
+                        {bookedAppointmentInfo.typeTitle || (bookingConsultType === "video" ? "مشاوره تصویری" : "تماس تلفنی")}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">زمان نوبت:</span>
+                      <span className="font-bold text-slate-900">
+                        {bookedAppointmentInfo.dateFormatted || bookedAppointmentInfo.date} ساعت {toPersianDigits(bookedAppointmentInfo.startTime)}
+                      </span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-500">بیمار:</span>
+                      <span className="font-bold text-slate-900">{bookedAppointmentInfo.patientName}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                  <Link
+                    to="/patient/appointments"
+                    className="flex-1 h-11 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold flex items-center justify-center transition-colors"
+                  >
+                    مشاهده در لیست نوبت‌ها
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDoctor(null);
+                      setBookingSuccess(false);
+                    }}
+                    className="h-11 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    بستن
+                  </button>
+                </div>
               </div>
             ) : (
-              <form onSubmit={handleBookingSubmit} className="space-y-5">
-                <div className="flex items-center gap-4 pb-4 border-b border-slate-100">
+              <form onSubmit={handleBookingSubmit} className="space-y-4 pt-1">
+                <div className="flex items-center gap-4 pb-3 border-b border-slate-100">
                   <img
                     src={selectedDoctor.avatar}
                     alt={selectedDoctor.name}
-                    className="w-16 h-16 aspect-square object-cover rounded-full border-2 border-slate-200"
+                    className="w-14 h-14 aspect-square object-cover rounded-full border-2 border-slate-200"
                   />
                   <div>
                     <span className="text-xs font-bold text-teal-800">
                       رزرو نوبت مشاوره
                     </span>
-                    <h3 className="text-xl font-black text-slate-900">
+                    <h3 className="text-lg font-black text-slate-900">
                       {selectedDoctor.name}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-700 font-bold">
+                    <p className="text-xs text-slate-600 font-bold">
                       {selectedDoctor.specialty}
                     </p>
                   </div>
@@ -2054,22 +1826,22 @@ export default function LandingPage() {
                     <label className="block text-xs font-bold text-slate-800 mb-2">
                       نوع مشاوره
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={() => setBookingConsultType("video")}
-                        className={`h-11 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border transition-colors ${
+                        className={`h-10 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border transition-colors cursor-pointer ${
                           bookingConsultType === "video"
                             ? "bg-teal-50 border-teal-600 text-teal-900"
                             : "bg-white border-slate-300 text-slate-800"
                         }`}>
                         <Video className="w-4 h-4" />
-                        <span>ویزیت تصویری</span>
+                        <span>مشاوره تصویری</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setBookingConsultType("phone")}
-                        className={`h-11 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 border transition-colors ${
+                        className={`h-10 rounded-xl font-bold text-xs flex items-center justify-center gap-2 border transition-colors cursor-pointer ${
                           bookingConsultType === "phone"
                             ? "bg-teal-50 border-teal-600 text-teal-900"
                             : "bg-white border-slate-300 text-slate-800"
@@ -2081,49 +1853,97 @@ export default function LandingPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 mb-2">
-                      روز و ساعت
+                    <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                      روز و ساعت مشاوره (از دیتابیس تقویم پزشک)
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <select
-                        value={bookingDate}
-                        onChange={(e) => setBookingDate(e.target.value)}
-                        className="h-11 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none">
-                        <option value="today">امروز (عصر)</option>
-                        <option value="tomorrow">فردا (صبح)</option>
-                        <option value="monday">دوشنبه آینده</option>
-                      </select>
+                    {isLoadingModalSlots ? (
+                      <div className="h-11 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-xs text-slate-500 gap-2">
+                        <span className="w-3.5 h-3.5 border-2 border-teal-600 border-t-transparent rounded-full animate-spin" />
+                        <span>در حال استعلام زمان‌های آزاد پزشک...</span>
+                      </div>
+                    ) : modalDays.length === 0 ? (
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 text-center font-bold">
+                        در حال حاضر نوبت آزادی برای این شیوه مشاوره ثبت نشده است.
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <select
+                          value={modalSelectedDate}
+                          onChange={(e) => setModalSelectedDate(e.target.value)}
+                          className="h-10 px-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-600 bg-white">
+                          {modalDays.map((d) => (
+                            <option key={d.dateStr} value={d.dateStr}>
+                              {d.label}
+                            </option>
+                          ))}
+                        </select>
 
-                      <select
-                        value={bookingTime}
-                        onChange={(e) => setBookingTime(e.target.value)}
-                        className="h-11 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none">
-                        <option value="17:00">ساعت ۱۷:۰۰</option>
-                        <option value="18:30">ساعت ۱۸:۳۰</option>
-                        <option value="20:00">ساعت ۲۰:۰۰</option>
-                      </select>
+                        <select
+                          value={modalSelectedSlot?.startTime || ""}
+                          onChange={(e) => {
+                            const found = modalDaySlots.find((s) => s.startTime === e.target.value);
+                            setModalSelectedSlot(found || null);
+                          }}
+                          className="h-10 px-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-600 bg-white font-mono">
+                          {modalDaySlots.map((s) => (
+                            <option key={s.id} value={s.startTime}>
+                              ساعت {toPersianDigits(s.startTime)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">
+                        نام و نام خانوادگی بیمار
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="مثال: حاج احمد رضایی"
+                        value={patientName}
+                        onChange={(e) => setPatientName(e.target.value)}
+                        className="w-full h-10 px-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-800 mb-1">
+                        شماره تلفن همراه (جهت دریافت پیامک)
+                      </label>
+                      <input
+                        type="tel"
+                        dir="ltr"
+                        required
+                        placeholder="0912..."
+                        value={patientPhone}
+                        onChange={(e) => setPatientPhone(e.target.value)}
+                        className="w-full h-10 px-3 rounded-xl border border-slate-300 text-left text-xs font-bold text-slate-900 focus:outline-none focus:ring-1 focus:ring-teal-700"
+                      />
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-slate-800 mb-1">
-                      شماره تلفن همراه بیمار (سالمند)
-                    </label>
-                    <input
-                      type="tel"
-                      dir="ltr"
-                      required
-                      placeholder="0912..."
-                      defaultValue="09123456789"
-                      className="w-full h-11 px-3 rounded-xl border border-slate-300 text-left text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-700"
-                    />
-                  </div>
+                  {bookingError && (
+                    <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-1.5 font-bold">
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                      <span>{bookingError}</span>
+                    </div>
+                  )}
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full h-13 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-base transition-colors">
-                  ثبت قطعی نوبت مشاوره
+                  disabled={isLoadingModalSlots || modalDays.length === 0 || isSubmittingBooking}
+                  className="w-full h-11 rounded-xl bg-teal-800 hover:bg-teal-900 disabled:opacity-50 text-white font-bold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2">
+                  {isSubmittingBooking ? (
+                    <>
+                      <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>در حال ثبت در پایگاه داده...</span>
+                    </>
+                  ) : (
+                    <span>ثبت قطعی نوبت مشاوره</span>
+                  )}
                 </button>
               </form>
             )}

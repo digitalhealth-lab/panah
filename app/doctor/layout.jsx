@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -23,8 +23,11 @@ import {
   ChevronLeft,
   Activity,
   Pill,
+  CalendarPlus,
+  ChevronDown,
 } from 'lucide-react';
 import { logout, getSession } from '../../src/utils/auth';
+import QuickAddAppointmentModal from '../../src/components/doctor/QuickAddAppointmentModal';
 
 /**
  * Navigation Groups Configuration for Doctor SaaS Panel
@@ -205,7 +208,7 @@ const DoctorSidebarContent = ({ currentPath, onNavigate }) => {
               </span>
             </div>
             <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-              سامانه ویزیت آنلاین و مطب ابری
+              سامانه مشاوره آنلاین و مطب ابری
             </p>
           </div>
         </Link>
@@ -245,7 +248,7 @@ const DoctorSidebarContent = ({ currentPath, onNavigate }) => {
         <div className="p-2.5 rounded-2xl bg-slate-50/80 border border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
-              src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400"
+              src="/panah/doctors/woman1.png"
               alt="دکتر مریم رضایی"
               className="w-9 h-9 rounded-xl object-cover border border-slate-200/80 shrink-0"
             />
@@ -272,7 +275,28 @@ const DoctorSidebarContent = ({ currentPath, onNavigate }) => {
 /**
  * Doctor SaaS Top Header Component
  */
-const DoctorHeader = ({ isOnline, onToggleOnline, onOpenMobileMenu }) => {
+const DoctorHeader = ({
+  isOnline,
+  onToggleOnline,
+  onOpenMobileMenu,
+  onOpenNewPrescription,
+  onOpenNewAppointment,
+}) => {
+  const [actionMenuOpen, setActionMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setActionMenuOpen(false);
+      }
+    };
+    if (actionMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [actionMenuOpen]);
+
   return (
     <header className="h-20 shrink-0 bg-white border-b border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.02)] px-4 sm:px-8 flex items-center justify-between z-30 font-rokh select-none">
       {/* RIGHT SIDE: Mobile Menu & Doctor Greeting */}
@@ -292,7 +316,7 @@ const DoctorHeader = ({ isOnline, onToggleOnline, onOpenMobileMenu }) => {
             <span className="text-base select-none">🩺</span>
           </h1>
           <p className="text-xs text-slate-500 font-medium mt-0.5 hidden sm:block">
-            امروز ۴ ویزیت تصویری و ۱ مشاوره تخصصی برنامه‌ریزی شده دارید
+            امروز ۴ مشاوره تصویری و ۱ مشاوره تخصصی برنامه‌ریزی شده دارید
           </p>
         </div>
       </div>
@@ -316,7 +340,7 @@ const DoctorHeader = ({ isOnline, onToggleOnline, onOpenMobileMenu }) => {
             }`}
           />
           <span className="hidden sm:inline">
-            وضعیت: {isOnline ? 'آنلاین و آماده ویزیت' : 'آفلاین'}
+            وضعیت: {isOnline ? 'آنلاین و آماده مشاوره' : 'آفلاین'}
           </span>
           <span className="sm:hidden">{isOnline ? 'آنلاین' : 'آفلاین'}</span>
         </button>
@@ -343,15 +367,63 @@ const DoctorHeader = ({ isOnline, onToggleOnline, onOpenMobileMenu }) => {
           <span className="hidden md:inline">خروج</span>
         </button>
 
-        {/* Primary Action Button: New Prescription */}
-        <button
-          type="button"
-          className="h-10 px-3.5 sm:px-4 bg-teal-800 hover:bg-teal-900 active:scale-[0.98] text-white rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">ثبت نسخه جدید +</span>
-          <span className="sm:hidden">نسخه +</span>
-        </button>
+        {/* Primary Action Button: New Prescription / New Appointment */}
+        <div className="relative" ref={menuRef}>
+          <button
+            type="button"
+            onClick={() => setActionMenuOpen(!actionMenuOpen)}
+            className="h-10 px-3.5 sm:px-4 bg-teal-800 hover:bg-teal-900 active:scale-[0.98] text-white rounded-xl text-sm font-semibold flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+            title="عملیات سریع مطب: ثبت نسخه یا نوبت جدید"
+          >
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline">اقدام سریع +</span>
+            <span className="sm:hidden">اقدام +</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-teal-200 transition-transform ${
+                actionMenuOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {/* Quick Action Popover Menu */}
+          {actionMenuOpen && (
+            <div className="absolute left-0 top-12 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setActionMenuOpen(false);
+                  if (onOpenNewPrescription) onOpenNewPrescription();
+                }}
+                className="w-full p-2.5 rounded-xl hover:bg-teal-50 text-right flex items-center gap-3 transition-colors cursor-pointer text-slate-800 hover:text-teal-900"
+              >
+                <div className="w-8 h-8 rounded-lg bg-teal-100 text-teal-800 flex items-center justify-center shrink-0">
+                  <Pill className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-black">ثبت نسخه جدید +</div>
+                  <div className="text-[10px] text-slate-500">تجویز الکترونیک دارو و استعلام آنلاین</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setActionMenuOpen(false);
+                  if (onOpenNewAppointment) onOpenNewAppointment();
+                }}
+                className="w-full p-2.5 rounded-xl hover:bg-emerald-50 text-right flex items-center gap-3 transition-colors cursor-pointer text-slate-800 hover:text-emerald-900"
+              >
+                <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                  <CalendarPlus className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-black">افزودن نوبت جدید +</div>
+                  <div className="text-[10px] text-slate-500">رزرو مستقیم در تقویم کاری پزشک</div>
+                </div>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );
@@ -363,6 +435,7 @@ const DoctorHeader = ({ isOnline, onToggleOnline, onOpenMobileMenu }) => {
 export default function DoctorLayout({ children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
+  const [isAddAppointmentModalOpen, setIsAddAppointmentModalOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -371,6 +444,15 @@ export default function DoctorLayout({ children }) {
       navigate('/login', { replace: true });
     }
   }, [navigate]);
+
+  const handleOpenNewPrescription = () => {
+    navigate('/doctor/prescriptions');
+    window.dispatchEvent(new CustomEvent('panah-new-prescription'));
+  };
+
+  const handleOpenNewAppointment = () => {
+    setIsAddAppointmentModalOpen(true);
+  };
 
   // Safe path detection compatible with React Router and Next.js
   let currentPath = '/doctor/dashboard';
@@ -440,6 +522,8 @@ export default function DoctorLayout({ children }) {
           isOnline={isOnline}
           onToggleOnline={() => setIsOnline(!isOnline)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onOpenNewPrescription={handleOpenNewPrescription}
+          onOpenNewAppointment={handleOpenNewAppointment}
         />
 
         {/* Dynamic Page Content Viewport */}
@@ -449,6 +533,15 @@ export default function DoctorLayout({ children }) {
           </div>
         </main>
       </div>
+
+      {/* Quick Add Appointment Modal */}
+      <QuickAddAppointmentModal
+        isOpen={isAddAppointmentModalOpen}
+        onClose={() => setIsAddAppointmentModalOpen(false)}
+        onSuccess={() => {
+          setIsAddAppointmentModalOpen(false);
+        }}
+      />
     </div>
   );
 }

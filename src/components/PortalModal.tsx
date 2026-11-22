@@ -75,7 +75,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                 <div>
                   <div className="font-black text-lg text-teal-900">سالمند یا بیمار</div>
                   <div className="text-xs text-teal-700 mt-1">
-                    طراحی درشت‌خط، ویزیت ویدیویی و یادآور دارو
+                    طراحی درشت‌خط، مشاوره ویدیویی و یادآور دارو
                   </div>
                 </div>
               </button>
@@ -109,7 +109,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                 <div>
                   <div className="font-black text-lg text-slate-900">مدیر سامانه</div>
                   <div className="text-xs text-slate-500 mt-1">
-                    راهبری کل، پایش لاگ‌ها، مدیریت کاربران و ویزیت‌ها
+                    راهبری کل، پایش لاگ‌ها، مدیریت کاربران و مشاوره‌ها
                   </div>
                 </div>
               </button>
@@ -144,7 +144,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
             <div className="rounded-3xl bg-slate-900 text-white p-6 relative overflow-hidden">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div>
-                  <div className="text-xs text-teal-400 font-bold">اتاق ویزیت ویدیویی مستقیم</div>
+                  <div className="text-xs text-teal-400 font-bold">اتاق مشاوره ویدیویی مستقیم</div>
                   <div className="text-xl font-black">{MOCK_DOCTOR.name}</div>
                   <div className="text-xs text-slate-300">{MOCK_DOCTOR.specialty}</div>
                 </div>
@@ -162,12 +162,12 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                     {isInCall ? (
                       <>
                         <VideoOff className="w-5 h-5" />
-                        <span>پایان ویزیت</span>
+                        <span>پایان مشاوره</span>
                       </>
                     ) : (
                       <>
                         <Video className="w-5 h-5" />
-                        <span>شروع ویزیت تصویری</span>
+                        <span>شروع مشاوره تصویری</span>
                       </>
                     )}
                   </button>
@@ -192,7 +192,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                 </div>
               ) : (
                 <p className="text-xs sm:text-sm text-slate-300">
-                  پزشک شما آماده ویزیت است. تنها با فشردن دکمه سبز رنگ بالا بدون نیاز به هرگونه کد
+                  پزشک شما آماده مشاوره است. تنها با فشردن دکمه سبز رنگ بالا بدون نیاز به هرگونه کد
                   یا تنظیمات، ارتباط برقرار می‌شود.
                 </p>
               )}
@@ -353,7 +353,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <div className="text-xs text-slate-500">نوبت ویزیت بعدی</div>
+                <div className="text-xs text-slate-500">نوبت مشاوره بعدی</div>
                 <div className="text-lg font-bold text-slate-900">{MOCK_DOCTOR.name}</div>
                 <div className="text-xs text-teal-700 font-semibold">{MOCK_DOCTOR.nextAvailableSlot}</div>
               </div>
@@ -375,7 +375,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
                 <div className="p-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Clock className="w-4 h-4 text-sky-600" />
-                    <span>هماهنگی خودکار نوبت ویزیت آنلاین با دکتر مریم رضایی</span>
+                    <span>هماهنگی خودکار نوبت مشاوره آنلاین با دکتر مریم رضایی</span>
                   </div>
                   <span className="text-xs text-slate-400">دیروز ساعت ۱۸:۳۰</span>
                 </div>

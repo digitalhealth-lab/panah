@@ -63,7 +63,7 @@ export const PortalsOverview: React.FC<PortalsOverviewProps> = ({ onSelectPortal
               <div className="space-y-2.5 pt-2 border-t border-slate-100">
                 <div className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
-                  <span>ویزیت تصویری آسان بدون نیاز به نصب نرم‌افزار</span>
+                  <span>مشاوره تصویری آسان بدون نیاز به نصب نرم‌افزار</span>
                 </div>
                 <div className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
@@ -110,7 +110,7 @@ export const PortalsOverview: React.FC<PortalsOverviewProps> = ({ onSelectPortal
                 <h3 className="text-2xl font-black text-slate-900 mb-2">پنل بالینی پزشک</h3>
                 <p className="text-slate-600 text-sm leading-relaxed">
                   میز کار تخصصی برای پایش وضعیت بیمار، بررسی نمودار مصرف مرتب دارو (Adherence)،
-                  ثبت نسخه الکترونیک و ویزیت تصویری امن.
+                  ثبت نسخه الکترونیک و مشاوره تصویری امن.
                 </p>
               </div>
 
@@ -179,7 +179,7 @@ export const PortalsOverview: React.FC<PortalsOverviewProps> = ({ onSelectPortal
                 </div>
                 <div className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="w-4 h-4 text-slate-800 shrink-0 mt-0.5" />
-                  <span>نظارت بر اتاق‌های ویزیت تصویری و پایداری شبکه</span>
+                  <span>نظارت بر اتاق‌های مشاوره تصویری و پایداری شبکه</span>
                 </div>
                 <div className="flex items-start gap-2 text-sm text-slate-700">
                   <Check className="w-4 h-4 text-slate-800 shrink-0 mt-0.5" />

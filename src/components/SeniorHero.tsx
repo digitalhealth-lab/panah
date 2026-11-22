@@ -36,7 +36,7 @@ export const SeniorHero: React.FC<SeniorHeroProps> = ({
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.25]">
-              ویزیت پزشک در خانه، <br />
+              مشاوره پزشک در خانه، <br />
               <span className="text-teal-800">یادآور مهربان</span> برای قرص‌های روزانه
             </h1>
 
@@ -54,7 +54,7 @@ export const SeniorHero: React.FC<SeniorHeroProps> = ({
                 className="inline-flex items-center justify-center gap-3 h-14 sm:h-16 px-8 rounded-2xl font-bold text-lg text-white bg-teal-700 hover:bg-teal-800 shadow-md hover:shadow-lg transition-all focus-visible:ring-4 focus-visible:ring-teal-700"
               >
                 <Video className="w-6 h-6" />
-                <span>ورود به اتاق ویزیت پزشک</span>
+                <span>ورود به اتاق مشاوره پزشک</span>
                 <ChevronLeft className="w-5 h-5" />
               </button>
 
@@ -116,7 +116,7 @@ export const SeniorHero: React.FC<SeniorHeroProps> = ({
                 <div className="flex items-center justify-between text-xs text-teal-900 font-bold">
                   <span className="flex items-center gap-1.5">
                     <Stethoscope className="w-4 h-4 text-teal-700" />
-                    ویزیت آنلاین تصویری نوبت شما
+                    مشاوره آنلاین تصویری نوبت شما
                   </span>
                   <span className="text-teal-700 bg-teal-100 px-2 py-0.5 rounded-md font-semibold">
                     {MOCK_DOCTOR.nextAvailableSlot}

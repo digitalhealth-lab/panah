@@ -20,7 +20,7 @@ export default function DoctorSettingsPage() {
       <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.02)] space-y-6">
         <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
           <img
-            src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400"
+            src="/panah/doctors/woman1.png"
             alt="دکتر مریم رضایی"
             className="w-16 h-16 rounded-2xl object-cover border border-slate-200"
           />

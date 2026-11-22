@@ -12,7 +12,7 @@ export const SeniorFeatures: React.FC = () => {
     },
     {
       icon: Video,
-      title: 'ویزیت ویدیویی با یک ضربه',
+      title: 'مشاوره ویدیویی با یک ضربه',
       description:
         'بدون نیاز به ساخت ایمیل، نصب فیلترشکن یا تنظیمات پیچیده. با لمس دکمه سبز، پزشک روی صفحه ظاهر می‌شود.',
       color: 'emerald',

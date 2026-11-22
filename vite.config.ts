@@ -1,24 +1,47 @@
-import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import path from 'path';
-import {defineConfig} from 'vite';
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import path from "path";
+import { defineConfig, Plugin } from "vite";
+
+function panahApiPlugin(): Plugin {
+  return {
+    name: "panah-sqlite-api-plugin",
+    async configureServer(server) {
+      const { createApiMiddleware } =
+        await import("./server/api/middleware.ts");
+      server.middlewares.use(createApiMiddleware());
+    },
+    async configurePreviewServer(server) {
+      const { createApiMiddleware } =
+        await import("./server/api/middleware.ts");
+      server.middlewares.use(createApiMiddleware());
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
-    base: '/panah/',
-    plugins: [react(), tailwindcss()],
+    base: "/panah/",
+    plugins: [react(), tailwindcss(), panahApiPlugin()],
     resolve: {
       alias: {
-        '@': path.resolve(import.meta.dirname, '.'),
-        'next/navigation': path.resolve(import.meta.dirname, './src/shims/next-navigation.ts'),
+        "@": path.resolve(import.meta.dirname, "."),
+        "next/navigation": path.resolve(
+          import.meta.dirname,
+          "./src/shims/next-navigation.ts",
+        ),
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
+      // Configure HMR WebSocket cleanly under /panah/ base path
+      hmr:
+        process.env.DISABLE_HMR === "true"
+          ? false
+          : {
+              path: "/panah/",
+            },
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      watch: process.env.DISABLE_HMR === "true" ? null : {},
     },
   };
 });

@@ -2,10 +2,10 @@ import './globals.css';
 import AccessibilityWidget from '../components/AccessibilityWidget.jsx';
 
 export const metadata = {
-  title: 'پناه | سامانه ویزیت آنلاین و مراقبت سلامت سالمندان',
+  title: 'پناه | سامانه مشاوره آنلاین و مراقبت سلامت سالمندان',
   description:
     'پلتفرم تله‌مدیسین و پایش سلامت سالمندان با فونت ایران‌سنس، رابط کاربری درشت‌خط و دسترسی آسان به پزشکان متخصص',
-  keywords: ['تله‌مدیسین', 'سالمندان', 'ویزیت آنلاین', 'پزشک خانواده', 'پایش دارو'],
+  keywords: ['تله‌مدیسین', 'سالمندان', 'مشاوره آنلاین', 'پزشک خانواده', 'پایش دارو'],
   viewport: 'width=device-width, initial-scale=1, maximum-scale=5',
 };
 

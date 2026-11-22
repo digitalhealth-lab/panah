@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   Pill,
   CheckCircle,
@@ -16,8 +17,18 @@ import {
   Calendar,
   AlertCircle,
   XCircle,
+  FileText,
+  Filter,
+  X,
+  ChevronLeft,
+  Loader2,
+  ShieldCheck,
+  Stethoscope,
+  Check,
 } from 'lucide-react';
 import { toPersianDigits } from '@/src/utils/formatters';
+import { formatPersianDate } from '@/src/utils/jalaliDate';
+import { api } from '@/src/services/apiClient';
 
 /**
  * Initial Medications Mock Data for Elderly Patient Today's Schedule
@@ -122,7 +133,95 @@ const PERIOD_SECTIONS = [
 ];
 
 export default function PatientMedicationsPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const doctorIdParam = searchParams.get('doctorId') || '';
+  const appointmentIdParam = searchParams.get('appointmentId') || '';
+  const doctorNameParam = searchParams.get('doctorName') || '';
+
+  const isFiltered = Boolean(doctorIdParam || appointmentIdParam);
+
   const [medications, setMedications] = useState(initialMedications);
+  const [prescriptions, setPrescriptions] = useState([]);
+  const [isLoadingPrescriptions, setIsLoadingPrescriptions] = useState(false);
+  const [prescriptionError, setPrescriptionError] = useState(null);
+  const prescriptionSectionRef = useRef(null);
+
+  /**
+   * Fetch Prescriptions for the selected doctor / appointment from SQLite backend
+   */
+  useEffect(() => {
+    let isMounted = true;
+
+    if (!doctorIdParam && !appointmentIdParam) {
+      setPrescriptions([]);
+      return;
+    }
+
+    const fetchPrescriptions = async () => {
+      setIsLoadingPrescriptions(true);
+      setPrescriptionError(null);
+
+      try {
+        const queryParams = new URLSearchParams();
+        if (doctorIdParam) queryParams.set('doctorId', doctorIdParam);
+        if (appointmentIdParam) queryParams.set('appointmentId', appointmentIdParam);
+
+        const res = await api.get(`/patient/prescriptions?${queryParams.toString()}`);
+        if (isMounted) {
+          if (res.success && Array.isArray(res.prescriptions)) {
+            setPrescriptions(res.prescriptions);
+          } else {
+            setPrescriptions([]);
+          }
+        }
+      } catch (err) {
+        if (isMounted) {
+          setPrescriptionError('خطا در دریافت اطلاعات نسخه از پایگاه داده.');
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingPrescriptions(false);
+        }
+      }
+    };
+
+    fetchPrescriptions();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [doctorIdParam, appointmentIdParam]);
+
+  /**
+   * Smoothly scroll to the prescription section when arriving with filters
+   */
+  useEffect(() => {
+    if (isFiltered && prescriptionSectionRef.current) {
+      prescriptionSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [isFiltered, isLoadingPrescriptions]);
+
+  /**
+   * Resolve Doctor Display Name
+   */
+  const activeDoctorName = useMemo(() => {
+    if (doctorNameParam) return doctorNameParam;
+    if (prescriptions.length > 0 && prescriptions[0].doctorName) {
+      return prescriptions[0].doctorName;
+    }
+    if (doctorIdParam === 'doc-001' || doctorIdParam === 'doc-1') {
+      return 'دکتر مریم رضایی';
+    }
+    return 'پزشک متخصص';
+  }, [doctorNameParam, prescriptions, doctorIdParam]);
+
+  /**
+   * Reset / Clear Filter handler (Show All Medications)
+   */
+  const handleClearFilter = () => {
+    router.push('/patient/medications');
+  };
 
   /**
    * Handle Medication Status Change (Elderly-friendly toggle)
@@ -143,17 +242,20 @@ export default function PatientMedicationsPage() {
   const progressPercent = Math.round((takenCount / totalCount) * 100);
   const isAllTaken = takenCount === totalCount && totalCount > 0;
 
+  // Active primary prescription to display
+  const primaryPrescription = prescriptions[0] || null;
+
   return (
-    <div className="space-y-6 sm:space-y-8 font-rokh text-slate-900 select-none" dir="rtl">
+    <div className="space-y-6 sm:space-y-8 font-rokh text-slate-900 select-none pb-12" dir="rtl">
       {/* 1. Page Header & Elderly Motivation Banner */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-emerald-800 text-xs font-bold mb-1">
             <Sparkles className="w-4 h-4 text-emerald-600" />
-            <span>پرونده دارویی روزانه حاج احمد رضایی</span>
+            <span>پرونده دارویی هوشمند و پایش مصرف سالمندان</span>
           </div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            برنامه دارویی امروز
+            برنامه دارویی و نسخه‌های من
           </h2>
           <p className="text-sm text-slate-600 mt-1 font-medium">
             داروهای تجویز شده توسط پزشک متخصص، ساعت مصرف و تایید یک‌کلیکی مصرف قرص
@@ -166,7 +268,181 @@ export default function PatientMedicationsPage() {
         </div>
       </div>
 
-      {/* 2. Visual Progress Card for Elderly Motivation */}
+      {/* 2. DEDICATED PRESCRIPTION BANNER (Triggered when doctorId or appointmentId is present) */}
+      {isFiltered && (
+        <div ref={prescriptionSectionRef} className="space-y-4">
+          {isLoadingPrescriptions ? (
+            <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-3xl p-7 text-center flex items-center justify-center gap-3 text-emerald-900 font-bold shadow-sm">
+              <Loader2 className="w-6 h-6 animate-spin text-emerald-700" />
+              <span>در حال بارگذاری نسخه و داروهای تجویز شده...</span>
+            </div>
+          ) : prescriptionError ? (
+            <div className="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-rose-800 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                <span className="text-sm font-bold">{prescriptionError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleClearFilter}
+                className="px-3.5 py-1.5 rounded-xl bg-white border border-rose-200 text-rose-800 hover:bg-rose-100 text-xs font-bold transition-colors cursor-pointer"
+              >
+                نمایش همه داروها
+              </button>
+            </div>
+          ) : primaryPrescription ? (
+            <div className="bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-950 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-emerald-950/20 border border-emerald-700/60 space-y-6">
+              {/* Top Row: Doctor info + Show All CTA */}
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+                <div className="flex items-start sm:items-center gap-3.5">
+                  <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-xs flex items-center justify-center text-emerald-300 border border-white/20 shrink-0 shadow-inner">
+                    <FileText className="w-7 h-7" />
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                        نسخه الکترونیک رسمی تایید شده
+                      </span>
+                      {primaryPrescription.trackingCode && (
+                        <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white border border-white/10">
+                          کد رهگیری: {primaryPrescription.trackingCode}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                      نسخه و داروهای تجویز شده توسط {primaryPrescription.doctorName || activeDoctorName}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-emerald-100/80 mt-0.5 font-medium">
+                      {primaryPrescription.doctorSpecialty || 'فوق‌تخصص بیماری‌های قلب و عروق سالمندان'}
+                      {primaryPrescription.createdAt && (
+                        <span> • ثبت شده در تاریخ {formatPersianDate(primaryPrescription.createdAt, 'full')}</span>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Show All Medications / Clear Filter CTA Button */}
+                <button
+                  type="button"
+                  onClick={handleClearFilter}
+                  className="h-12 px-5 rounded-2xl bg-white text-emerald-950 hover:bg-emerald-50 text-xs sm:text-sm font-black flex items-center gap-2 transition-all shadow-md shrink-0 cursor-pointer self-stretch sm:self-auto justify-center active:scale-[0.98]"
+                >
+                  <X className="w-4 h-4 text-emerald-800" />
+                  <span>نمایش همه داروها</span>
+                </button>
+              </div>
+
+              {/* Diagnosis and Doctor's Clinical Note */}
+              {primaryPrescription.diagnosis && (
+                <div className="p-4 rounded-2xl bg-white/10 border border-white/15 text-xs sm:text-sm leading-relaxed text-emerald-50 flex items-start gap-3">
+                  <Stethoscope className="w-5 h-5 text-emerald-300 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-black text-emerald-200 ml-1">تشخیص و توصیه بالینی پزشک:</span>
+                    <span>{primaryPrescription.diagnosis}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Prescribed Medications Grid */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs font-bold text-emerald-200 px-1">
+                  <span>داروهای تجویز شده در این نسخه ({toPersianDigits(primaryPrescription.items?.length || 0)} قلم):</span>
+                  <span className="text-[11px] text-emerald-300 font-normal">تطبیق داده شده با دارونامه رسمی ایران</span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {primaryPrescription.items?.map((item, idx) => (
+                    <div
+                      key={item.id || idx}
+                      className="bg-white rounded-2xl p-5 text-slate-900 border border-slate-100 shadow-md space-y-3.5 hover:shadow-lg transition-shadow"
+                    >
+                      {/* Drug Header: Name, Form & Dosage */}
+                      <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+                        <div className="flex items-center gap-3">
+                          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold shrink-0 border border-emerald-100">
+                            <Pill className="w-6 h-6" />
+                          </div>
+                          <div>
+                            <h4 className="text-base font-bold text-slate-900">
+                              {item.nameFa || item.name}
+                            </h4>
+                            {item.nameEn && (
+                              <span className="text-xs font-sans text-slate-400 block font-normal">
+                                {item.nameEn}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <span className="text-xs font-bold px-3 py-1 rounded-xl bg-teal-50 text-teal-800 border border-teal-100 shrink-0">
+                          {item.dosage || 'دوز استاندارد'}
+                        </span>
+                      </div>
+
+                      {/* Frequency and Timing Info Badges */}
+                      <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">نحوه و تکرار مصرف:</span>
+                          <span className="font-bold text-slate-800">{item.frequency || 'طبق دستور پزشک'}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-400 block text-[10px]">زمان مصرف:</span>
+                          <span className="font-bold text-slate-800">{item.timing || 'بعد از غذا'}</span>
+                        </div>
+                      </div>
+
+                      {/* Clinical Note & Total Quantity */}
+                      <div className="flex items-center justify-between text-xs text-slate-700 pt-1">
+                        <div className="leading-relaxed flex-1 ml-2">
+                          <span className="text-slate-400">دستور مصرف: </span>
+                          <span className="font-bold text-slate-900">
+                            {item.note || item.instructions || 'مصرف منظم طبق زمان‌بندی'}
+                          </span>
+                        </div>
+                        {item.quantity && (
+                          <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100 shrink-0">
+                            {toPersianDigits(item.quantity)} {item.form || 'عدد'}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Graceful Empty State when no prescription found for this visit */
+            <div className="bg-amber-50/80 border border-amber-200/90 rounded-3xl p-6 sm:p-8 text-amber-950 space-y-4 shadow-sm">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div className="flex items-start sm:items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 border border-amber-200">
+                    <Info className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-amber-900">
+                      نسخه و داروهای تجویز شده توسط {activeDoctorName}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-amber-800 mt-1 leading-relaxed">
+                      هنوز نسخه الکترونیکی جدیدی توسط پزشک برای این نوبت ثبت نشده است. به محض ثبت نسخه توسط پزشک، اقلام در این بخش به صورت رسمی نمایش داده خواهند شد.
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleClearFilter}
+                  className="h-11 px-5 rounded-2xl bg-white border border-amber-200 text-amber-900 hover:bg-amber-100/80 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer shrink-0 self-stretch sm:self-auto justify-center"
+                >
+                  <X className="w-4 h-4" />
+                  <span>نمایش همه داروها</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 3. Visual Progress Card for Elderly Motivation */}
       <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div className="flex items-center gap-3">
@@ -211,7 +487,27 @@ export default function PatientMedicationsPage() {
         </div>
       </div>
 
-      {/* 3. Chronologically Grouped Medications (صبح، ظهر، شب) */}
+      {/* Filter Status Alert Bar above Daily Schedule when Filtered */}
+      {isFiltered && (
+        <div className="flex items-center justify-between bg-teal-50 border border-teal-200/90 px-5 py-3 rounded-2xl text-xs sm:text-sm text-teal-900">
+          <div className="flex items-center gap-2">
+            <Filter className="w-4 h-4 text-teal-700" />
+            <span>
+              نشانه‌گذاری داروهای تجویز شده توسط <strong>{activeDoctorName}</strong> در برنامه روزانه
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleClearFilter}
+            className="font-bold text-teal-800 hover:text-teal-950 flex items-center gap-1 cursor-pointer"
+          >
+            <span>نمایش همه داروها</span>
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* 4. Chronologically Grouped Medications (صبح، ظهر، شب) */}
       <div className="space-y-8">
         {PERIOD_SECTIONS.map((section) => {
           const sectionMeds = medications.filter((m) => m.period === section.id);
@@ -249,12 +545,19 @@ export default function PatientMedicationsPage() {
                   const isTaken = med.status === 'taken';
                   const isMissed = med.status === 'missed';
                   const isPending = med.status === 'pending';
+                  const isDoctorMatch =
+                    isFiltered &&
+                    (med.doctorName === activeDoctorName ||
+                      med.doctorName?.includes(activeDoctorName) ||
+                      activeDoctorName?.includes(med.doctorName));
 
                   return (
                     <div
                       key={med.id}
                       className={`bg-white rounded-3xl border p-5 sm:p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] transition-all ${
-                        isTaken
+                        isDoctorMatch
+                          ? 'ring-2 ring-emerald-500/30 border-emerald-300'
+                          : isTaken
                           ? 'opacity-70 bg-emerald-50/20 border-emerald-200'
                           : isMissed
                           ? 'border-amber-200 bg-amber-50/20'
@@ -277,10 +580,16 @@ export default function PatientMedicationsPage() {
                           </div>
 
                           <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <h4 className="text-lg font-bold text-slate-800">
                                 {med.name}
                               </h4>
+                              {isDoctorMatch && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-md border border-teal-200">
+                                  <Check className="w-3 h-3 text-teal-700" />
+                                  <span>تجویز این پزشک</span>
+                                </span>
+                              )}
                               {isTaken && (
                                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -396,7 +705,7 @@ export default function PatientMedicationsPage() {
         })}
       </div>
 
-      {/* 4. Quick Help Footer Note for Elderly */}
+      {/* 5. Quick Help Footer Note for Elderly */}
       <div className="p-4 rounded-2xl bg-teal-50/60 border border-teal-100 flex items-start sm:items-center gap-3 text-xs text-teal-900 leading-relaxed font-medium">
         <Info className="w-5 h-5 text-teal-700 shrink-0 mt-0.5 sm:mt-0" />
         <span>

@@ -161,41 +161,51 @@ export function setAppointmentMeetingLink(appointmentId, link, doctorId = 'doc-0
   }
 }
 
-/**
- * Subscribe to real-time meeting updates (works across tabs, windows, and local events)
- */
-export function subscribeToMeetingUpdates(callback) {
-  if (typeof window === 'undefined') return () => {};
+const meetingSubscribers = new Set();
+let isMeetingMultiplexerActive = false;
 
-  const handleCustomEvent = (event) => {
-    callback(event.detail || {});
+function setupMeetingMultiplexer() {
+  if (isMeetingMultiplexerActive || typeof window === 'undefined') return;
+  isMeetingMultiplexerActive = true;
+
+  const notifyAll = (data) => {
+    meetingSubscribers.forEach((cb) => {
+      try {
+        cb(data);
+      } catch (err) {
+        console.error('Meeting subscriber error:', err);
+      }
+    });
   };
 
-  const handleStorageEvent = (event) => {
+  window.addEventListener('panah_meeting_updated', (event) => {
+    notifyAll(event.detail || {});
+  });
+
+  window.addEventListener('storage', (event) => {
     if (event.key && event.key.startsWith('panah_meet_')) {
-      callback({ type: 'storage_change', key: event.key, newValue: event.newValue });
+      notifyAll({ type: 'storage_change', key: event.key, newValue: event.newValue });
     }
-  };
-
-  const handleBroadcastMessage = (event) => {
-    if (event.data && event.data.type === 'MEETING_SYNC') {
-      callback(event.data);
-    }
-  };
-
-  window.addEventListener('panah_meeting_updated', handleCustomEvent);
-  window.addEventListener('storage', handleStorageEvent);
+  });
 
   if (broadcastChannel) {
-    broadcastChannel.addEventListener('message', handleBroadcastMessage);
+    broadcastChannel.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'MEETING_SYNC') {
+        notifyAll(event.data);
+      }
+    });
   }
+}
 
-  // Cleanup function
+/**
+ * Subscribe to real-time meeting updates (multiplexed through a single set of listeners)
+ */
+export function subscribeToMeetingUpdates(callback) {
+  if (typeof window === 'undefined' || typeof callback !== 'function') return () => {};
+  setupMeetingMultiplexer();
+  meetingSubscribers.add(callback);
+
   return () => {
-    window.removeEventListener('panah_meeting_updated', handleCustomEvent);
-    window.removeEventListener('storage', handleStorageEvent);
-    if (broadcastChannel) {
-      broadcastChannel.removeEventListener('message', handleBroadcastMessage);
-    }
+    meetingSubscribers.delete(callback);
   };
 }

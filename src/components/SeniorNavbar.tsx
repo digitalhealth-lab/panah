@@ -126,7 +126,7 @@ export const SeniorNavbar: React.FC<NavbarProps> = ({
           dest: `${import.meta.env.BASE_URL}doctor/dashboard`,
           links: [
             { label: 'پیشخوان پزشک', href: `${import.meta.env.BASE_URL}doctor/dashboard`, icon: LayoutDashboard },
-            { label: 'لیست بیماران و ویزیت‌ها', href: `${import.meta.env.BASE_URL}doctor/patients`, icon: Users },
+            { label: 'لیست بیماران و مشاوره‌ها', href: `${import.meta.env.BASE_URL}doctor/patients`, icon: Users },
             { label: 'تقویم کاری و نوبت‌ها', href: `${import.meta.env.BASE_URL}doctor/appointments`, icon: Calendar },
             { label: 'ثبت نسخه الکترونیک', href: `${import.meta.env.BASE_URL}doctor/prescriptions`, icon: FileText },
           ],
@@ -403,7 +403,7 @@ export const SeniorNavbar: React.FC<NavbarProps> = ({
 
                     <div className="border-t border-slate-100/80 mt-4 pt-3.5 flex items-center justify-between">
                       <span className="text-xs text-slate-500">
-                        پایش پرونده و ویزیت آنلاین با پزشکان مجرب
+                        پایش پرونده و مشاوره آنلاین با پزشکان مجرب
                       </span>
                       <a
                         href="/doctors"

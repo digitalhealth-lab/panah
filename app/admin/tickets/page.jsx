@@ -11,14 +11,14 @@ export default function AdminTicketsPage() {
           تیکت‌ها و درخواست‌های پشتیبانی
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          رسیدگی به مشکلات واریز، اتصال اتاق ویزیت و راهنمایی سالمندان و همراهان
+          رسیدگی به مشکلات واریز، اتصال اتاق مشاوره و راهنمایی سالمندان و همراهان
         </p>
       </div>
 
       <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-3">
         {[
           { title: 'مشکل عدم دریافت کد تایید پیامکی ورود', user: 'حاج احمد رضایی', priority: 'فوری', time: '۱۵ دقیقه پیش', status: 'در حال بررسی' },
-          { title: 'درخواست تغییر ساعت نوبت ویزیت با دکتر رضایی', user: 'زهرا موسوی', priority: 'عادی', time: '۱ ساعت پیش', status: 'پاسخ داده شد' },
+          { title: 'درخواست تغییر ساعت نوبت مشاوره با دکتر رضایی', user: 'زهرا موسوی', priority: 'عادی', time: '۱ ساعت پیش', status: 'پاسخ داده شد' },
         ].map((tk, idx) => (
           <div key={idx} className="p-4 rounded-2xl bg-slate-50/70 border border-slate-100 flex items-center justify-between">
             <div>

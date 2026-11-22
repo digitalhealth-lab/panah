@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 const getBase = () => {
   const base = import.meta.env.BASE_URL || '/';
@@ -22,41 +22,62 @@ const stripBase = (pathname: string) => {
   return pathname;
 };
 
-export function useRouter() {
-  return {
-    push: (href: string) => {
-      if (typeof window !== 'undefined') {
-        window.history.pushState({}, '', resolveHref(href));
-        window.dispatchEvent(new PopStateEvent('popstate'));
-      }
-    },
-    replace: (href: string) => {
-      if (typeof window !== 'undefined') {
-        window.history.replaceState({}, '', resolveHref(href));
-        window.dispatchEvent(new PopStateEvent('popstate'));
-      }
-    },
-    back: () => {
-      if (typeof window !== 'undefined') window.history.back();
-    },
-    forward: () => {
-      if (typeof window !== 'undefined') window.history.forward();
-    },
-    refresh: () => {
-      if (typeof window !== 'undefined') window.location.reload();
-    },
-    prefetch: () => {},
+// Auto-notify popstate on programmatic navigation to keep hooks synchronized
+if (typeof window !== 'undefined' && !(window as any).__history_popstate_patched__) {
+  (window as any).__history_popstate_patched__ = true;
+  const originalPush = window.history.pushState;
+  window.history.pushState = function (...args) {
+    const result = originalPush.apply(this, args);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    return result;
+  };
+  const originalReplace = window.history.replaceState;
+  window.history.replaceState = function (...args) {
+    const result = originalReplace.apply(this, args);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    return result;
   };
 }
 
+// Singleton referentially stable router object across all renders
+const STABLE_ROUTER = {
+  push: (href: string) => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', resolveHref(href));
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+  },
+  replace: (href: string) => {
+    if (typeof window !== 'undefined') {
+      window.history.replaceState({}, '', resolveHref(href));
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+  },
+  back: () => {
+    if (typeof window !== 'undefined') window.history.back();
+  },
+  forward: () => {
+    if (typeof window !== 'undefined') window.history.forward();
+  },
+  refresh: () => {
+    if (typeof window !== 'undefined') window.location.reload();
+  },
+  prefetch: () => {},
+};
+
+export function useRouter() {
+  return STABLE_ROUTER;
+}
+
 export function usePathname() {
-  const [pathname, setPathname] = useState(
+  const [pathname, setPathname] = useState(() =>
     typeof window !== 'undefined' ? stripBase(window.location.pathname) : '/'
   );
 
   useEffect(() => {
     const handleLocationChange = () => {
-      setPathname(stripBase(window.location.pathname));
+      const next = stripBase(window.location.pathname);
+      setPathname((prev) => (prev !== next ? next : prev));
     };
     window.addEventListener('popstate', handleLocationChange);
     return () => window.removeEventListener('popstate', handleLocationChange);
@@ -66,19 +87,20 @@ export function usePathname() {
 }
 
 export function useSearchParams() {
-  const [searchParams, setSearchParams] = useState(
-    new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '')
+  const [searchStr, setSearchStr] = useState(() =>
+    typeof window !== 'undefined' ? window.location.search : ''
   );
 
   useEffect(() => {
     const handleLocationChange = () => {
-      setSearchParams(new URLSearchParams(window.location.search));
+      const next = window.location.search;
+      setSearchStr((prev) => (prev !== next ? next : prev));
     };
     window.addEventListener('popstate', handleLocationChange);
     return () => window.removeEventListener('popstate', handleLocationChange);
   }, []);
 
-  return searchParams;
+  return useMemo(() => new URLSearchParams(searchStr), [searchStr]);
 }
 
 export function useParams(): Record<string, string> {
@@ -90,18 +112,21 @@ export function useParams(): Record<string, string> {
       const pathname = stripBase(window.location.pathname);
       const doctorMatch = pathname.match(/^\/doctors\/([^/]+)/);
       const articleMatch = pathname.match(/^\/articles\/([^/]+)/);
+      let nextId = '';
       if (doctorMatch) {
-        setParams({ id: doctorMatch[1] });
+        nextId = doctorMatch[1];
       } else if (articleMatch) {
-        setParams({ id: articleMatch[1] });
+        nextId = articleMatch[1];
       } else {
         const generalMatch = pathname.match(/^\/[^/]+\/([^/]+)/);
         if (generalMatch) {
-          setParams({ id: generalMatch[1] });
-        } else {
-          setParams({});
+          nextId = generalMatch[1];
         }
       }
+      setParams((prev) => {
+        if (prev.id === nextId) return prev;
+        return nextId ? { id: nextId } : {};
+      });
     };
     parseParams();
     window.addEventListener('popstate', parseParams);

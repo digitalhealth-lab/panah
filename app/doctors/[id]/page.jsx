@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   Stethoscope,
@@ -28,9 +28,15 @@ import {
   Sparkles,
   PhoneCall,
   User,
+  Loader2,
+  RefreshCw,
 } from "lucide-react";
 import { ALL_DOCTORS } from "../../../src/data/doctorsData.js";
 import { toPersianDigits } from "../../../src/utils/formatters";
+import { AppointmentService, APPOINTMENTS_UPDATED_EVENT } from "../../../src/services/appointmentService";
+import { api } from "../../../src/services/apiClient";
+import { getSession } from "../../../src/utils/auth";
+import { formatPersianDate, getPersianDateParts, parseISODate } from "../../../src/utils/jalaliDate";
 
 // Comprehensive database of doctor profiles
 const DOCTORS_DATABASE = {
@@ -49,7 +55,7 @@ const DOCTORS_DATABASE = {
     satisfactionRate: "۹۸٪",
     isOnline: true,
     avatar:
-      "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=600",
+      "/panah/doctors/woman1.png",
     bio: "دکتر مریم رضایی، فوق‌تخصص قلب و عروق با بیش از هجده سال سابقه فعالیت بالینی در بیمارستان‌های مرجع کشور، تمرکز ویژه‌ای بر درمان فشار خون‌های مقاوم به درمان در افراد کهنسال، پایش نارسایی قلبی و بهینه‌سازی دوز داروهای قلبی جهت پیشگیری از سرگیجه و افت فشار خون وضعیتی در سالمندان دارند. رویکرد درمانی ایشان مبتنی بر گفت‌وگوی صبورانه با بیمار و خانواده و تنظیم دقیق رژیم دارویی با کمترین عوارض جانبی است.",
     education: [
       "فوق‌تخصص بیماری‌های قلب و عروق از دانشگاه علوم پزشکی تهران",
@@ -87,7 +93,7 @@ const DOCTORS_DATABASE = {
         author: "رضا کریمی (فرزند بیمار ۸۱ ساله)",
         date: "۳ روز پیش",
         rating: 5,
-        type: "ویزیت تصویری",
+        type: "مشاوره تصویری",
         condition: "فشار خون مقاوم",
         text: "مادرم فشار خونش با وجود مصرف سه قرص مختلف مدام نوسان شدید داشت و شب‌ها سرگیجه می‌گرفت. خانم دکتر رضایی با آرامش و حوصله تمام دفترچه و آزمایش‌ها را خط به خط بررسی کردند و زمان‌بندی مصرف داروها را تغییر دادند. اکنون بعد از یک هفته فشار مادرم کاملاً روی ۱۲.۵ تنظیم شده است. واقعاً سپاسگزارم.",
         helpfulCount: 24,
@@ -99,7 +105,7 @@ const DOCTORS_DATABASE = {
         rating: 5,
         type: "تماس تلفنی",
         condition: "نارسایی قلبی",
-        text: "بسیار پزشک دلسوز و متعهدی هستند. صدای گرم و راهنمایی‌های دقیق ایشان به من آرامش زیادی داد. ویزیت تلفنی بدون هیچ معطلی سر وقت انجام شد.",
+        text: "بسیار پزشک دلسوز و متعهدی هستند. صدای گرم و راهنمایی‌های دقیق ایشان به من آرامش زیادی داد. مشاوره تلفنی بدون هیچ معطلی سر وقت انجام شد.",
         helpfulCount: 16,
       },
       {
@@ -107,7 +113,7 @@ const DOCTORS_DATABASE = {
         author: "محمدرضا اخوان",
         date: "۲ هفته پیش",
         rating: 5,
-        type: "ویزیت حضوری",
+        type: "مشاوره حضوری",
         condition: "تنظیم داروهای ضد انعقاد",
         text: "پدرم بعد از عمل جراحی نیاز به پایش آزمایش INR داشتند. خانم دکتر با دقت تمام دوز وارفارین را مجدداً اصلاح فرمودند تا از هرگونه خونریزی جلوگیری شود.",
         helpfulCount: 11,
@@ -117,7 +123,7 @@ const DOCTORS_DATABASE = {
         author: "پروانه میرزایی",
         date: "۱ ماه پیش",
         rating: 4,
-        type: "ویزیت تصویری",
+        type: "مشاوره تصویری",
         condition: "آریتمی و تپش قلب",
         text: "ارتباط تصویری با کیفیت بالا برقرار شد و دکتر تمام پرسش‌های ما را با صبر پاسخ دادند. نسخه الکترونیک بلافاصله در سامانه تامین اجتماعی ثبت شد.",
         helpfulCount: 9,
@@ -139,7 +145,7 @@ const DOCTORS_DATABASE = {
     satisfactionRate: "۹۶٪",
     isOnline: true,
     avatar:
-      "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=600",
+      "/panah/doctors/man1.png",
     bio: "دکتر علیرضا صادقی از برجسته‌ترین متخصصان نورولوژی در زمینه ارزیابی زودهنگام افت حافظه، پارکینسون و تغییرات رفتاری سالمندان هستند. ایشان روش‌های نوین توانبخشی شناختی و دارودرمانی محافظ اعصاب را جهت ارتقای کیفیت زندگی بیماران و خانواده‌های آنها به کار می‌گیرند.",
     education: [
       "تخصص بیماری‌های مغز و اعصاب (نورولوژی) از دانشگاه علوم پزشکی شهید بهشتی",
@@ -176,7 +182,7 @@ const DOCTORS_DATABASE = {
         author: "سارا معتمدی",
         date: "۵ روز پیش",
         rating: 5,
-        type: "ویزیت تصویری",
+        type: "مشاوره تصویری",
         condition: "تست حافظه و غربالگری",
         text: "دکتر صادقی با متانت تست‌های سنجش حافظه را به شکل آنلاین از پدرم گرفتند و برنامه دارویی و تمرینات خانگی بسیار خوبی ارائه دادند.",
         helpfulCount: 18,
@@ -198,7 +204,7 @@ const DOCTORS_DATABASE = {
     satisfactionRate: "۹۹٪",
     isOnline: true,
     avatar:
-      "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=600",
+      "/panah/doctors/man2.png",
     bio: "دکتر بهروز مرادی با دو دهه تمرکز منحصربه‌فرد بر سلامت یکپارچه سالمندان، استاد ارزیابی همه‌جانبه بیمار مسن (CGA) هستند. تخصص ایشان در کنترل دردهای مزمن ستون فقرات و زانو و پیشگیری از زمین‌خوردن بیمار است.",
     education: [
       "تخصص طب فیزیکی، توانبخشی و طب سالمندی",
@@ -229,7 +235,7 @@ const DOCTORS_DATABASE = {
         author: "فرامرز زندیه",
         date: "۱ هفته پیش",
         rating: 5,
-        type: "ویزیت تصویری",
+        type: "مشاوره تصویری",
         condition: "پوکی استخوان",
         text: "دلسوزترین پزشکی که دیدم. ایشان نه تنها دارو دادند بلکه نکات ایمن‌سازی فضای خانه برای راه رفتن مادرم را آموزش دادند.",
         helpfulCount: 22,
@@ -238,122 +244,168 @@ const DOCTORS_DATABASE = {
   },
 };
 
-// Available dates schedule (Persian calendar labels)
-const AVAILABLE_DAYS = [
-  {
-    id: "day-1",
-    dayName: "شنبه",
-    dateFormatted: "۱۴ مهر",
-    fullDate: "شنبه ۱۴ مهر ۱۴۰۵",
-    availableSlots: 6,
-    isToday: true,
-  },
-  {
-    id: "day-2",
-    dayName: "یکشنبه",
-    dateFormatted: "۱۵ مهر",
-    fullDate: "یکشنبه ۱۵ مهر ۱۴۰۵",
-    availableSlots: 4,
-    isToday: false,
-  },
-  {
-    id: "day-3",
-    dayName: "دوشنبه",
-    dateFormatted: "۱۶ مهر",
-    fullDate: "دوشنبه ۱۶ مهر ۱۴۰۵",
-    availableSlots: 8,
-    isToday: false,
-  },
-  {
-    id: "day-4",
-    dayName: "سه‌شنبه",
-    dateFormatted: "۱۷ مهر",
-    fullDate: "سه‌شنبه ۱۷ مهر ۱۴۰۵",
-    availableSlots: 2,
-    isToday: false,
-  },
-  {
-    id: "day-5",
-    dayName: "چهارشنبه",
-    dateFormatted: "۱۸ مهر",
-    fullDate: "چهارشنبه ۱۸ مهر ۱۴۰۵",
-    availableSlots: 0,
-    isToday: false,
-  },
-  {
-    id: "day-6",
-    dayName: "پنجشنبه",
-    dateFormatted: "۱۹ مهر",
-    fullDate: "پنجشنبه ۱۹ مهر ۱۴۰۵",
-    availableSlots: 5,
-    isToday: false,
-  },
-  {
-    id: "day-7",
-    dayName: "جمعه",
-    dateFormatted: "۲۰ مهر",
-    fullDate: "جمعه ۲۰ مهر ۱۴۰۵",
-    availableSlots: 0,
-    isToday: false,
-  },
-];
-
-// Time slots grouped by Morning and Afternoon
-const TIME_SLOTS_DATA = {
-  morning: [
-    { time: "۰۹:۳۰", status: "available" },
-    { time: "۱۰:۱۵", status: "available" },
-    { time: "۱۱:۰۰", status: "sold_out" },
-    { time: "۱۱:۴۵", status: "available" },
-  ],
-  afternoon: [
-    { time: "۱۶:۳۰", status: "available" },
-    { time: "۱۷:۱۵", status: "available" },
-    { time: "۱۸:۰۰", status: "sold_out" },
-    { time: "۱۸:۴۵", status: "available" },
-    { time: "۱۹:۳۰", status: "available" },
-    { time: "۲۰:۱۵", status: "available" },
-  ],
-};
+const EMPTY_DAY_SLOTS = { morning: [], afternoon: [] };
 
 export default function DoctorProfilePage({ params }) {
   const router = useRouter();
   const routeParams = useParams();
   const doctorId = routeParams?.id || params?.id || "doc-1";
 
-  // Resolve doctor profile from DOCTORS_DATABASE or ALL_DOCTORS
-  const doctorProfile = useMemo(() => {
-    if (DOCTORS_DATABASE[doctorId]) {
-      return DOCTORS_DATABASE[doctorId];
-    }
-    const found = ALL_DOCTORS.find((d) => d.id === doctorId);
-    if (found) {
-      return {
-        ...DOCTORS_DATABASE["doc-1"],
-        ...found,
-        reviews: DOCTORS_DATABASE["doc-1"].reviews,
-        clinics: [
-          {
-            name: found.hospital,
-            address: "تهران، کلینیک جامع تخصصی سالمندان پناه",
-            days: "شنبه تا چهارشنبه",
-          },
-        ],
-      };
-    }
-    return DOCTORS_DATABASE["doc-1"];
+  const [liveDoctor, setLiveDoctor] = useState(null);
+
+  useEffect(() => {
+    api.get(`/doctors/${doctorId}`).then((res) => {
+      if (res.success && res.doctor) {
+        setLiveDoctor(res.doctor);
+      }
+    }).catch(() => {});
   }, [doctorId]);
+
+  // Resolve doctor profile from DOCTORS_DATABASE or ALL_DOCTORS merged with live SQLite data
+  const doctorProfile = useMemo(() => {
+    let base = DOCTORS_DATABASE[doctorId];
+    if (!base) {
+      const found = ALL_DOCTORS.find((d) => d.id === doctorId);
+      if (found) {
+        base = {
+          ...DOCTORS_DATABASE["doc-1"],
+          ...found,
+          reviews: DOCTORS_DATABASE["doc-1"].reviews,
+          clinics: [
+            {
+              name: found.hospital,
+              address: "تهران، کلینیک جامع تخصصی سالمندان پناه",
+              days: "شنبه تا چهارشنبه",
+            },
+          ],
+        };
+      } else {
+        base = DOCTORS_DATABASE["doc-1"];
+      }
+    }
+    return liveDoctor ? { ...base, ...liveDoctor } : base;
+  }, [doctorId, liveDoctor]);
 
   // Booking states
   const [selectedService, setSelectedService] = useState("video"); // 'video' | 'phone' | 'in_person'
-  const [selectedDate, setSelectedDate] = useState(AVAILABLE_DAYS[0]);
-  const [selectedTimeSlot, setSelectedTimeSlot] = useState("۱۷:۱۵");
+  const [apiSlots, setApiSlots] = useState([]);
+  const [isLoadingSlots, setIsLoadingSlots] = useState(true);
+  const [slotsError, setSlotsError] = useState(null);
+  const [selectedDateStr, setSelectedDateStr] = useState("");
+  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [selectedTimeSlot, setSelectedTimeSlot] = useState("");
+  const [bookingErrorMessage, setBookingErrorMessage] = useState(null);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [activeReviewFilter, setActiveReviewFilter] = useState("all");
   const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
-  const [bookingConfirmationModal, setBookingConfirmationModal] =
-    useState(false);
+  const [bookingConfirmationModal, setBookingConfirmationModal] = useState(false);
   const [patientPhoneNumber, setPatientPhoneNumber] = useState("09123456789");
+
+  // Load real available slots from SQLite API
+  const loadDoctorSlots = useCallback(async () => {
+    setIsLoadingSlots(true);
+    setSlotsError(null);
+    try {
+      const res = await api.get(`/doctors/${doctorId}/available-slots`);
+      if (res.success && Array.isArray(res.slots)) {
+        setApiSlots(res.slots);
+      } else {
+        setSlotsError(res.error || "خطا در دریافت زمان‌های آزاد پزشک.");
+      }
+    } catch (err) {
+      setSlotsError("امکان برقراری ارتباط با سرور وجود ندارد.");
+    } finally {
+      setIsLoadingSlots(false);
+    }
+  }, [doctorId]);
+
+  useEffect(() => {
+    loadDoctorSlots();
+
+    const handleUpdate = () => {
+      loadDoctorSlots();
+    };
+
+    window.addEventListener(APPOINTMENTS_UPDATED_EVENT, handleUpdate);
+    return () => {
+      window.removeEventListener(APPOINTMENTS_UPDATED_EVENT, handleUpdate);
+    };
+  }, [loadDoctorSlots]);
+
+  // Group valid available slots by date
+  const availableDays = useMemo(() => {
+    const validSlots = apiSlots.filter(
+      (s) =>
+        s.status === "available" &&
+        !s.isBooked &&
+        !s.isBlocked &&
+        (!s.visitType || s.visitType === selectedService || selectedService === "all")
+    );
+
+    const map = new Map();
+    for (const s of validSlots) {
+      if (!map.has(s.date)) {
+        const parts = getPersianDateParts(parseISODate(s.date));
+        map.set(s.date, {
+          id: s.date,
+          dateStr: s.date,
+          dayName: parts.weekdayName,
+          dateFormatted: formatPersianDate(s.date, "monthDay"),
+          fullDate: formatPersianDate(s.date, "full"),
+          availableSlots: 1,
+          slots: [s],
+        });
+      } else {
+        const entry = map.get(s.date);
+        entry.availableSlots++;
+        entry.slots.push(s);
+      }
+    }
+
+    return Array.from(map.values()).sort((a, b) => a.dateStr.localeCompare(b.dateStr));
+  }, [apiSlots, selectedService]);
+
+  // Keep selectedDateStr in sync with available days
+  useEffect(() => {
+    if (availableDays.length > 0) {
+      const exists = availableDays.some((d) => d.dateStr === selectedDateStr);
+      if (!exists) {
+        setSelectedDateStr(availableDays[0].dateStr);
+      }
+    } else {
+      setSelectedDateStr((prev) => (prev !== "" ? "" : prev));
+    }
+  }, [availableDays, selectedDateStr]);
+
+  // Selected Day object
+  const currentSelectedDay = useMemo(() => {
+    return availableDays.find((d) => d.dateStr === selectedDateStr) || null;
+  }, [availableDays, selectedDateStr]);
+
+  // Filter slots for currently selected day
+  const currentDaySlots = useMemo(() => {
+    if (!currentSelectedDay) return EMPTY_DAY_SLOTS;
+    const slots = currentSelectedDay.slots || [];
+    return {
+      morning: slots.filter((s) => s.startTime < "13:00"),
+      afternoon: slots.filter((s) => s.startTime >= "13:00"),
+    };
+  }, [currentSelectedDay]);
+
+  // Keep selectedSlot in sync
+  useEffect(() => {
+    const allSlots = [...currentDaySlots.morning, ...currentDaySlots.afternoon];
+    if (allSlots.length > 0) {
+      const stillValid = allSlots.find((s) => s.id === selectedSlot?.id);
+      if (!stillValid) {
+        setSelectedSlot(allSlots[0]);
+        setSelectedTimeSlot(toPersianDigits(allSlots[0].startTime));
+      }
+    } else {
+      setSelectedSlot((prev) => (prev !== null ? null : prev));
+      setSelectedTimeSlot((prev) => (prev !== "" ? "" : prev));
+    }
+  }, [currentDaySlots, selectedSlot]);
 
   // Format currency in Persian with Toman unit
   const formatToman = (amount) => {
@@ -363,10 +415,10 @@ export default function DoctorProfilePage({ params }) {
   // Service details mapping
   const serviceDetails = {
     video: {
-      title: "ویزیت تصویری آنلاین",
+      title: "مشاوره تصویری آنلاین",
       icon: Video,
       duration: "۳۰ دقیقه",
-      price: doctorProfile.pricing.video,
+      price: doctorProfile.pricing?.video || 350000,
       description:
         "ارتباط امن ویدیویی بدون نیاز به نصب نرم‌افزار، مناسب بررسی دقیق وضعیت چهره، تکلم و داروهای سالمند.",
       badge: "محبوب‌ترین انتخاب خانواده‌ها",
@@ -376,17 +428,17 @@ export default function DoctorProfilePage({ params }) {
       title: "تماس تلفنی مستقیم",
       icon: Phone,
       duration: "۲۰ دقیقه",
-      price: doctorProfile.pricing.phone,
+      price: doctorProfile.pricing?.phone || 280000,
       description:
         "پزشک در زمان مشخص مستقیماً با تلفن همراه یا ثابت شما تماس می‌گیرد. مناسب بررسی آزمایش و پیگیری.",
       badge: "آسان‌ترین برای سالمند",
       badgeColor: "text-emerald-700 bg-emerald-50 border-emerald-200",
     },
     in_person: {
-      title: "ویزیت حضوری در مطب",
+      title: "مشاوره حضوری در مطب",
       icon: Building2,
       duration: "۴۵ دقیقه",
-      price: doctorProfile.pricing.in_person,
+      price: doctorProfile.pricing?.in_person || 450000,
       description:
         "مراجعه حضوری به کلینیک تخصصی با نوبت مشخص و بدون معطلی در سالن انتظار جهت معاینه فیزیکی کامل.",
       badge: "معاینه دقیق بالینی",
@@ -404,15 +456,48 @@ export default function DoctorProfilePage({ params }) {
 
   // Handle final checkout / booking trigger
   const handleProceedBooking = () => {
-    if (!selectedTimeSlot) {
-      alert("لطفاً یک ساعت ویزیت را انتخاب نمایید.");
+    if (!selectedSlot) {
+      setBookingErrorMessage("لطفاً یک ساعت مشاوره معتبر را انتخاب نمایید.");
       return;
     }
     setIsSubmittingBooking(true);
-    setTimeout(() => {
+    setBookingErrorMessage(null);
+
+    try {
+      const session = getSession();
+      const patientName = session?.name || "حاج احمد رضایی";
+      const patientPhone = session?.phone || patientPhoneNumber || "09123456789";
+
+      const result = AppointmentService.createAppointment({
+        doctorId: doctorProfile.id || "doc-001",
+        patientId: session?.role === "patient" ? "pt-current" : "pt-guest",
+        patientName,
+        patientAge: 74,
+        patientPhone,
+        date: selectedSlot.date,
+        startTime: selectedSlot.startTime,
+        endTime: selectedSlot.endTime,
+        type: selectedService,
+        typeTitle: serviceDetails[selectedService]?.title || "مشاوره تخصصی",
+        price: serviceDetails[selectedService]?.price || 350000,
+        reason: "بررسی فشار خون و تنظیم دوره‌ای داروهای قلبی سالمند",
+        meetLink: `https://meet.jit.si/Panah-Doctor-${doctorProfile.id || "doc-001"}`,
+        status: "confirmed",
+      });
+
+      if (!result.success) {
+        setBookingErrorMessage(result.error || "خطا در ثبت نوبت. لطفاً دوباره تلاش نمایید.");
+        setIsSubmittingBooking(false);
+        return;
+      }
+
+      loadDoctorSlots();
       setIsSubmittingBooking(false);
       setBookingConfirmationModal(true);
-    }, 800);
+    } catch (err) {
+      setBookingErrorMessage(err?.message || "خطای غیرمنتظره در ثبت نوبت.");
+      setIsSubmittingBooking(false);
+    }
   };
 
   return (
@@ -575,7 +660,7 @@ export default function DoctorProfilePage({ params }) {
                     {doctorProfile.consultationCount}+
                   </div>
                   <span className="text-[11px] sm:text-xs text-slate-500 font-medium">
-                    ویزیت آنلاین موفق سالمند
+                    مشاوره آنلاین موفق سالمند
                   </span>
                 </div>
 
@@ -672,7 +757,7 @@ export default function DoctorProfilePage({ params }) {
                   شیوه ارائه خدمات پزشکی و مشاوره
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500">
-                  شفافیت کامل در مراحل انجام ویزیت برای راحتی و عدم سردرگمی
+                  شفافیت کامل در مراحل انجام مشاوره برای راحتی و عدم سردرگمی
                   سالمند و خانواده
                 </p>
               </div>
@@ -685,7 +770,7 @@ export default function DoctorProfilePage({ params }) {
                       <Video className="w-5 h-5" />
                     </div>
                     <div className="font-bold text-slate-900 text-base">
-                      ویزیت ویدیویی
+                      مشاوره ویدیویی
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
                       اتصال مستقیم تصویری از طریق لینک پیامک‌شده روی تلفن همراه
@@ -725,7 +810,7 @@ export default function DoctorProfilePage({ params }) {
                       <Building2 className="w-5 h-5" />
                     </div>
                     <div className="font-bold text-slate-900 text-base">
-                      ویزیت حضوری مطب
+                      مشاوره حضوری مطب
                     </div>
                     <p className="text-xs text-slate-600 leading-relaxed">
                       نوبت قطعی در درمانگاه جهت انجام معاینات فیزیکی بدون نیاز
@@ -748,7 +833,7 @@ export default function DoctorProfilePage({ params }) {
                     نظرات بیماران و همراهان
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500">
-                    بررسی‌های ثبت‌شده توسط بیماران تایید شده پس از انجام ویزیت
+                    بررسی‌های ثبت‌شده توسط بیماران تایید شده پس از انجام مشاوره
                   </p>
                 </div>
 
@@ -795,7 +880,7 @@ export default function DoctorProfilePage({ params }) {
 
                 <div className="space-y-1 text-center sm:text-right">
                   <div className="text-xs text-slate-600 font-medium">
-                    نظم در شروع ویزیت
+                    نظم در شروع مشاوره
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
@@ -909,7 +994,7 @@ export default function DoctorProfilePage({ params }) {
                       رزرو نوبت مشاوره
                     </h3>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      انتخاب زمان و شیوه ویزیت
+                      انتخاب زمان و شیوه مشاوره
                     </p>
                   </div>
 
@@ -978,121 +1063,151 @@ export default function DoctorProfilePage({ params }) {
                 {/* 2. HORIZONTAL PERSIAN DATE PICKER */}
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between text-xs font-bold text-slate-800">
-                    <span>انتخاب روز ویزیت:</span>
+                    <span>انتخاب روز مشاوره:</span>
                     <span className="text-[11px] text-teal-700 font-semibold">
-                      {selectedDate.fullDate}
+                      {currentSelectedDay?.fullDate || "لطفاً یک روز را انتخاب کنید"}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar scroll-smooth">
-                    {AVAILABLE_DAYS.map((day) => {
-                      const isSelected = selectedDate.id === day.id;
-                      const isFullyBooked = day.availableSlots === 0;
+                  {isLoadingSlots ? (
+                    <div className="py-6 flex items-center justify-center gap-2 text-xs text-slate-500">
+                      <Loader2 className="w-4 h-4 animate-spin text-teal-700" />
+                      <span>در حال دریافت زمان‌های آزاد پزشک از سرور...</span>
+                    </div>
+                  ) : slotsError ? (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center justify-between">
+                      <span>{slotsError}</span>
+                      <button
+                        type="button"
+                        onClick={loadDoctorSlots}
+                        className="flex items-center gap-1 text-[11px] font-bold text-rose-900 underline cursor-pointer"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        تلاش مجدد
+                      </button>
+                    </div>
+                  ) : availableDays.length === 0 ? (
+                    <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-center text-xs text-amber-900 space-y-1">
+                      <p className="font-bold">در حال حاضر زمان آزادی برای {serviceDetails[selectedService]?.title} وجود ندارد.</p>
+                      <p className="text-[11px] text-amber-700">لطفاً شیوه مشاوره دیگری را انتخاب فرمایید یا در روزهای آینده بررسی نمایید.</p>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 overflow-x-auto pb-1.5 pt-0.5 no-scrollbar scroll-smooth">
+                      {availableDays.map((day) => {
+                        const isSelected = selectedDateStr === day.dateStr;
 
-                      return (
-                        <button
-                          key={day.id}
-                          type="button"
-                          disabled={isFullyBooked}
-                          onClick={() => setSelectedDate(day)}
-                          className={`shrink-0 w-20 py-2.5 rounded-2xl border text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
-                            isSelected
-                              ? "bg-teal-800 border-teal-800 text-white shadow-sm"
-                              : isFullyBooked
-                                ? "bg-slate-50 border-slate-200/60 text-slate-400 opacity-60 cursor-not-allowed"
-                                : "bg-white border-slate-200 text-slate-700 hover:border-teal-600 hover:bg-slate-50"
-                          }`}>
-                          <span
-                            className={`text-[11px] font-medium ${isSelected ? "text-teal-200" : "text-slate-500"}`}>
-                            {day.dayName}
-                          </span>
-                          <span className="text-sm font-black tracking-tight">
-                            {day.dateFormatted}
-                          </span>
-                          <span
-                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
+                        return (
+                          <button
+                            key={day.id}
+                            type="button"
+                            onClick={() => setSelectedDateStr(day.dateStr)}
+                            className={`shrink-0 w-20 py-2.5 rounded-2xl border text-center transition-all flex flex-col items-center justify-center gap-1 cursor-pointer ${
                               isSelected
-                                ? "bg-teal-900/60 text-teal-100"
-                                : isFullyBooked
-                                  ? "bg-slate-200 text-slate-500"
-                                  : "bg-teal-50 text-teal-800"
+                                ? "bg-teal-800 border-teal-800 text-white shadow-sm"
+                                : "bg-white border-slate-200 text-slate-700 hover:border-teal-600 hover:bg-slate-50"
                             }`}>
-                            {isFullyBooked
-                              ? "تکمیل"
-                              : `${toPersianDigits(day.availableSlots)} نوبت`}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                            <span
+                              className={`text-[11px] font-medium ${isSelected ? "text-teal-200" : "text-slate-500"}`}>
+                              {day.dayName}
+                            </span>
+                            <span className="text-sm font-black tracking-tight">
+                              {day.dateFormatted}
+                            </span>
+                            <span
+                              className={`text-[9px] font-bold px-1.5 py-0.5 rounded-md ${
+                                isSelected
+                                  ? "bg-teal-900/60 text-teal-100"
+                                  : "bg-teal-50 text-teal-800"
+                              }`}>
+                              {toPersianDigits(day.availableSlots)} نوبت
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 {/* 3. TIME SLOTS GRID GROUPED BY MORNING AND AFTERNOON */}
                 <div className="space-y-3.5 pt-1">
-                  {/* Morning Slots */}
-                  <div>
-                    <div className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                      <span>نوبت صبح (۰۹:۰۰ الی ۱۲:۰۰)</span>
-                    </div>
+                  {currentDaySlots.morning.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                        <span>نوبت صبح (قبل از ساعت ۱۳:۰۰)</span>
+                      </div>
 
-                    <div className="grid grid-cols-4 gap-2">
-                      {TIME_SLOTS_DATA.morning.map((slot) => {
-                        const isSelected = selectedTimeSlot === slot.time;
-                        const isSoldOut = slot.status === "sold_out";
+                      <div className="grid grid-cols-4 gap-2">
+                        {currentDaySlots.morning.map((slot) => {
+                          const isSelected = selectedSlot?.id === slot.id;
 
-                        return (
-                          <button
-                            key={slot.time}
-                            type="button"
-                            disabled={isSoldOut}
-                            onClick={() => setSelectedTimeSlot(slot.time)}
-                            className={`h-9 rounded-xl text-xs font-bold transition-all font-mono dir-ltr flex items-center justify-center cursor-pointer ${
-                              isSelected
-                                ? "bg-teal-800 text-white shadow-xs ring-2 ring-teal-800/20"
-                                : isSoldOut
-                                  ? "bg-slate-100 text-slate-400 border border-slate-200 line-through cursor-not-allowed"
+                          return (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedSlot(slot);
+                                setSelectedTimeSlot(toPersianDigits(slot.startTime));
+                              }}
+                              className={`h-9 rounded-xl text-xs font-bold transition-all font-mono dir-ltr flex items-center justify-center cursor-pointer ${
+                                isSelected
+                                  ? "bg-teal-800 text-white shadow-xs ring-2 ring-teal-800/20"
                                   : "bg-slate-50 hover:bg-teal-50 text-slate-800 border border-slate-200 hover:border-teal-600"
-                            }`}>
-                            {slot.time}
-                          </button>
-                        );
-                      })}
+                              }`}>
+                              {toPersianDigits(slot.startTime)}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
-                  {/* Afternoon Slots */}
-                  <div>
-                    <div className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
-                      <span>نوبت عصر (۱۶:۳۰ الی ۲۱:۰۰)</span>
-                    </div>
+                  {currentDaySlots.afternoon.length > 0 && (
+                    <div>
+                      <div className="text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-teal-600"></span>
+                        <span>نوبت عصر (از ساعت ۱۳:۰۰ به بعد)</span>
+                      </div>
 
-                    <div className="grid grid-cols-3 gap-2">
-                      {TIME_SLOTS_DATA.afternoon.map((slot) => {
-                        const isSelected = selectedTimeSlot === slot.time;
-                        const isSoldOut = slot.status === "sold_out";
+                      <div className="grid grid-cols-3 gap-2">
+                        {currentDaySlots.afternoon.map((slot) => {
+                          const isSelected = selectedSlot?.id === slot.id;
 
-                        return (
-                          <button
-                            key={slot.time}
-                            type="button"
-                            disabled={isSoldOut}
-                            onClick={() => setSelectedTimeSlot(slot.time)}
-                            className={`h-9 rounded-xl text-xs font-bold transition-all font-mono dir-ltr flex items-center justify-center cursor-pointer ${
-                              isSelected
-                                ? "bg-teal-800 text-white shadow-xs ring-2 ring-teal-800/20"
-                                : isSoldOut
-                                  ? "bg-slate-100 text-slate-400 border border-slate-200 line-through cursor-not-allowed"
+                          return (
+                            <button
+                              key={slot.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedSlot(slot);
+                                setSelectedTimeSlot(toPersianDigits(slot.startTime));
+                              }}
+                              className={`h-9 rounded-xl text-xs font-bold transition-all font-mono dir-ltr flex items-center justify-center cursor-pointer ${
+                                isSelected
+                                  ? "bg-teal-800 text-white shadow-xs ring-2 ring-teal-800/20"
                                   : "bg-slate-50 hover:bg-teal-50 text-slate-800 border border-slate-200 hover:border-teal-600"
-                            }`}>
-                            {slot.time}
-                          </button>
-                        );
-                      })}
+                              }`}>
+                              {toPersianDigits(slot.startTime)}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
+                  )}
+
+                  {availableDays.length > 0 && currentDaySlots.morning.length === 0 && currentDaySlots.afternoon.length === 0 && (
+                    <div className="p-3 text-center text-xs text-slate-500 bg-slate-50 rounded-xl border border-slate-200">
+                      نوبت آزادی در این روز برای شیوه مشاوره انتخابی وجود ندارد.
+                    </div>
+                  )}
                 </div>
+
+                {/* Booking error alert if any */}
+                {bookingErrorMessage && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>{bookingErrorMessage}</span>
+                  </div>
+                )}
               </div>
 
               {/* SECTION B: ALWAYS-VISIBLE STICKY FOOTER */}
@@ -1101,11 +1216,11 @@ export default function DoctorProfilePage({ params }) {
                 <div className="p-3 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2">
                   <div className="flex items-center justify-between text-xs text-slate-600">
                     <span className="truncate">
-                      {serviceDetails[selectedService].title}
+                      {serviceDetails[selectedService]?.title}
                     </span>
                     <span className="font-bold text-teal-800 text-[11px] shrink-0">
-                      {selectedDate.dayName} {selectedDate.dateFormatted} ·{" "}
-                      {selectedTimeSlot}
+                      {currentSelectedDay ? `${currentSelectedDay.dayName} ${currentSelectedDay.dateFormatted}` : "انتخاب نشده"} ·{" "}
+                      {selectedTimeSlot || "ساعت تعیین نشده"}
                     </span>
                   </div>
 
@@ -1115,7 +1230,7 @@ export default function DoctorProfilePage({ params }) {
                     </span>
                     <div className="text-right">
                       <span className="text-base sm:text-lg font-black text-slate-900">
-                        {formatToman(serviceDetails[selectedService].price)}
+                        {formatToman(serviceDetails[selectedService]?.price || 0)}
                       </span>
                       <span className="text-xs font-semibold text-slate-500 mr-1">
                         تومان
@@ -1169,7 +1284,7 @@ export default function DoctorProfilePage({ params }) {
                 نوبت شما با موفقیت رزرو شد
               </h3>
               <p className="text-xs text-slate-500">
-                پیامک تایید حاوی لینک اختصاصی اتاق ویزیت به شماره زیر ارسال شد
+                پیامک تایید حاوی لینک اختصاصی اتاق مشاوره به شماره زیر ارسال شد
               </p>
             </div>
 
@@ -1192,7 +1307,7 @@ export default function DoctorProfilePage({ params }) {
               <div className="flex justify-between">
                 <span className="text-slate-500">زمان حضور آنلاین:</span>
                 <span className="font-bold text-slate-900">
-                  {selectedDate.fullDate} ساعت {selectedTimeSlot}
+                  {currentSelectedDay?.fullDate || currentSelectedDay?.dateFormatted || "زمان ثبت‌شده"} ساعت {selectedTimeSlot}
                 </span>
               </div>
 

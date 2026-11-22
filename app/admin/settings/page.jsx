@@ -22,7 +22,7 @@ export default function AdminSettingsPage() {
         <div className="flex items-center justify-between pb-6 border-b border-slate-100">
           <div>
             <div className="text-sm font-bold text-slate-900">ارسال خودکار پیامک یادآور به سالمندان</div>
-            <div className="text-xs text-slate-500">ارسال پیامک یادآوری ۱ ساعت قبل از زمان ویزیت به بیمار و همراه</div>
+            <div className="text-xs text-slate-500">ارسال پیامک یادآوری ۱ ساعت قبل از زمان مشاوره به بیمار و همراه</div>
           </div>
           <button
             type="button"

@@ -1,6 +1,6 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Calendar,
   Pill,
@@ -8,11 +8,29 @@ import {
   ChevronLeft,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { MOCK_APPOINTMENTS } from '../../../src/data/mockData';
+import { AppointmentService, APPOINTMENTS_UPDATED_EVENT } from '../../../src/services/appointmentService';
 import PatientAppointmentCard from '../../../src/components/patient/PatientAppointmentCard';
+import { getSession } from '../../../src/utils/auth';
 
 export default function PatientDashboard() {
-  const activeAppointment = MOCK_APPOINTMENTS[0];
+  const session = getSession();
+  const patientName = session?.name || 'حاج احمد رضایی';
+  const [appointments, setAppointments] = useState(() => AppointmentService.getAppointments('all'));
+
+  useEffect(() => {
+    AppointmentService.fetchAppointments('all').then(setAppointments);
+
+    const handleUpdate = () => {
+      setAppointments(AppointmentService.getAppointments('all'));
+    };
+
+    window.addEventListener(APPOINTMENTS_UPDATED_EVENT, handleUpdate);
+    return () => {
+      window.removeEventListener(APPOINTMENTS_UPDATED_EVENT, handleUpdate);
+    };
+  }, []);
+
+  const activeAppointment = appointments.find((a) => a.status !== 'cancelled') || appointments[0];
 
   return (
     <div className="space-y-6 sm:space-y-8 font-rokh text-slate-900">
@@ -24,7 +42,7 @@ export default function PatientDashboard() {
             <span>پرونده سلامت هوشمند سالمندان</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black">
-            خوش آمدید، حاج احمد رضایی عزیز
+            خوش آمدید، {patientName} عزیز
           </h2>
           <p className="text-emerald-100/90 text-sm max-w-xl leading-relaxed">
             نوبت‌های مشاوره، پایش داروهای روزانه و توصیه‌های پزشکان متخصص شما در این سامانه با دسترسی آسان ثبت شده است.
@@ -35,7 +53,7 @@ export default function PatientDashboard() {
           to="/#doctors"
           className="h-12 px-5 rounded-2xl bg-white text-emerald-900 hover:bg-emerald-50 text-sm font-bold flex items-center gap-2 transition-all shadow-sm shrink-0 self-stretch sm:self-auto justify-center"
         >
-          <span>رزرو ویزیت جدید</span>
+          <span>رزرو مشاوره آنلاین</span>
           <ChevronLeft className="w-4 h-4" />
         </Link>
       </div>
@@ -44,7 +62,7 @@ export default function PatientDashboard() {
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-base font-black text-slate-900">
-            نوبت ویزیت تصویری فعال شما
+            نوبت مشاوره تصویری فعال شما
           </h3>
           <Link
             to="/patient/appointments"
@@ -54,7 +72,19 @@ export default function PatientDashboard() {
             <ChevronLeft className="w-3.5 h-3.5" />
           </Link>
         </div>
-        <PatientAppointmentCard appointment={activeAppointment} />
+        {activeAppointment ? (
+          <PatientAppointmentCard appointment={activeAppointment} />
+        ) : (
+          <div className="bg-white rounded-3xl p-8 text-center border border-slate-100 shadow-[0_4px_24px_rgba(0,0,0,0.02)] space-y-3">
+            <p className="text-sm font-bold text-slate-700">هیچ نوبت فعالی ثبت نشده است.</p>
+            <Link
+              to="/doctors"
+              className="inline-flex h-10 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold items-center gap-2 transition-colors cursor-pointer"
+            >
+              رزرو مشاوره آنلاین
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* 3. Daily Pill Reminder Card */}
@@ -64,9 +94,13 @@ export default function PatientDashboard() {
             <Pill className="w-5 h-5 text-emerald-700" />
             <span>یادآور مصرف داروهای امروز</span>
           </h3>
-          <span className="text-xs text-slate-500 font-medium">
-            ۲ وعده دارویی امروز
-          </span>
+          <Link
+            to="/patient/medications"
+            className="text-xs font-bold text-emerald-800 hover:text-emerald-900 flex items-center gap-1 transition-colors"
+          >
+            <span>مشاهده و مدیریت کامل داروها</span>
+            <ChevronLeft className="w-3.5 h-3.5" />
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

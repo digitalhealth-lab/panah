@@ -9,7 +9,7 @@ export const DOCTOR_CATEGORIES = [
     color: 'emerald',
     description: 'مراقبت جامع، پایش افت کارکرد بدنی، پیشگیری از زمین‌خوردن و چنددارویی',
     subcategories: [
-      { id: 'geriatric-general', title: 'ویزیت جامع طب سالمندی', count: 18, filterQuery: 'طب سالمندی' },
+      { id: 'geriatric-general', title: 'مشاوره جامع طب سالمندی', count: 18, filterQuery: 'طب سالمندی' },
       { id: 'fall-prevention', title: 'پیشگیری از زمین‌خوردن و شکستگی', count: 12, filterQuery: 'زمین‌خوردن' },
       { id: 'polypharmacy', title: 'مدیریت و اصلاح چنددارویی (پلی‌فارماسی)', count: 14, filterQuery: 'تداخل دارویی' },
       { id: 'mobility-rehab', title: 'توانبخشی حرکتی و فیزیوتراپی خانگی', count: 9, filterQuery: 'توانبخشی' },

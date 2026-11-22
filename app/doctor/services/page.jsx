@@ -12,7 +12,7 @@ export default function DoctorServicesPage() {
             خدمات درمانی و تعرفه‌ها
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            تعیین هزینه ویزیت تصویری، مشاوره تلفنی و بسته‌های پایش دوره‌ای سالمندان
+            تعیین هزینه مشاوره تصویری، مشاوره تلفنی و بسته‌های پایش دوره‌ای سالمندان
           </p>
         </div>
 
@@ -27,9 +27,9 @@ export default function DoctorServicesPage() {
 
       <div className="bg-white rounded-3xl p-6 border border-slate-100 shadow-[0_2px_20px_rgba(0,0,0,0.02)] space-y-3">
         {[
-          { title: 'ویزیت تصویری فوق‌تخصصی قلب سالمندان', duration: '۳۰ دقیقه', price: '۳۸۰,۰۰۰ تومان', active: true },
+          { title: 'مشاوره تصویری فوق‌تخصصی قلب سالمندان', duration: '۳۰ دقیقه', price: '۳۸۰,۰۰۰ تومان', active: true },
           { title: 'مشاوره تلفنی فوری و تفسیر آزمایش‌ها', duration: '۱۵ دقیقه', price: '۲۲۰,۰۰۰ تومان', active: true },
-          { title: 'بسته پایش ماهانه فشار خون و قند سالمندان', duration: '۴ ویزیت در ماه', price: '۱,۱۰۰,۰۰۰ تومان', active: true },
+          { title: 'بسته پایش ماهانه فشار خون و قند سالمندان', duration: '۴ مشاوره در ماه', price: '۱,۱۰۰,۰۰۰ تومان', active: true },
         ].map((srv, idx) => (
           <div
             key={idx}

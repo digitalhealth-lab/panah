@@ -86,7 +86,7 @@ export default function DoctorMegaMenu({ onClose }) {
               onClick={handleViewAllDoctors}
               className="text-xs font-bold text-teal-800 hover:text-teal-900 flex items-center gap-1.5 group transition-colors cursor-pointer"
             >
-              <span>مشاهده همه پزشکان آماده ویزیت</span>
+              <span>مشاهده همه پزشکان آماده مشاوره</span>
               <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             </button>
           </div>
@@ -212,7 +212,7 @@ export default function DoctorMegaMenu({ onClose }) {
               {/* Subcategories List Grid */}
               <div>
                 <div className="text-[11px] font-bold text-slate-500 mb-2 flex items-center justify-between">
-                  <span>زیردسته‌ها و بیماری‌های قابل درمان و ویزیت:</span>
+                  <span>زیردسته‌ها و بیماری‌های قابل درمان و مشاوره:</span>
                   <span className="text-[10px] text-teal-700 font-semibold bg-teal-50 px-2 py-0.5 rounded-md">
                     برای فیلتر و رزرو نوبت کلیک کنید
                   </span>
@@ -257,7 +257,7 @@ export default function DoctorMegaMenu({ onClose }) {
                 </div>
                 <div className="flex items-center gap-1.5 text-slate-700 font-medium text-[11px] hidden sm:flex">
                   <CalendarCheck className="w-4 h-4 text-teal-600 shrink-0" />
-                  <span>ویزیت تصویری، صوتی و مشاوره در منزل</span>
+                  <span>مشاوره تصویری، صوتی و مشاوره در منزل</span>
                 </div>
               </div>
 

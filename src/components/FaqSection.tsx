@@ -19,7 +19,7 @@ export const FaqSection: React.FC = () => {
           </div>
           <h2 className="text-3xl font-black text-slate-900 tracking-tight">سوالات متداول</h2>
           <p className="text-slate-600 text-sm sm:text-base">
-            پاسخ به سوالات پرتکرار پیرامون ویزیت آنلاین، یادآور دارو و امنیت داده‌ها
+            پاسخ به سوالات پرتکرار پیرامون مشاوره آنلاین، یادآور دارو و امنیت داده‌ها
           </p>
         </div>
 

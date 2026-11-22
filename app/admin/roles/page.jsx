@@ -49,7 +49,7 @@ export default function AdminRolesPage() {
             <Key className="w-4 h-4" />
             <span>اپراتور پشتیبانی و تیکت</span>
           </div>
-          <p className="text-xs text-slate-500">پاسخ به تیکت‌های بیماران و رسیدگی به مشکلات اتصال اتاق ویزیت</p>
+          <p className="text-xs text-slate-500">پاسخ به تیکت‌های بیماران و رسیدگی به مشکلات اتصال اتاق مشاوره</p>
           <div className="text-xs text-slate-400 pt-2 border-t border-slate-100">۸ کاربر فعال</div>
         </div>
       </div>
