@@ -15,6 +15,7 @@ import {
   getPersianWeekdayIndex,
 } from "../../src/utils/jalaliDate.ts";
 import { IRAN_PHARMACOPOEIA } from "../../src/data/pharmacopoeia.ts";
+import { TaminGatewayService } from "../services/taminGatewayService.ts";
 
 export class AppointmentController {
   // Helper to normalize doctor IDs (e.g. doc-1 vs doc-001)
@@ -1400,6 +1401,10 @@ export class AppointmentController {
     items: any[];
     notes?: string;
     status?: string;
+    prescTypeId?: number;
+    terminology?: string;
+    siamId?: string;
+    docMdid?: string;
   }): { success: boolean; prescription?: any; error?: string } {
     const db = getDatabase();
 
@@ -1412,7 +1417,7 @@ export class AppointmentController {
     if (!Array.isArray(data.items) || data.items.length === 0) {
       return {
         success: false,
-        error: "حداقل یک قلم دارو باید به نسخه افزوده شود.",
+        error: "حداقل یک قلم دارو یا خدمت پاراکلینیک باید به نسخه افزوده شود.",
       };
     }
 
@@ -1428,11 +1433,53 @@ export class AppointmentController {
       }
     }
 
+    const cleanNationalId = TaminGatewayService.normalizeNationalCode(patientNationalId || "");
+
     const id = `rx-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
     const trackingCode = `EP-${Math.floor(100000 + Math.random() * 900000)}`;
+    const headEprscId = `9149${Math.floor(100000 + Math.random() * 900000)}`;
     const nowIso = new Date().toISOString();
     const itemsJson = JSON.stringify(data.items);
     const status = data.status || "submitted";
+    const prescTypeId = data.prescTypeId || 1;
+    const terminology = data.terminology || "SNOMED";
+    const docMdid = data.docMdid || "84912";
+    const siamId = data.siamId || "10023456";
+
+    // Calculate tariffs & insurance splits
+    let totalRequestPrice = 0;
+    let insuranceSharePrice = 0;
+    let patientAmount = 0;
+
+    for (const item of data.items) {
+      const qty = Number(item.quantity || item.srvQty) || 1;
+      const price = Number(item.itemPrice || item.price) || 450000;
+      const isPrice =
+        item.insurancePrice !== undefined
+          ? Number(item.insurancePrice)
+          : Math.round(price * 0.7);
+      const ptPrice =
+        item.patientAmount !== undefined
+          ? Number(item.patientAmount)
+          : price - isPrice;
+
+      totalRequestPrice += price * qty;
+      insuranceSharePrice += isPrice * qty;
+      patientAmount += ptPrice * qty;
+    }
+
+    const taminEnvelope = TaminGatewayService.buildEnvelope({
+      head_EPRSC_ID: headEprscId,
+      trackingCode,
+      prescType: prescTypeId,
+      terminology,
+      totalRequestPrice,
+      insuranceSharePrice,
+      patientAmount,
+      taminStatus: "REGISTERED",
+      itemsCount: data.items.length,
+    });
+    const rawEnvelopeJson = JSON.stringify(taminEnvelope);
 
     try {
       db.prepare(
@@ -1440,11 +1487,17 @@ export class AppointmentController {
         INSERT INTO prescriptions (
           id, trackingCode, doctorId, patientId, appointmentId,
           patientName, patientNationalId, diagnosis, itemsJson, notes,
-          status, createdAt, updatedAt
+          status, head_eprsc_id, tracking_code, presc_type_id, terminology,
+          patient_national_code, doc_mdid, siam_id, total_request_price,
+          insurance_share_price, patient_amount, tamin_status, raw_tamin_envelope,
+          createdAt, updatedAt
         ) VALUES (
           ?, ?, ?, ?, ?,
           ?, ?, ?, ?, ?,
-          ?, ?, ?
+          ?, ?, ?, ?, ?,
+          ?, ?, ?, ?,
+          ?, ?, ?, ?,
+          ?, ?
         )
       `,
       ).run(
@@ -1459,6 +1512,94 @@ export class AppointmentController {
         itemsJson,
         data.notes || null,
         status,
+        headEprscId,
+        trackingCode,
+        prescTypeId,
+        terminology,
+        cleanNationalId,
+        docMdid,
+        siamId,
+        totalRequestPrice,
+        insuranceSharePrice,
+        patientAmount,
+        "REGISTERED",
+        rawEnvelopeJson,
+        nowIso,
+        nowIso,
+      );
+
+      // Insert each item into prescription_items
+      const insertItemStmt = db.prepare(`
+        INSERT INTO prescription_items (
+          id, prescriptionId, srvType, srvCode, srvName, srvQty,
+          formCode, drugAmntId, drugInstId, doseCode, methodUsageId,
+          icd10Code, itemPrice, insurancePrice, patientAmount, comment, createdAt
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+
+      for (let i = 0; i < data.items.length; i++) {
+        const it = data.items[i];
+        const itemId = `item-${id}-${i + 1}`;
+        const qty = Number(it.quantity || it.srvQty) || 1;
+        const price = Number(it.itemPrice || it.price) || 450000;
+        const isPrice =
+          it.insurancePrice !== undefined
+            ? Number(it.insurancePrice)
+            : Math.round(price * 0.7);
+        const ptPrice =
+          it.patientAmount !== undefined
+            ? Number(it.patientAmount)
+            : price - isPrice;
+
+        insertItemStmt.run(
+          itemId,
+          id,
+          it.srvType || "01",
+          it.srvCode || it.drugId || `code-${i + 1}`,
+          it.srvName || it.nameFa || it.nameEn || "قلم دارویی",
+          qty,
+          it.formCode || it.form || "01",
+          it.drugAmntId || null,
+          it.drugInstId || null,
+          it.doseCode || null,
+          it.methodUsageId || null,
+          it.icd10Code || null,
+          price,
+          isPrice,
+          ptPrice,
+          it.note || it.comment || null,
+          nowIso,
+        );
+      }
+
+      // Record in tamin_eprescriptions
+      db.prepare(`
+        INSERT INTO tamin_eprescriptions (
+          head_eprsc_id, tracking_code, prescription_id, presc_type_id,
+          terminology, patient_national_code, doc_id, doc_mdid,
+          doc_national_code, doc_mobile_no, siam_id, presc_date,
+          expire_date, total_request_price, insurance_share_price,
+          patient_amount, tamin_status, raw_tamin_envelope, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        headEprscId,
+        trackingCode,
+        id,
+        prescTypeId,
+        terminology,
+        cleanNationalId,
+        data.doctorId,
+        docMdid,
+        "0012345678",
+        "09122222222",
+        siamId,
+        toISODateString(new Date()),
+        "14061229",
+        totalRequestPrice,
+        insuranceSharePrice,
+        patientAmount,
+        "REGISTERED",
+        rawEnvelopeJson,
         nowIso,
         nowIso,
       );
@@ -1492,6 +1633,54 @@ export class AppointmentController {
         d.nameEn.toLowerCase().includes(q) ||
         d.category.toLowerCase().includes(q),
     );
+  }
+
+  // ==========================================
+  // TAMIN GATEWAY DIRECT METHODS
+  // ==========================================
+
+  public static taminAuthorizePkce(params: any) {
+    return TaminGatewayService.authorizePkce(params);
+  }
+
+  public static taminExchangeToken(params: any) {
+    return TaminGatewayService.exchangeToken(params);
+  }
+
+  public static taminGetPatientDeserveInfo(params: any) {
+    return TaminGatewayService.getPatientDeserveInfo(params);
+  }
+
+  public static taminGetMedicationInstructions(formCode: string) {
+    return TaminGatewayService.getMedicationInstructionsByDosageForm(formCode);
+  }
+
+  public static taminGetBasicCatalogs() {
+    return TaminGatewayService.getBasicCatalogs();
+  }
+
+  public static taminSendEpresc(payload: any) {
+    return TaminGatewayService.sendEpresc(payload);
+  }
+
+  public static taminGetEprescDetail(params: any) {
+    return TaminGatewayService.getEprescDetail(params);
+  }
+
+  public static taminEditEpresc(headEprscId: string, payload: any) {
+    return TaminGatewayService.editEpresc(headEprscId, payload);
+  }
+
+  public static taminDeleteEpresc(headEprscId: string, cancelReason?: string) {
+    return TaminGatewayService.deleteEpresc(headEprscId, cancelReason);
+  }
+
+  public static taminRequestParaclinicList(params: any) {
+    return TaminGatewayService.requestParaclinicList(params);
+  }
+
+  public static taminConfirmParaclinicPresc(params: any) {
+    return TaminGatewayService.confirmParaclinicPresc(params);
   }
 }
 

@@ -162,6 +162,18 @@ export function initializeDatabase(db?: DatabaseSync): void {
       itemsJson TEXT NOT NULL,
       notes TEXT,
       status TEXT DEFAULT 'submitted',
+      head_eprsc_id TEXT,
+      tracking_code TEXT,
+      presc_type_id INTEGER DEFAULT 1,
+      terminology TEXT DEFAULT 'SNOMED',
+      patient_national_code TEXT,
+      doc_mdid TEXT,
+      siam_id TEXT,
+      total_request_price INTEGER DEFAULT 0,
+      insurance_share_price INTEGER DEFAULT 0,
+      patient_amount INTEGER DEFAULT 0,
+      tamin_status TEXT DEFAULT 'REGISTERED',
+      raw_tamin_envelope TEXT,
       createdAt TEXT DEFAULT (datetime('now')),
       updatedAt TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (doctorId) REFERENCES doctors (id) ON DELETE CASCADE,
@@ -171,5 +183,98 @@ export function initializeDatabase(db?: DatabaseSync): void {
     CREATE INDEX IF NOT EXISTS idx_prescriptions_doctor ON prescriptions (doctorId);
     CREATE INDEX IF NOT EXISTS idx_prescriptions_patient ON prescriptions (patientId);
     CREATE INDEX IF NOT EXISTS idx_prescriptions_tracking ON prescriptions (trackingCode);
+
+    -- 10. PRESCRIPTION ITEMS TABLE (Tamin & SNOMED Coded Items)
+    CREATE TABLE IF NOT EXISTS prescription_items (
+      id TEXT PRIMARY KEY,
+      prescriptionId TEXT NOT NULL,
+      srvType TEXT NOT NULL DEFAULT '01',
+      srvCode TEXT NOT NULL,
+      srvName TEXT,
+      srvQty INTEGER NOT NULL DEFAULT 1,
+      formCode TEXT,
+      drugAmntId TEXT,
+      drugInstId TEXT,
+      doseCode TEXT,
+      methodUsageId TEXT,
+      icd10Code TEXT,
+      itemPrice INTEGER DEFAULT 0,
+      insurancePrice INTEGER DEFAULT 0,
+      patientAmount INTEGER DEFAULT 0,
+      comment TEXT,
+      createdAt TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (prescriptionId) REFERENCES prescriptions (id) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_prescription_items_presc ON prescription_items (prescriptionId);
+    CREATE INDEX IF NOT EXISTS idx_prescription_items_code ON prescription_items (srvCode);
+
+    -- 11. TAMIN E-PRESCRIPTIONS AUDIT & HEADER TABLE
+    CREATE TABLE IF NOT EXISTS tamin_eprescriptions (
+      head_eprsc_id TEXT PRIMARY KEY,
+      tracking_code TEXT UNIQUE NOT NULL,
+      prescription_id TEXT,
+      presc_type_id INTEGER NOT NULL DEFAULT 1,
+      terminology TEXT NOT NULL DEFAULT 'SNOMED',
+      patient_national_code TEXT NOT NULL,
+      doc_id TEXT NOT NULL,
+      doc_mdid TEXT,
+      doc_national_code TEXT,
+      doc_mobile_no TEXT,
+      siam_id TEXT,
+      presc_date TEXT NOT NULL,
+      expire_date TEXT,
+      total_request_price INTEGER DEFAULT 0,
+      insurance_share_price INTEGER DEFAULT 0,
+      patient_amount INTEGER DEFAULT 0,
+      tamin_status TEXT NOT NULL DEFAULT 'REGISTERED',
+      raw_tamin_envelope TEXT,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (prescription_id) REFERENCES prescriptions (id) ON DELETE SET NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_tamin_epresc_tracking ON tamin_eprescriptions (tracking_code);
+    CREATE INDEX IF NOT EXISTS idx_tamin_epresc_patient ON tamin_eprescriptions (patient_national_code);
   `);
+
+  // Safe migration for existing SQLite databases
+  migratePrescriptionColumns(database);
+
+  // Indexes that depend on migrated columns
+  database.exec(`
+    CREATE INDEX IF NOT EXISTS idx_prescriptions_head_eprsc ON prescriptions (head_eprsc_id);
+  `);
+}
+
+function migratePrescriptionColumns(database: DatabaseSync): void {
+  try {
+    const columns = database
+      .prepare("PRAGMA table_info(prescriptions)")
+      .all() as { name: string }[];
+    const columnNames = new Set(columns.map((c) => c.name));
+
+    const columnsToAdd: { name: string; type: string }[] = [
+      { name: "head_eprsc_id", type: "TEXT" },
+      { name: "tracking_code", type: "TEXT" },
+      { name: "presc_type_id", type: "INTEGER DEFAULT 1" },
+      { name: "terminology", type: "TEXT DEFAULT 'SNOMED'" },
+      { name: "patient_national_code", type: "TEXT" },
+      { name: "doc_mdid", type: "TEXT" },
+      { name: "siam_id", type: "TEXT" },
+      { name: "total_request_price", type: "INTEGER DEFAULT 0" },
+      { name: "insurance_share_price", type: "INTEGER DEFAULT 0" },
+      { name: "patient_amount", type: "INTEGER DEFAULT 0" },
+      { name: "tamin_status", type: "TEXT DEFAULT 'REGISTERED'" },
+      { name: "raw_tamin_envelope", type: "TEXT" },
+    ];
+
+    for (const col of columnsToAdd) {
+      if (!columnNames.has(col.name)) {
+        database.exec(`ALTER TABLE prescriptions ADD COLUMN ${col.name} ${col.type};`);
+      }
+    }
+  } catch (err) {
+    console.error("Migration error on prescriptions table:", err);
+  }
 }

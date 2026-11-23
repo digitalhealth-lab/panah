@@ -611,6 +611,312 @@ router.get("/doctor/pharmacopoeia", (req: Request, res: Response) => {
 });
 
 // ==========================================
+// 5.5. TAMIN E-PRESCRIPTION & PARACLINIC INTEGRATION GATEWAY
+// (Official Social Security Organization v2.1.0 & v25.2 Specifications)
+// ==========================================
+
+// 1. OAuth 2.0 + PKCE Authorization
+router.post("/tamin/oauth/authorize", (req: Request, res: Response) => {
+  try {
+    const result = AppointmentController.taminAuthorizePkce(req.body);
+    res.status(result.status).json(result);
+  } catch (err: any) {
+    res.status(500).json({
+      status: 500,
+      family: "SERVER_ERROR",
+      reason: "INTERNAL_SERVER_ERROR",
+      traceId: "system-error",
+      hasError: true,
+      problems: [err.message || "خطای سرور در احراز هویت"],
+      warnings: [],
+      data: null,
+    });
+  }
+});
+
+// 2. OAuth 2.0 Token Exchange
+router.post("/tamin/oauth/token", (req: Request, res: Response) => {
+  try {
+    const result = AppointmentController.taminExchangeToken(req.body);
+    res.status(result.status).json(result);
+  } catch (err: any) {
+    res.status(500).json({
+      status: 500,
+      family: "SERVER_ERROR",
+      reason: "INTERNAL_SERVER_ERROR",
+      traceId: "system-error",
+      hasError: true,
+      problems: [err.message || "خطای سرور در تبادل توکن"],
+      warnings: [],
+      data: null,
+    });
+  }
+});
+
+// 3. Patient Deserve Info (Eligibility Inquiry)
+const handleDeserveInfo = (req: Request, res: Response) => {
+  try {
+    const patientNationalCode =
+      req.params.patientNationalCode ||
+      (req.query.patientNationalCode as string) ||
+      (req.query.nationalCode as string);
+    const siamId =
+      req.params.siamId || (req.query.siamId as string) || "10023456";
+    const docId =
+      req.params.docId || (req.query.docId as string) || "doc-001";
+    const requestBy =
+      req.params.requestBy || (req.query.requestBy as string) || "doc";
+
+    const result = AppointmentController.taminGetPatientDeserveInfo({
+      patientNationalCode,
+      siamId,
+      docId,
+      requestBy,
+    });
+    res.status(result.status).json(result);
+  } catch (err: any) {
+    res.status(500).json({
+      status: 500,
+      family: "SERVER_ERROR",
+      reason: "INTERNAL_SERVER_ERROR",
+      traceId: "system-error",
+      hasError: true,
+      problems: [err.message || "خطای استعلام استحقاق درمان"],
+      warnings: [],
+      data: null,
+    });
+  }
+};
+
+router.get(
+  "/tamin/patients/deserve-info/:requestBy/:siamId/:docId/:patientNationalCode",
+  handleDeserveInfo,
+);
+router.get("/tamin/patients/deserve-info/:patientNationalCode", handleDeserveInfo);
+router.get("/tamin/patients/deserve-info", handleDeserveInfo);
+
+// 4. Basic Catalogs & SNOMED CT Dosage Form Instructions
+router.get(
+  "/tamin/ep/medication-instructions-by-dosage-form/v1/:formCode",
+  (req: Request, res: Response) => {
+    try {
+      const result = AppointmentController.taminGetMedicationInstructions(
+        req.params.formCode,
+      );
+      res.status(result.status).json(result);
+    } catch (err: any) {
+      res.status(500).json({
+        status: 500,
+        family: "SERVER_ERROR",
+        reason: "INTERNAL_SERVER_ERROR",
+        traceId: "system-error",
+        hasError: true,
+        problems: [err.message || "خطا در دریافت دستورات دارویی"],
+        warnings: [],
+        data: null,
+      });
+    }
+  },
+);
+
+router.get("/tamin/ep/catalogs", (_req: Request, res: Response) => {
+  try {
+    const result = AppointmentController.taminGetBasicCatalogs();
+    res.status(result.status).json(result);
+  } catch (err: any) {
+    res.status(500).json({
+      status: 500,
+      family: "SERVER_ERROR",
+      reason: "INTERNAL_SERVER_ERROR",
+      traceId: "system-error",
+      hasError: true,
+      problems: [err.message || "خطا در دریافت کاتالوگ‌های پایه"],
+      warnings: [],
+      data: null,
+    });
+  }
+});
+
+router.get("/tamin/ep/ws-services", (_req: Request, res: Response) => {
+  try {
+    const result = AppointmentController.taminGetBasicCatalogs();
+    res.status(result.status).json(result);
+  } catch (err: any) {
+    res.status(500).json({
+      status: 500,
+      family: "SERVER_ERROR",
+      reason: "INTERNAL_SERVER_ERROR",
+      traceId: "system-error",
+      hasError: true,
+      problems: [err.message || "خطا در دریافت خدمات وب‌سرویس"],
+      warnings: [],
+      data: null,
+    });
+  }
+});
+
+// 5. Send E-Prescription (v2.1.0)
+router.post(
+  "/tamin/interface/epresc/SendEpresc/v2",
+  (req: Request, res: Response) => {
+    try {
+      const result = AppointmentController.taminSendEpresc(req.body);
+      res.status(result.status).json(result);
+    } catch (err: any) {
+      res.status(500).json({
+        status: 500,
+        family: "SERVER_ERROR",
+        reason: "INTERNAL_SERVER_ERROR",
+        traceId: "system-error",
+        hasError: true,
+        problems: [err.message || "خطا در ارسال نسخه الکترونیک"],
+        warnings: [],
+        data: null,
+      });
+    }
+  },
+);
+
+// 6. E-Prescription Details
+router.get("/tamin/interface/epresc/detail", (req: Request, res: Response) => {
+  try {
+    const head_EPRSC_ID = req.query.head_EPRSC_ID as string;
+    const trackingCode = req.query.trackingCode as string;
+    const nationalCode = req.query.nationalCode as string;
+    const result = AppointmentController.taminGetEprescDetail({
+      head_EPRSC_ID,
+      trackingCode,
+      nationalCode,
+    });
+    res.status(result.status).json(result);
+  } catch (err: any) {
+    res.status(500).json({
+      status: 500,
+      family: "SERVER_ERROR",
+      reason: "INTERNAL_SERVER_ERROR",
+      traceId: "system-error",
+      hasError: true,
+      problems: [err.message || "خطا در دریافت جزئیات نسخه"],
+      warnings: [],
+      data: null,
+    });
+  }
+});
+
+// 7. Edit E-Prescription
+router.put(
+  "/tamin/interface/epresc/edit/:headEprscId",
+  (req: Request, res: Response) => {
+    try {
+      const result = AppointmentController.taminEditEpresc(
+        req.params.headEprscId,
+        req.body,
+      );
+      res.status(result.status).json(result);
+    } catch (err: any) {
+      res.status(500).json({
+        status: 500,
+        family: "SERVER_ERROR",
+        reason: "INTERNAL_SERVER_ERROR",
+        traceId: "system-error",
+        hasError: true,
+        problems: [err.message || "خطا در ویرایش نسخه"],
+        warnings: [],
+        data: null,
+      });
+    }
+  },
+);
+
+// 8. Delete E-Prescription
+router.delete(
+  "/tamin/interface/epresc/delete/:headEprscId",
+  (req: Request, res: Response) => {
+    try {
+      const cancelReason = req.body?.cancelReason || req.query.cancelReason;
+      const result = AppointmentController.taminDeleteEpresc(
+        req.params.headEprscId,
+        cancelReason ? String(cancelReason) : undefined,
+      );
+      res.status(result.status).json(result);
+    } catch (err: any) {
+      res.status(500).json({
+        status: 500,
+        family: "SERVER_ERROR",
+        reason: "INTERNAL_SERVER_ERROR",
+        traceId: "system-error",
+        hasError: true,
+        problems: [err.message || "خطا در ابطال نسخه"],
+        warnings: [],
+        data: null,
+      });
+    }
+  },
+);
+
+// 9. Paraclinic Request List (v25.2)
+const handleParaclinicList = (req: Request, res: Response) => {
+  try {
+    const nationalCode = req.body?.nationalCode || req.query.nationalCode;
+    const trackingCode = req.body?.trackingCode || req.query.trackingCode;
+    const head_EPRSC_ID = req.body?.head_EPRSC_ID || req.query.head_EPRSC_ID;
+
+    const result = AppointmentController.taminRequestParaclinicList({
+      nationalCode: nationalCode ? String(nationalCode) : undefined,
+      trackingCode: trackingCode ? String(trackingCode) : undefined,
+      head_EPRSC_ID: head_EPRSC_ID ? String(head_EPRSC_ID) : undefined,
+    });
+    res.status(result.status).json(result);
+  } catch (err: any) {
+    res.status(500).json({
+      status: 500,
+      family: "SERVER_ERROR",
+      reason: "INTERNAL_SERVER_ERROR",
+      traceId: "system-error",
+      hasError: true,
+      problems: [err.message || "خطا در استعلام خدمات پاراکلینیک"],
+      warnings: [],
+      data: null,
+    });
+  }
+};
+
+router.post("/tamin/ParaClinic/ParaEPresc/RequestList", handleParaclinicList);
+router.get("/tamin/ParaClinic/ParaEPresc/RequestList", handleParaclinicList);
+router.post("/tamin/paraclinic/paraepresc/requestlist", handleParaclinicList);
+router.get("/tamin/paraclinic/paraepresc/requestlist", handleParaclinicList);
+
+// 10. Paraclinic Confirmation (v25.2)
+const handleParaclinicConfirm = (req: Request, res: Response) => {
+  try {
+    const head_EPRSC_ID = req.body?.head_EPRSC_ID;
+    const trackingCode = req.body?.trackingCode;
+    const srvCodes = req.body?.srvCodes;
+
+    const result = AppointmentController.taminConfirmParaclinicPresc({
+      head_EPRSC_ID,
+      trackingCode,
+      srvCodes,
+    });
+    res.status(result.status).json(result);
+  } catch (err: any) {
+    res.status(500).json({
+      status: 500,
+      family: "SERVER_ERROR",
+      reason: "INTERNAL_SERVER_ERROR",
+      traceId: "system-error",
+      hasError: true,
+      problems: [err.message || "خطا در تایید نسخه پاراکلینیک"],
+      warnings: [],
+      data: null,
+    });
+  }
+};
+
+router.post("/tamin/ParaClinic/ParaEPresc/RequestParPresc", handleParaclinicConfirm);
+router.post("/tamin/paraclinic/paraepresc/requestparpresc", handleParaclinicConfirm);
+
+// ==========================================
 // 6. ADMIN MONITORING ENDPOINTS (WITH STRICT ROLE CHECK)
 // ==========================================
 

@@ -301,16 +301,21 @@ export default function PatientMedicationsPage() {
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1">
                       <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
-                        نسخه الکترونیک رسمی تایید شده
+                        نسخه الکترونیک رسمی تأمین اجتماعی
                       </span>
-                      {primaryPrescription.trackingCode && (
+                      {(primaryPrescription.tracking_code || primaryPrescription.trackingCode) && (
                         <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/15 text-white border border-white/10">
-                          کد رهگیری: {primaryPrescription.trackingCode}
+                          کد رهگیری: {primaryPrescription.tracking_code || primaryPrescription.trackingCode}
+                        </span>
+                      )}
+                      {primaryPrescription.head_eprsc_id && (
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-emerald-100 border border-white/10">
+                          شناسه سرنسخه: {primaryPrescription.head_eprsc_id}
                         </span>
                       )}
                     </div>
                     <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                      نسخه و داروهای تجویز شده توسط {primaryPrescription.doctorName || activeDoctorName}
+                      نسخه و خدمات تجویز شده توسط {primaryPrescription.doctorName || activeDoctorName}
                     </h3>
                     <p className="text-xs sm:text-sm text-emerald-100/80 mt-0.5 font-medium">
                       {primaryPrescription.doctorSpecialty || 'فوق‌تخصص بیماری‌های قلب و عروق سالمندان'}
@@ -331,6 +336,25 @@ export default function PatientMedicationsPage() {
                   <span>نمایش همه داروها</span>
                 </button>
               </div>
+
+              {/* Tamin Insurance Coverage & Financial Breakdown */}
+              {(primaryPrescription.insurance_share_price || primaryPrescription.total_request_price) && (
+                <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs text-emerald-100">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+                    <span>پوشش بیمه سازمان تأمین اجتماعی (۷۰٪ اعمال شده):</span>
+                    <strong className="font-mono text-white font-bold">
+                      {toPersianDigits((primaryPrescription.insurance_share_price || 0).toLocaleString())} ریال
+                    </strong>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span>فرانشیز سهم بیمار (۳۰٪):</span>
+                    <strong className="font-mono text-emerald-200 font-bold">
+                      {toPersianDigits((primaryPrescription.patient_amount || 0).toLocaleString())} ریال
+                    </strong>
+                  </div>
+                </div>
+              )}
 
               {/* Diagnosis and Doctor's Clinical Note */}
               {primaryPrescription.diagnosis && (
