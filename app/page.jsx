@@ -39,7 +39,7 @@ import {
 import { Link } from "react-router-dom";
 import { DOCTOR_CATEGORIES } from "../src/data/categories.js";
 import { ALL_DOCTORS } from "../src/data/doctorsData.js";
-import { MOCK_ARTICLES } from "../src/data/articlesData.js";
+import { MOCK_ARTICLES, getBlogImageUrl } from "../src/data/articlesData.js";
 import { toPersianDigits } from "../src/utils/formatters";
 import { AppointmentService, APPOINTMENTS_UPDATED_EVENT } from "../src/services/appointmentService";
 import { api } from "../src/services/apiClient";
@@ -1501,7 +1501,7 @@ export default function LandingPage() {
                 {/* Image Wrapper */}
                 <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                   <img
-                    src={article.imageUrl}
+                    src={getBlogImageUrl(article.image || article.imageUrl)}
                     alt={article.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"

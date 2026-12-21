@@ -1,23 +1,31 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
+import { pathToFileURL } from "node:url";
 import { defineConfig, Plugin } from "vite";
+
+async function loadApiMiddleware() {
+  const middlewarePath = path.resolve(
+    import.meta.dirname,
+    "server/api/middleware.ts",
+  );
+  const { tsImport } = await import("tsx/esm/api");
+  const { createApiMiddleware } = await tsImport(
+    pathToFileURL(middlewarePath).href,
+    import.meta.url,
+  );
+  return createApiMiddleware();
+}
 
 function panahApiPlugin(): Plugin {
   return {
     name: "panah-sqlite-api-plugin",
     apply: "serve",
     async configureServer(server) {
-      const middlewareModule = "./server/api/middleware.ts";
-      const { createApiMiddleware } =
-        await import(/* @vite-ignore */ middlewareModule);
-      server.middlewares.use(createApiMiddleware());
+      server.middlewares.use(await loadApiMiddleware());
     },
     async configurePreviewServer(server) {
-      const middlewareModule = "./server/api/middleware.ts";
-      const { createApiMiddleware } =
-        await import(/* @vite-ignore */ middlewareModule);
-      server.middlewares.use(createApiMiddleware());
+      server.middlewares.use(await loadApiMiddleware());
     },
   };
 }

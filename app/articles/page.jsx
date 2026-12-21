@@ -12,7 +12,7 @@ import {
   ShieldCheck,
   Filter,
 } from 'lucide-react';
-import { MOCK_ARTICLES } from '../../src/data/articlesData';
+import { MOCK_ARTICLES, getBlogImageUrl } from '../../src/data/articlesData';
 import { toPersianDigits } from '@/src/utils/formatters';
 
 const CATEGORIES = [
@@ -122,7 +122,7 @@ export default function ArticlesListPage() {
                   {/* Image */}
                   <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                     <img
-                      src={article.imageUrl}
+                      src={getBlogImageUrl(article.image || article.imageUrl)}
                       alt={article.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       loading="lazy"

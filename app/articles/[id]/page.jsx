@@ -26,7 +26,7 @@ import {
   Star,
   CheckCircle2,
 } from 'lucide-react';
-import { MOCK_ARTICLES } from '../../../src/data/articlesData';
+import { MOCK_ARTICLES, getBlogImageUrl } from '../../../src/data/articlesData';
 import { toPersianDigits } from '@/src/utils/formatters';
 
 export default function ArticleDetailPage() {
@@ -253,7 +253,7 @@ export default function ArticleDetailPage() {
           {/* Hero Image */}
           <div className="relative rounded-3xl overflow-hidden aspect-[16/9] bg-slate-100 border border-slate-100 shadow-sm">
             <img
-              src={article.imageUrl}
+              src={getBlogImageUrl(article.image || article.imageUrl)}
               alt={article.title}
               className="w-full h-full object-cover"
             />
@@ -296,6 +296,25 @@ export default function ArticleDetailPage() {
                     </p>
                   )}
 
+                  {/* Optional inline section image */}
+                  {section.image && (
+                    <figure className="my-4 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 shadow-2xs">
+                      <div className={section.imageFit === 'contain' ? 'p-4 flex justify-center bg-white' : 'aspect-[16/9] overflow-hidden bg-slate-100'}>
+                        <img
+                          src={getBlogImageUrl(section.image)}
+                          alt={section.imageCaption || section.title}
+                          className={section.imageFit === 'contain' ? 'max-h-[380px] w-auto object-contain rounded-xl' : 'w-full h-full object-cover'}
+                          loading="lazy"
+                        />
+                      </div>
+                      {section.imageCaption && (
+                        <figcaption className="px-4 py-2.5 text-xs text-slate-500 font-medium border-t border-slate-100 bg-slate-50/80">
+                          {section.imageCaption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  )}
+
                   {/* Bullet points if present */}
                   {section.bulletPoints && section.bulletPoints.length > 0 && (
                     <ul className="space-y-2 pr-4 list-disc text-slate-700">
@@ -330,6 +349,38 @@ export default function ArticleDetailPage() {
                 </section>
               ))}
           </div>
+
+          {/* Educational Visual Gallery (when article has multiple matching images) */}
+          {article.gallery && article.gallery.length > 0 && (
+            <div className="pt-6 border-t border-slate-100 space-y-4">
+              <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-teal-700" />
+                <span>تصاویر آموزشی تکمیلی</span>
+              </h3>
+              <div className={`grid grid-cols-1 ${article.gallery.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3'} gap-4`}>
+                {article.gallery.map((item, idx) => (
+                  <figure
+                    key={idx}
+                    className="rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 flex flex-col"
+                  >
+                    <div className={`aspect-[16/10] overflow-hidden ${item.fit === 'contain' ? 'bg-white p-2 flex items-center justify-center' : 'bg-slate-100'}`}>
+                      <img
+                        src={getBlogImageUrl(item.image)}
+                        alt={item.caption || article.title}
+                        className={item.fit === 'contain' ? 'max-h-full w-auto object-contain' : 'w-full h-full object-cover'}
+                        loading="lazy"
+                      />
+                    </div>
+                    {item.caption && (
+                      <figcaption className="p-3 text-xs text-slate-600 font-medium leading-relaxed border-t border-slate-100">
+                        {item.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Tags */}
           {article.tags && article.tags.length > 0 && (
@@ -444,9 +495,10 @@ export default function ArticleDetailPage() {
                 <div className="space-y-3">
                   <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100">
                     <img
-                      src={rel.imageUrl}
+                      src={getBlogImageUrl(rel.image || rel.imageUrl)}
                       alt={rel.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
                     />
                     <span className="absolute top-2 right-2 bg-white/90 backdrop-blur-xs text-[10px] font-bold text-slate-700 px-2 py-0.5 rounded-md">
                       {rel.category}

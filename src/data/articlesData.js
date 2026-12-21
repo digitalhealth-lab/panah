@@ -3,6 +3,17 @@
  * Specially curated for elderly care, chronic disease management, and family caregivers.
  */
 
+const BASE_URL = (import.meta.env && import.meta.env.BASE_URL) || '/panah/';
+
+export function getBlogImageUrl(filename) {
+  if (!filename) return '';
+  if (/^https?:\/\//i.test(filename)) return filename;
+  const cleanName = String(filename)
+    .replace(/^\/?(panah\/)?blog\//, '')
+    .replace(/^\/+/, '');
+  return `${BASE_URL}blog/${cleanName}`;
+}
+
 export const MOCK_ARTICLES = [
   {
     id: 'article-1',
@@ -11,13 +22,14 @@ export const MOCK_ARTICLES = [
     category: 'قلب و عروق',
     date: '۱۲ مهر ۱۴۰۵',
     readTime: '۵ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&q=80&w=1000',
+    image: 'high-blood-pressure-1.png',
+    imageUrl: getBlogImageUrl('high-blood-pressure-1.png'),
     tags: ['فشار خون', 'قلب و عروق', 'نمک', 'رژیم غذایی', 'سالمندی'],
     doctor: {
       id: 'doc-1',
       name: 'دکتر مریم رضایی',
       title: 'فوق‌تخصص بیماری‌های قلب و عروق سالمندان',
-      avatar: '/panah/doctors/woman1.png',
+      avatar: `${BASE_URL}doctors/woman1.png`,
       medicalCode: 'ن-۸۴۹۱۲',
       hospital: 'مرکز قلب و عروق شهید رجایی',
       rating: 4.9,
@@ -39,6 +51,8 @@ export const MOCK_ARTICLES = [
         id: 'sec-2',
         title: 'اصول استاندارد سنجش فشار خون در خانه',
         content: `برای دستیابی به اعدادی قابل اعتماد و قابل استناد برای پزشک معالج، رعایت موارد زیر الزامی است:`,
+        image: 'high-blood-pressure-2.jpg',
+        imageCaption: 'روش صحیح بستن کاف فشارسنج بازویی و ثبت منظم اعداد فشار خون',
         bulletPoints: [
           'نیم ساعت پیش از اندازه‌گیری از مصرف چای پررنگ، قهوه، سیگار و فعالیت سنگین خودداری فرمایید.',
           'مثانه پیش از سنجش باید تخلیه شده باشد (مثانه پر می‌تواند عدد فشار را تا ۱۰ میلی‌متر جیوه بالا ببرد).',
@@ -50,6 +64,8 @@ export const MOCK_ARTICLES = [
         id: 'sec-3',
         title: 'برنامه غذایی DASH و جایگزین‌های سالم نمک',
         content: `رژیم غذایی DASH غنی از پتاسیم، منیزیم و کلسیم بوده و اثر مستقیمی بر اتساع عروق دارد. سبزیجات برگ سبز، موز، کدو مسمی، ماست کم‌چرب و حبوبات پخته منابعی سرشار از این املاح هستند. به جای نمک‌پاش بر سر سفره، از چاشنی‌های معطر طبیعی نظیر پودر لیمو عمانی، آب‌غوره کم‌نمک، سماق، زردچوبه و سیر تازه استفاده کنید.`,
+        image: 'nutrition-blood-pressure-3.jpg',
+        imageCaption: 'نمونه مواد غذایی غنی از پتاسیم و منیزیم در رژیم غذایی DASH برای کنترل فشار خون',
       },
       {
         id: 'sec-4',
@@ -59,6 +75,20 @@ export const MOCK_ARTICLES = [
           title: 'علائم بحران پرفشاری خون (فشار بالاتر از ۱۸۰ روی ۱۱۰):',
           description: 'در صورت همراه بودن فشار بالا با سردرد ضربان‌دار شدید پشت سر، تاری دید ناگهانی، درد قفسه سینه، تنگی نفس یا گیجی و بی‌حسی یک‌طرفه اندام‌ها، بلافاصله با اورژانس ۱۱۵ تماس گرفته و از رانندگی خودداری فرمایید.',
         },
+      },
+    ],
+    gallery: [
+      {
+        image: 'high-blood-pressure-3.jpg',
+        caption: 'پایش بالینی فشار خون با فشارسنج عقربه‌ای و کاف استاندارد',
+      },
+      {
+        image: 'nutrition-blood-pressure-1.jpg',
+        caption: 'انتخاب خوراکی‌های دوستدار قلب در رژیم کم‌نمک',
+      },
+      {
+        image: 'nutrition-blood-pressure-2.jpg',
+        caption: 'ترکیب تغذیه سالم، فعالیت بدنی ملایم و پایش دیجیتال فشار خون',
       },
     ],
     faqs: [
@@ -79,13 +109,14 @@ export const MOCK_ARTICLES = [
     category: 'سلامت روان',
     date: '۸ مهر ۱۴۰۵',
     readTime: '۴ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1000',
+    image: 'dementia-mind-wellness-3.jpg',
+    imageUrl: getBlogImageUrl('dementia-mind-wellness-3.jpg'),
     tags: ['آلزایمر', 'تست حافظه', 'مغز و اعصاب', 'تمرین ذهنی', 'سلامت روان'],
     doctor: {
       id: 'doc-2',
       name: 'دکتر علیرضا کریمی',
       title: 'متخصص نورولوژی و بیماری‌های مغز و اعصاب',
-      avatar: '/panah/doctors/man1.png',
+      avatar: `${BASE_URL}doctors/man1.png`,
       medicalCode: 'ن-۶۵۲۳۱',
       hospital: 'بیمارستان سینا تهران',
       rating: 4.8,
@@ -101,6 +132,9 @@ export const MOCK_ARTICLES = [
         id: 'sec-1',
         title: 'نوروپلاستیستی: مغز در کهنسالی هم رشد می‌کند',
         content: `برخلاف باورهای قدیمی که تصور می‌کردند سلول‌های مغز پس از جوانی فقط از بین می‌روند، تحقیقات پیشرفته نوروبیولوژی ثابت کرده است که با درگیر کردن ذهن در چالش‌های نو، سیناپس‌های جدید شکل می‌گیرند. هرگاه مغز وادار به فکر کردن در مسیرهای نامتعارف شود، توانمندی ذخیره شناختی (Cognitive Reserve) تقویت می‌گردد.`,
+        image: 'dementia-mind-wellness-1.png',
+        imageFit: 'contain',
+        imageCaption: 'نوروپلاستیستی: پرورش پیوسته مغز و ایجاد اتصالات عصبی جدید با تمرینات ذهنی روزانه',
       },
       {
         id: 'sec-2',
@@ -133,13 +167,14 @@ export const MOCK_ARTICLES = [
     category: 'تغذیه و دیابت',
     date: '۳ مهر ۱۴۰۵',
     readTime: '۶ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&q=80&w=1000',
+    image: 'nutrition-blood-sugar-1.jpg',
+    imageUrl: getBlogImageUrl('nutrition-blood-sugar-1.jpg'),
     tags: ['دیابت', 'قند خون', 'تغذیه سالمند', 'انسولین', 'غدد'],
     doctor: {
       id: 'doc-3',
       name: 'دکتر سارا شمس',
       title: 'فوق‌تخصص غدد درون‌ریز و متابولیسم',
-      avatar: '/panah/doctors/woman2.png',
+      avatar: `${BASE_URL}doctors/woman2.png`,
       medicalCode: 'ن-۹۱۰۳۴',
       hospital: 'پژوهشگاه علوم غدد و متابولیسم',
       rating: 4.95,
@@ -155,16 +190,35 @@ export const MOCK_ARTICLES = [
         id: 'sec-1',
         title: 'خطر پنهان افت قند خون (هیپوگلیسمی) در سالمندان',
         content: `در سنین بالای ۷۰ سال، علائم هشداردهنده کلاسیک افت قند مانند تپش قلب و تعریق سرد ممکن است خاموش باشند و فرد مستقیماً دچار خواب‌آلودگی شدید، گیجی یا تلوتلو خوردن شود. بنابراین پرهیز از گرسنگی‌های طولانی مهم‌تر از محدودیت‌های وسواس‌گونه است.`,
+        image: 'type-2-diabetes-care-1.jpg',
+        imageCaption: 'پایش خانگی و منظم قند خون جهت پیشگیری از افت ناگهانی قند (هیپوگلیسمی)',
       },
       {
         id: 'sec-2',
         title: 'بشقاب سلامت برای سالمند دیابتی',
         content: `یک بشقاب ۲۳ سانتی‌متری را در نظر بگیرید و آن را به ۳ بخش تقسیم کنید:`,
+        image: 'food-pyramid-1.jpg',
+        imageFit: 'contain',
+        imageCaption: 'هرم غذای سالم: راهنمای تعادل میان غلات کامل، سبزیجات، لبنیات و پروتئین‌ها',
         bulletPoints: [
           'نیمی از بشقاب (۵۰٪): سبزیجات غیرنشاسته‌ای (کاهو، خیار، گوجه، کلم بروکلی، سبزی خوردن).',
           'یک چهارم بشقاب (۲۵٪): پروتئین‌های باکیفیت کم‌چرب (سینه مرغ آب‌پز، ماهی، تخم‌مرغ، عدسی یا پنیر کم‌نمک).',
           'یک چهارم بشقاب (۲۵٪): کربوهیدرات پیچیده با فیبر بالا (برنج قهوه‌ای یا برنج کته با زیره، نان سنگک).',
         ],
+      },
+    ],
+    gallery: [
+      {
+        image: 'type-2-diabetes-care-3.jpg',
+        caption: 'اندازه‌گیری دقیق قند خون با گلوکومتر در بازه ایمن سالمندان',
+      },
+      {
+        image: 'type-2-diabetes-care-2.jpg',
+        caption: 'پایش مستمر شاخص قند خون در خودمدیریتی دیابت نوع ۲',
+      },
+      {
+        image: 'food-pyramid-4.jpg',
+        caption: 'انتخاب غلات کامل، سبزیجات تازه و پروتئین‌های کم‌چرب در وعده‌های روزانه',
       },
     ],
     faqs: [
@@ -181,13 +235,14 @@ export const MOCK_ARTICLES = [
     category: 'طب سالمندی و مفاصل',
     date: '۲۸ شهریور ۱۴۰۵',
     readTime: '۵ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&q=80&w=1000',
+    image: 'osteoporosis-bone-health-2.jpg',
+    imageUrl: getBlogImageUrl('osteoporosis-bone-health-2.jpg'),
     tags: ['پوکی استخوان', 'درد مفاصل', 'آرتروز', 'ویتامین D', 'ارتوپدی'],
     doctor: {
       id: 'doc-4',
       name: 'دکتر حمیدرضا نیکنام',
       title: 'متخصص ارتوپدی و جراحی مفاصل و استخوان',
-      avatar: '/panah/doctors/man2.png',
+      avatar: `${BASE_URL}doctors/man2.png`,
       medicalCode: 'ن-۵۵۲۱۸',
       hospital: 'بیمارستان ارتوپدی شفا یحیاییان',
       rating: 4.85,
@@ -203,16 +258,31 @@ export const MOCK_ARTICLES = [
         id: 'sec-1',
         title: 'استخوان‌ها چگونه در گذر زمان تغییر می‌کنند؟',
         content: `پس از سنین یائسگی در بانوان و پس از ۶۵ سالگی در آقایان، سرعت بازجذب استخوان از ساخت آن پیشی می‌گیرد. این کاهش تراکم باعث شکنندگی استخوان‌های لگن، مهره‌های کمری و مچ دست می‌شود. با اصلاح سبک زندگی و مکمل‌های دارویی می‌توان این روند را به شدت کند کرد.`,
+        image: 'osteoporosis-bone-health-3.jpg',
+        imageCaption: 'روند تدریجی کاهش تراکم بافت استخوانی با افزایش سن در پوکی استخوان',
       },
       {
         id: 'sec-2',
         title: 'تمرینات ورزشی ساده تقویت زانو در منزل',
         content: `۳ تمرین ساده بدون نیاز به تجهیزات باشگاهی:`,
+        image: 'osteoarthritis-joint-care-1.jpg',
+        imageCaption: 'محافظت از مفصل زانو و کاهش فشار روی غضروف با ورزش‌های تقویتی ملایم',
         bulletPoints: [
           'انقباض عضلات ران در حالت نشسته روی صندلی (۱۰ ثانیه نگه‌داشتن و سپس رها کردن، ۱۰ بار در روز).',
           'صاف کردن آرام زانو در حالت نشسته و بالا آوردن ساق پا موازی زمین.',
           'ایستادن روی پنجه پا در کنار دیوار برای بهبود تعادل و پیشگیری از سقوط.',
         ],
+      },
+    ],
+    gallery: [
+      {
+        image: 'osteoporosis-bone-health-4.jpg',
+        caption: 'تمرینات مقاومتی سبک زیر نظر متخصص به همراه مکمل‌های کلسیم و ویتامین D',
+      },
+      {
+        image: 'osteoporosis-bone-health-1.jpg',
+        caption: 'نمای بافت استخوانی متخلخل در پوکی استخوان',
+        fit: 'contain',
       },
     ],
     faqs: [
@@ -229,13 +299,14 @@ export const MOCK_ARTICLES = [
     category: 'مغز و اعصاب',
     date: '۲۲ شهریور ۱۴۰۵',
     readTime: '۷ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1000',
+    image: 'dementia-mind-wellness-2.png',
+    imageUrl: getBlogImageUrl('dementia-mind-wellness-2.png'),
     tags: ['تست حافظه', 'فراموشی', 'آلزایمر', 'غربالگری', 'نورولوژی'],
     doctor: {
       id: 'doc-2',
       name: 'دکتر علیرضا کریمی',
       title: 'متخصص نورولوژی و بیماری‌های مغز و اعصاب',
-      avatar: '/panah/doctors/man1.png',
+      avatar: `${BASE_URL}doctors/man1.png`,
       medicalCode: 'ن-۶۵۲۳۱',
       hospital: 'بیمارستان سینا تهران',
       rating: 4.8,
@@ -266,13 +337,14 @@ export const MOCK_ARTICLES = [
     category: 'بیماری‌های داخلی',
     date: '۱۵ شهریور ۱۴۰۵',
     readTime: '۴ دقیقه مطالعه',
-    imageUrl: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&q=80&w=1000',
+    image: 'high-blood-pressure-4.jpg',
+    imageUrl: getBlogImageUrl('high-blood-pressure-4.jpg'),
     tags: ['تداخل دارویی', 'تنظیم دوز', 'قرص قلب', 'پزشک داخلی', 'فارماکولوژی'],
     doctor: {
       id: 'doc-1',
       name: 'دکتر مریم رضایی',
       title: 'فوق‌تخصص بیماری‌های قلب و عروق سالمندان',
-      avatar: '/panah/doctors/woman1.png',
+      avatar: `${BASE_URL}doctors/woman1.png`,
       medicalCode: 'ن-۸۴۹۱۲',
       hospital: 'مرکز قلب و عروق شهید رجایی',
       rating: 4.9,
