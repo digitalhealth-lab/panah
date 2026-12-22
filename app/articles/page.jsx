@@ -17,26 +17,33 @@ import { toPersianDigits } from '@/src/utils/formatters';
 
 const CATEGORIES = [
   'همه دسته‌ها',
-  'قلب و عروق',
-  'سلامت روان',
-  'تغذیه و دیابت',
-  'طب سالمندی و مفاصل',
-  'بیماری‌های داخلی',
+  ...Array.from(new Set(MOCK_ARTICLES.map((article) => article.category))),
 ];
+
+const CATEGORY_COUNTS = MOCK_ARTICLES.reduce(
+  (acc, article) => {
+    acc[article.category] = (acc[article.category] || 0) + 1;
+    return acc;
+  },
+  { 'همه دسته‌ها': MOCK_ARTICLES.length }
+);
 
 export default function ArticlesListPage() {
   const [selectedCategory, setSelectedCategory] = useState('همه دسته‌ها');
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredArticles = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return MOCK_ARTICLES.filter((article) => {
       const matchesCategory =
         selectedCategory === 'همه دسته‌ها' || article.category === selectedCategory;
       const matchesSearch =
-        !searchQuery.trim() ||
-        article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        article.excerpt.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        article.tags?.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
+        !q ||
+        article.title.toLowerCase().includes(q) ||
+        article.excerpt.toLowerCase().includes(q) ||
+        article.category.toLowerCase().includes(q) ||
+        article.doctor?.name?.toLowerCase().includes(q) ||
+        article.tags?.some((t) => t.toLowerCase().includes(q));
       return matchesCategory && matchesSearch;
     });
   }, [selectedCategory, searchQuery]);
@@ -67,7 +74,7 @@ export default function ArticlesListPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="جستجو در مقالات: فشار خون، دیابت، آلزایمر، آرتروز یا تغذیه..."
+              placeholder="جستجو در مقالات: فشار خون، دیابت، آلزایمر، آسم، کبد چرب، پارکینسون، هرم غذایی..."
               className="w-full h-12 bg-transparent text-sm font-medium text-slate-900 px-3 focus:outline-none"
             />
             {searchQuery && (
@@ -89,13 +96,22 @@ export default function ArticlesListPage() {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                   selectedCategory === cat
                     ? 'bg-teal-800 text-white shadow-2xs'
                     : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70'
                 }`}
               >
-                {cat}
+                <span>{cat}</span>
+                <span
+                  className={`text-[10px] px-1.5 py-0.5 rounded-md ${
+                    selectedCategory === cat
+                      ? 'bg-white/20 text-white'
+                      : 'bg-slate-200/70 text-slate-600'
+                  }`}
+                >
+                  {toPersianDigits(CATEGORY_COUNTS[cat] || 0)}
+                </span>
               </button>
             ))}
           </div>
@@ -120,11 +136,21 @@ export default function ArticlesListPage() {
                   className="bg-white rounded-3xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.07)] hover:-translate-y-1 transition-all duration-300 overflow-hidden group flex flex-col cursor-pointer"
                 >
                   {/* Image */}
-                  <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                  <div
+                    className={`relative aspect-[16/10] overflow-hidden ${
+                      article.imageFit === 'contain'
+                        ? 'bg-[#cde8ee] flex items-center justify-center p-2'
+                        : 'bg-slate-100'
+                    }`}
+                  >
                     <img
                       src={getBlogImageUrl(article.image || article.imageUrl)}
                       alt={article.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className={
+                        article.imageFit === 'contain'
+                          ? 'max-h-full w-auto object-contain group-hover:scale-105 transition-transform duration-500'
+                          : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'
+                      }
                       loading="lazy"
                     />
                     <span className="absolute top-4 right-4 bg-white/90 backdrop-blur-xs text-slate-700 text-[11px] font-semibold px-2.5 py-1 rounded-lg shadow-2xs">

@@ -66,8 +66,18 @@ export default function ArticleDetailPage() {
     xlarge: 'text-xl leading-[2.4]',
   }[fontSizeLevel];
 
-  // Related articles (excluding current)
-  const relatedArticles = MOCK_ARTICLES.filter((a) => a.id !== article.id).slice(0, 3);
+  // Related articles (prioritize same category, then shared tags, excluding current)
+  const relatedArticles = MOCK_ARTICLES.filter((a) => a.id !== article.id)
+    .map((candidate) => {
+      const sameCategoryScore = candidate.category === article.category ? 10 : 0;
+      const sharedTagsScore = (candidate.tags || []).filter((t) =>
+        (article.tags || []).includes(t)
+      ).length;
+      return { candidate, score: sameCategoryScore + sharedTagsScore };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((item) => item.candidate);
 
   return (
     <div className="min-h-screen bg-slate-50/50 py-8 sm:py-12 font-rokh text-slate-900" dir="rtl">
@@ -79,7 +89,7 @@ export default function ArticleDetailPage() {
               صفحه اصلی
             </Link>
             <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
-            <Link to="/#articles" className="hover:text-teal-800 transition-colors">
+            <Link to="/articles" className="hover:text-teal-800 transition-colors">
               دانشنامه سلامت
             </Link>
             <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
@@ -251,11 +261,21 @@ export default function ArticleDetailPage() {
           </div>
 
           {/* Hero Image */}
-          <div className="relative rounded-3xl overflow-hidden aspect-[16/9] bg-slate-100 border border-slate-100 shadow-sm">
+          <div
+            className={`relative rounded-3xl overflow-hidden aspect-[16/9] border border-slate-100 shadow-sm ${
+              article.imageFit === 'contain'
+                ? 'bg-[#cde8ee] flex items-center justify-center p-4'
+                : 'bg-slate-100'
+            }`}
+          >
             <img
               src={getBlogImageUrl(article.image || article.imageUrl)}
               alt={article.title}
-              className="w-full h-full object-cover"
+              className={
+                article.imageFit === 'contain'
+                  ? 'max-h-full w-auto object-contain'
+                  : 'w-full h-full object-cover'
+              }
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent pointer-events-none" />
             <div className="absolute bottom-4 right-4 bg-slate-900/80 backdrop-blur-sm text-white text-xs px-3 py-1.5 rounded-xl font-medium">
@@ -284,70 +304,127 @@ export default function ArticleDetailPage() {
           {/* 3. Main Content Sections */}
           <div className={`space-y-8 text-slate-800 ${contentFontSizeClass}`}>
             {article.sections &&
-              article.sections.map((section) => (
-                <section key={section.id} className="space-y-3">
-                  <h2 className="text-xl sm:text-2xl font-black text-slate-900 pt-3 border-b border-slate-100 pb-2">
-                    {section.title}
-                  </h2>
+              article.sections.map((section) => {
+                const isHighlighted = section.highlight === 'danger' || section.highlight === 'warning';
+                const highlightClasses =
+                  section.highlight === 'danger'
+                    ? 'p-5 sm:p-6 rounded-3xl bg-rose-50/75 border border-rose-200/90'
+                    : section.highlight === 'warning'
+                    ? 'p-5 sm:p-6 rounded-3xl bg-amber-50/75 border border-amber-200/90'
+                    : '';
 
-                  {section.content && (
-                    <p className="text-slate-700 whitespace-pre-line">
-                      {section.content}
-                    </p>
-                  )}
-
-                  {/* Optional inline section image */}
-                  {section.image && (
-                    <figure className="my-4 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 shadow-2xs">
-                      <div className={section.imageFit === 'contain' ? 'p-4 flex justify-center bg-white' : 'aspect-[16/9] overflow-hidden bg-slate-100'}>
-                        <img
-                          src={getBlogImageUrl(section.image)}
-                          alt={section.imageCaption || section.title}
-                          className={section.imageFit === 'contain' ? 'max-h-[380px] w-auto object-contain rounded-xl' : 'w-full h-full object-cover'}
-                          loading="lazy"
-                        />
-                      </div>
-                      {section.imageCaption && (
-                        <figcaption className="px-4 py-2.5 text-xs text-slate-500 font-medium border-t border-slate-100 bg-slate-50/80">
-                          {section.imageCaption}
-                        </figcaption>
-                      )}
-                    </figure>
-                  )}
-
-                  {/* Bullet points if present */}
-                  {section.bulletPoints && section.bulletPoints.length > 0 && (
-                    <ul className="space-y-2 pr-4 list-disc text-slate-700">
-                      {section.bulletPoints.map((bp, bpIdx) => (
-                        <li key={bpIdx} className="leading-relaxed">
-                          {bp}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  {/* Alert if present */}
-                  {section.alert && (
-                    <div
-                      className={`p-5 rounded-2xl border flex items-start gap-3 mt-4 ${
-                        section.alert.type === 'danger'
-                          ? 'bg-rose-50/80 border-rose-200/90 text-rose-900'
-                          : 'bg-amber-50/80 border-amber-200/90 text-amber-900'
+                return (
+                  <section key={section.id} className={`space-y-3 ${highlightClasses}`}>
+                    <h2
+                      className={`text-xl sm:text-2xl font-black pb-2 flex items-center gap-2 ${
+                        isHighlighted
+                          ? section.highlight === 'danger'
+                            ? 'text-rose-900 border-b border-rose-200/80'
+                            : 'text-amber-900 border-b border-amber-200/80'
+                          : 'text-slate-900 pt-3 border-b border-slate-100'
                       }`}
                     >
-                      <AlertTriangle className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
-                      <div className="space-y-1">
-                        <div className="font-bold text-sm sm:text-base">
-                          {section.alert.title}
+                      {isHighlighted && (
+                        <AlertTriangle
+                          className={`w-6 h-6 shrink-0 ${
+                            section.highlight === 'danger' ? 'text-rose-600' : 'text-amber-600'
+                          }`}
+                        />
+                      )}
+                      <span>{section.title}</span>
+                    </h2>
+
+                    {section.content && (
+                      <p className="text-slate-700 whitespace-pre-line">
+                        {section.content}
+                      </p>
+                    )}
+
+                    {/* Optional inline section image */}
+                    {section.image && (
+                      <figure className="my-4 rounded-2xl overflow-hidden border border-slate-200/80 bg-slate-50 shadow-2xs">
+                        <div className={section.imageFit === 'contain' ? 'p-4 flex justify-center bg-white' : 'aspect-[16/9] overflow-hidden bg-slate-100'}>
+                          <img
+                            src={getBlogImageUrl(section.image)}
+                            alt={section.imageCaption || section.title}
+                            className={section.imageFit === 'contain' ? 'max-h-[380px] w-auto object-contain rounded-xl' : 'w-full h-full object-cover'}
+                            loading="lazy"
+                          />
                         </div>
-                        <p className="text-xs sm:text-sm leading-relaxed opacity-90">
-                          {section.alert.description}
-                        </p>
+                        {section.imageCaption && (
+                          <figcaption className="px-4 py-2.5 text-xs text-slate-500 font-medium border-t border-slate-100 bg-slate-50/80">
+                            {section.imageCaption}
+                          </figcaption>
+                        )}
+                      </figure>
+                    )}
+
+                    {/* Bullet points if present */}
+                    {section.bulletPoints && section.bulletPoints.length > 0 && (
+                      <ul className="space-y-2 pr-5 list-disc text-slate-700">
+                        {section.bulletPoints.map((bp, bpIdx) => (
+                          <li key={bpIdx} className="leading-relaxed">
+                            {bp}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {/* Grouped subsections (e.g. الف/ب/ج/د or categorized guidance blocks) */}
+                    {section.subSections && section.subSections.length > 0 && (
+                      <div className="space-y-4 pt-1">
+                        {section.subSections.map((sub, subIdx) => (
+                          <div
+                            key={subIdx}
+                            className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-2"
+                          >
+                            <h3 className="font-bold text-slate-900">
+                              {sub.title}
+                            </h3>
+                            {sub.bulletPoints && sub.bulletPoints.length > 0 && (
+                              <ul className="space-y-1.5 pr-5 list-disc text-slate-700">
+                                {sub.bulletPoints.map((bp, bpIdx) => (
+                                  <li key={bpIdx} className="leading-relaxed">
+                                    {bp}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        ))}
                       </div>
-                    </div>
-                  )}
-                </section>
-              ))}
+                    )}
+
+                    {/* Optional trailing clinical note */}
+                    {section.note && (
+                      <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-amber-950 text-sm sm:text-base font-medium leading-relaxed">
+                        {section.note}
+                      </div>
+                    )}
+
+                    {/* Alert if present */}
+                    {section.alert && (
+                      <div
+                        className={`p-5 rounded-2xl border flex items-start gap-3 mt-4 ${
+                          section.alert.type === 'danger'
+                            ? 'bg-rose-50/80 border-rose-200/90 text-rose-900'
+                            : 'bg-amber-50/80 border-amber-200/90 text-amber-900'
+                        }`}
+                      >
+                        <AlertTriangle className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <div className="font-bold text-sm sm:text-base">
+                            {section.alert.title}
+                          </div>
+                          <p className="text-xs sm:text-sm leading-relaxed opacity-90">
+                            {section.alert.description}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
           </div>
 
           {/* Educational Visual Gallery (when article has multiple matching images) */}
@@ -493,11 +570,21 @@ export default function ArticleDetailPage() {
                 className="bg-white rounded-2xl border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_8px_20px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all p-4 flex flex-col justify-between group cursor-pointer"
               >
                 <div className="space-y-3">
-                  <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100">
+                  <div
+                    className={`relative aspect-[16/10] rounded-xl overflow-hidden ${
+                      rel.imageFit === 'contain'
+                        ? 'bg-[#cde8ee] flex items-center justify-center p-1.5'
+                        : 'bg-slate-100'
+                    }`}
+                  >
                     <img
                       src={getBlogImageUrl(rel.image || rel.imageUrl)}
                       alt={rel.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className={
+                        rel.imageFit === 'contain'
+                          ? 'max-h-full w-auto object-contain group-hover:scale-105 transition-transform duration-300'
+                          : 'w-full h-full object-cover group-hover:scale-105 transition-transform duration-300'
+                      }
                       loading="lazy"
                     />
                     <span className="absolute top-2 right-2 bg-white/90 backdrop-blur-xs text-[10px] font-bold text-slate-700 px-2 py-0.5 rounded-md">

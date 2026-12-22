@@ -41,10 +41,17 @@ import { DOCTOR_CATEGORIES } from "../src/data/categories.js";
 import { ALL_DOCTORS } from "../src/data/doctorsData.js";
 import { MOCK_ARTICLES, getBlogImageUrl } from "../src/data/articlesData.js";
 import { toPersianDigits } from "../src/utils/formatters";
-import { AppointmentService, APPOINTMENTS_UPDATED_EVENT } from "../src/services/appointmentService";
+import {
+  AppointmentService,
+  APPOINTMENTS_UPDATED_EVENT,
+} from "../src/services/appointmentService";
 import { api } from "../src/services/apiClient";
 import { getSession } from "../src/utils/auth";
-import { formatPersianDate, getPersianDateParts, parseISODate } from "../src/utils/jalaliDate";
+import {
+  formatPersianDate,
+  getPersianDateParts,
+  parseISODate,
+} from "../src/utils/jalaliDate";
 
 const CATEGORIES = [
   { id: "all", label: "همه متخصصان" },
@@ -146,11 +153,18 @@ export default function LandingPage() {
   const [doctorsList, setDoctorsList] = useState(DOCTORS);
 
   useEffect(() => {
-    api.get("/doctors").then((res) => {
-      if (res.success && Array.isArray(res.doctors) && res.doctors.length > 0) {
-        setDoctorsList(res.doctors);
-      }
-    }).catch(() => {});
+    api
+      .get("/doctors")
+      .then((res) => {
+        if (
+          res.success &&
+          Array.isArray(res.doctors) &&
+          res.doctors.length > 0
+        ) {
+          setDoctorsList(res.doctors);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Search states
@@ -186,10 +200,13 @@ export default function LandingPage() {
 
     setIsLoadingModalSlots(true);
     setBookingError(null);
-    api.get(`/doctors/${selectedDoctor.id}/available-slots`)
+    api
+      .get(`/doctors/${selectedDoctor.id}/available-slots`)
       .then((res) => {
         if (res.success && Array.isArray(res.slots)) {
-          const valid = res.slots.filter((s) => s.status === "available" && !s.isBooked && !s.isBlocked);
+          const valid = res.slots.filter(
+            (s) => s.status === "available" && !s.isBooked && !s.isBlocked,
+          );
           setModalSlots(valid);
           if (valid.length > 0) {
             setModalSelectedDate(valid[0].date);
@@ -205,7 +222,11 @@ export default function LandingPage() {
   const modalDays = useMemo(() => {
     const map = new Map();
     for (const s of modalSlots) {
-      if (!s.visitType || s.visitType === bookingConsultType || bookingConsultType === "all") {
+      if (
+        !s.visitType ||
+        s.visitType === bookingConsultType ||
+        bookingConsultType === "all"
+      ) {
         if (!map.has(s.date)) {
           map.set(s.date, {
             dateStr: s.date,
@@ -226,14 +247,19 @@ export default function LandingPage() {
   }, [modalDays, modalSelectedDate]);
 
   useEffect(() => {
-    if (modalDays.length > 0 && !modalDays.some((d) => d.dateStr === modalSelectedDate)) {
+    if (
+      modalDays.length > 0 &&
+      !modalDays.some((d) => d.dateStr === modalSelectedDate)
+    ) {
       setModalSelectedDate(modalDays[0].dateStr);
     }
   }, [modalDays, modalSelectedDate]);
 
   useEffect(() => {
     if (modalDaySlots.length > 0) {
-      const stillValid = modalDaySlots.find((s) => s.id === modalSelectedSlot?.id);
+      const stillValid = modalDaySlots.find(
+        (s) => s.id === modalSelectedSlot?.id,
+      );
       if (!stillValid) {
         setModalSelectedSlot(modalDaySlots[0]);
       }
@@ -323,8 +349,10 @@ export default function LandingPage() {
             doc.focusDiseases.some((d) =>
               d.toLowerCase().includes(trimmedSearch),
             )) ||
-          (doc.categoryLabel && doc.categoryLabel.toLowerCase().includes(trimmedSearch)) ||
-          (doc.hospital && doc.hospital.toLowerCase().includes(trimmedSearch)) ||
+          (doc.categoryLabel &&
+            doc.categoryLabel.toLowerCase().includes(trimmedSearch)) ||
+          (doc.hospital &&
+            doc.hospital.toLowerCase().includes(trimmedSearch)) ||
           (doc.bio && doc.bio.toLowerCase().includes(trimmedSearch)),
       )
     : [];
@@ -441,7 +469,10 @@ export default function LandingPage() {
         startTime: modalSelectedSlot.startTime,
         endTime: modalSelectedSlot.endTime,
         type: bookingConsultType,
-        typeTitle: bookingConsultType === "video" ? "مشاوره تصویری آنلاین" : "تماس تلفنی مستقیم",
+        typeTitle:
+          bookingConsultType === "video"
+            ? "مشاوره تصویری آنلاین"
+            : "تماس تلفنی مستقیم",
         price: selectedDoctor.pricing?.[bookingConsultType] || 350000,
         reason: "رزرو سریع مشاوره پزشکی سالمند از صفحه اصلی",
         meetLink: `https://meet.jit.si/Panah-Doctor-${selectedDoctor.id || "doc-001"}`,
@@ -618,7 +649,12 @@ export default function LandingPage() {
                                         alt={doc.name}
                                         className="w-9 h-9 rounded-full object-cover border border-slate-100"
                                         onError={(e) => {
-                                          e.target.src = (doc.gender === "female" || (doc.avatar && doc.avatar.includes("woman"))) ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png` : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
+                                          e.target.src =
+                                            doc.gender === "female" ||
+                                            (doc.avatar &&
+                                              doc.avatar.includes("woman"))
+                                              ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png`
+                                              : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
                                         }}
                                       />
                                       <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
@@ -701,7 +737,12 @@ export default function LandingPage() {
                                           alt={doc.name}
                                           className="w-10 h-10 rounded-full object-cover border border-slate-100"
                                           onError={(e) => {
-                                            e.target.src = (doc.gender === "female" || (doc.avatar && doc.avatar.includes("woman"))) ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png` : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
+                                            e.target.src =
+                                              doc.gender === "female" ||
+                                              (doc.avatar &&
+                                                doc.avatar.includes("woman"))
+                                                ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png`
+                                                : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
                                           }}
                                         />
                                         {doc.isOnline && (
@@ -795,29 +836,31 @@ export default function LandingPage() {
                                 </span>
                               </div>
                               <div className="space-y-1.5">
-                                {searchMatchingArticles.map((art) => (
-                                  <a
-                                    key={art.id}
-                                    href="#articles"
-                                    onMouseDown={(e) => e.preventDefault()}
-                                    onClick={() => setIsSearchFocused(false)}
-                                    className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors group">
-                                    <div className="flex items-center gap-2.5 min-w-0">
-                                      <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
-                                        <BookOpen className="w-4 h-4" />
-                                      </div>
-                                      <div className="min-w-0">
-                                        <div className="text-xs font-bold text-slate-800 group-hover:text-teal-800 transition-colors truncate">
-                                          {art.title}
+                                {searchMatchingArticles
+                                  .slice(0, 6)
+                                  .map((art) => (
+                                    <Link
+                                      key={art.id}
+                                      to={`/articles/${art.id}`}
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() => setIsSearchFocused(false)}
+                                      className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors group">
+                                      <div className="flex items-center gap-2.5 min-w-0">
+                                        <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+                                          <BookOpen className="w-4 h-4" />
                                         </div>
-                                        <div className="text-[10px] text-slate-400">
-                                          {art.category} • {art.readTime}
+                                        <div className="min-w-0">
+                                          <div className="text-xs font-bold text-slate-800 group-hover:text-teal-800 transition-colors truncate">
+                                            {art.title}
+                                          </div>
+                                          <div className="text-[10px] text-slate-400">
+                                            {art.category} • {art.readTime}
+                                          </div>
                                         </div>
                                       </div>
-                                    </div>
-                                    <ChevronLeft className="w-4 h-4 text-slate-400 group-hover:text-teal-800 transition-colors shrink-0" />
-                                  </a>
-                                ))}
+                                      <ChevronLeft className="w-4 h-4 text-slate-400 group-hover:text-teal-800 transition-colors shrink-0" />
+                                    </Link>
+                                  ))}
                               </div>
                             </div>
                           )}
@@ -903,7 +946,12 @@ export default function LandingPage() {
                                           alt={doc.name}
                                           className="w-8 h-8 rounded-full object-cover"
                                           onError={(e) => {
-                                            e.target.src = (doc.gender === "female" || (doc.avatar && doc.avatar.includes("woman"))) ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png` : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
+                                            e.target.src =
+                                              doc.gender === "female" ||
+                                              (doc.avatar &&
+                                                doc.avatar.includes("woman"))
+                                                ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png`
+                                                : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
                                           }}
                                         />
                                         <div>
@@ -1008,8 +1056,8 @@ export default function LandingPage() {
                     alt="سامانه پزشکی از راه دور برای مشاوره و تبعیت دارویی سالمندان"
                     className="w-full h-full object-cover"
                     onError={(e) => {
-                      if (!e.currentTarget.src.endsWith('/landing.png')) {
-                        e.currentTarget.src = '/landing.png';
+                      if (!e.currentTarget.src.endsWith("/landing.png")) {
+                        e.currentTarget.src = "/landing.png";
                       }
                     }}
                   />
@@ -1285,7 +1333,12 @@ export default function LandingPage() {
                               alt={doctor.name}
                               className="w-18 h-18 sm:w-20 sm:h-20 rounded-2xl object-cover shrink-0 ring-2 ring-emerald-100 shadow-sm"
                               onError={(e) => {
-                                e.target.src = (doctor.gender === "female" || (doctor.avatar && doctor.avatar.includes("woman"))) ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png` : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
+                                e.target.src =
+                                  doctor.gender === "female" ||
+                                  (doctor.avatar &&
+                                    doctor.avatar.includes("woman"))
+                                    ? `${import.meta.env.BASE_URL || "/"}doctors/woman1.png`
+                                    : `${import.meta.env.BASE_URL || "/"}doctors/man1.png`;
                               }}
                             />
                             {doctor.isOnline && (
@@ -1319,16 +1372,26 @@ export default function LandingPage() {
 
                             {/* Row 3 (Meta Line): Combine Rating & Council Code cleanly on a single line separated by a dot */}
                             <div className="text-xs text-slate-500 font-medium flex items-center gap-1.5 flex-wrap">
-                              <span className="text-amber-500 font-bold">★</span>
+                              <span className="text-amber-500 font-bold">
+                                ★
+                              </span>
                               <span className="text-slate-900 font-bold">
                                 {toPersianDigits(doctor.rating)}
                               </span>
                               <span>
-                                ({toPersianDigits(doctor.ratingCount || 120)} نظر)
+                                ({toPersianDigits(doctor.ratingCount || 120)}{" "}
+                                نظر)
                               </span>
                               <span className="text-slate-300">•</span>
                               <span>
-                                کد نظام: {toPersianDigits(String(doctor.medicalCouncilCode || doctor.councilCode || '۸۴۹۱۲').replace('ن-', ''))}
+                                کد نظام:{" "}
+                                {toPersianDigits(
+                                  String(
+                                    doctor.medicalCouncilCode ||
+                                      doctor.councilCode ||
+                                      "۸۴۹۱۲",
+                                  ).replace("ن-", ""),
+                                )}
                               </span>
                             </div>
                           </div>
@@ -1339,9 +1402,9 @@ export default function LandingPage() {
                           <div>
                             <div className="text-xs sm:text-sm font-black text-slate-900">
                               {toPersianDigits(
-                                typeof doctor.experienceYears === 'number'
+                                typeof doctor.experienceYears === "number"
                                   ? `${doctor.experienceYears} سال`
-                                  : (doctor.experienceYears || '۱۸ سال')
+                                  : doctor.experienceYears || "۱۸ سال",
                               )}
                             </div>
                             <div className="text-[10px] text-slate-500 mt-0.5">
@@ -1353,7 +1416,9 @@ export default function LandingPage() {
                             <div className="text-xs sm:text-sm font-black text-slate-900">
                               {toPersianDigits(
                                 doctor.successfulConsultations ||
-                                (doctor.consultationCount ? `+${doctor.consultationCount}` : '+۲,۱۵۰')
+                                  (doctor.consultationCount
+                                    ? `+${doctor.consultationCount}`
+                                    : "+۲,۱۵۰"),
                               )}
                             </div>
                             <div className="text-[10px] text-slate-500 mt-0.5">
@@ -1363,7 +1428,9 @@ export default function LandingPage() {
 
                           <div>
                             <div className="text-xs sm:text-sm font-black text-emerald-700">
-                              {toPersianDigits(doctor.satisfactionRate || '۹۸٪')}
+                              {toPersianDigits(
+                                doctor.satisfactionRate || "۹۸٪",
+                              )}
                             </div>
                             <div className="text-[10px] text-slate-500 mt-0.5">
                               رضایت بیماران
@@ -1407,7 +1474,10 @@ export default function LandingPage() {
                             {toPersianDigits(
                               doctor.nextAvailableSlot.includes("ساعت")
                                 ? doctor.nextAvailableSlot
-                                : doctor.nextAvailableSlot.replace("، ", "، ساعت ")
+                                : doctor.nextAvailableSlot.replace(
+                                    "، ",
+                                    "، ساعت ",
+                                  ),
                             )}
                           </div>
                         </div>
@@ -1486,14 +1556,14 @@ export default function LandingPage() {
             <Link
               to="/articles"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-teal-800 hover:text-teal-900 transition-colors group cursor-pointer">
-              <span>مشاهده همه آموزش‌ها</span>
+              <span>مشاهده همه</span>
               <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
             </Link>
           </div>
 
           {/* Articles Responsive Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {mockArticles.map((article) => (
+            {mockArticles.slice(0, 6).map((article) => (
               <Link
                 key={article.id}
                 to={`/articles/${article.id}`}
@@ -1548,12 +1618,13 @@ export default function LandingPage() {
             ))}
           </div>
 
-          {/* Mobile View All Button */}
-          <div className="mt-8 text-center sm:hidden">
+          {/* View All Button */}
+          <div className="mt-8 text-center">
             <Link
               to="/articles"
-              className="inline-flex items-center justify-center gap-2 w-full h-11 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs">
-              <span>مشاهده همه مقالات سلامت</span>
+              className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-6 h-11 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold text-teal-800 hover:bg-teal-50 hover:border-teal-200 shadow-2xs transition-colors">
+              <span>مشاهده همه مقاله ها در دانشنامه سلامت</span>
+
               <ChevronLeft className="w-4 h-4" />
             </Link>
           </div>
@@ -1752,7 +1823,8 @@ export default function LandingPage() {
                     نوبت مشاوره با موفقیت در سامانه ثبت شد
                   </h4>
                   <p className="text-xs text-slate-500">
-                    این نوبت در دیتابیس مرکزی پناه ذخیره شده و در پنل بیمار و پزشک قابل مشاهده است.
+                    این نوبت در دیتابیس مرکزی پناه ذخیره شده و در پنل بیمار و
+                    پزشک قابل مشاهده است.
                   </p>
                 </div>
 
@@ -1760,23 +1832,32 @@ export default function LandingPage() {
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-right space-y-2">
                     <div className="flex justify-between">
                       <span className="text-slate-500">پزشک معالج:</span>
-                      <span className="font-bold text-slate-900">{selectedDoctor.name}</span>
+                      <span className="font-bold text-slate-900">
+                        {selectedDoctor.name}
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">شیوه مشاوره:</span>
                       <span className="font-bold text-teal-800">
-                        {bookedAppointmentInfo.typeTitle || (bookingConsultType === "video" ? "مشاوره تصویری" : "تماس تلفنی")}
+                        {bookedAppointmentInfo.typeTitle ||
+                          (bookingConsultType === "video"
+                            ? "مشاوره تصویری"
+                            : "تماس تلفنی")}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">زمان نوبت:</span>
                       <span className="font-bold text-slate-900">
-                        {bookedAppointmentInfo.dateFormatted || bookedAppointmentInfo.date} ساعت {toPersianDigits(bookedAppointmentInfo.startTime)}
+                        {bookedAppointmentInfo.dateFormatted ||
+                          bookedAppointmentInfo.date}{" "}
+                        ساعت {toPersianDigits(bookedAppointmentInfo.startTime)}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-500">بیمار:</span>
-                      <span className="font-bold text-slate-900">{bookedAppointmentInfo.patientName}</span>
+                      <span className="font-bold text-slate-900">
+                        {bookedAppointmentInfo.patientName}
+                      </span>
                     </div>
                   </div>
                 )}
@@ -1784,8 +1865,7 @@ export default function LandingPage() {
                 <div className="flex flex-col sm:flex-row gap-2 pt-2">
                   <Link
                     to="/patient/appointments"
-                    className="flex-1 h-11 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold flex items-center justify-center transition-colors"
-                  >
+                    className="flex-1 h-11 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-xs font-bold flex items-center justify-center transition-colors">
                     مشاهده در لیست نوبت‌ها
                   </Link>
                   <button
@@ -1794,8 +1874,7 @@ export default function LandingPage() {
                       setSelectedDoctor(null);
                       setBookingSuccess(false);
                     }}
-                    className="h-11 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer"
-                  >
+                    className="h-11 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors cursor-pointer">
                     بستن
                   </button>
                 </div>
@@ -1863,7 +1942,8 @@ export default function LandingPage() {
                       </div>
                     ) : modalDays.length === 0 ? (
                       <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 text-center font-bold">
-                        در حال حاضر نوبت آزادی برای این شیوه مشاوره ثبت نشده است.
+                        در حال حاضر نوبت آزادی برای این شیوه مشاوره ثبت نشده
+                        است.
                       </div>
                     ) : (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1881,7 +1961,9 @@ export default function LandingPage() {
                         <select
                           value={modalSelectedSlot?.startTime || ""}
                           onChange={(e) => {
-                            const found = modalDaySlots.find((s) => s.startTime === e.target.value);
+                            const found = modalDaySlots.find(
+                              (s) => s.startTime === e.target.value,
+                            );
                             setModalSelectedSlot(found || null);
                           }}
                           className="h-10 px-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-600 bg-white font-mono">
@@ -1934,7 +2016,11 @@ export default function LandingPage() {
 
                 <button
                   type="submit"
-                  disabled={isLoadingModalSlots || modalDays.length === 0 || isSubmittingBooking}
+                  disabled={
+                    isLoadingModalSlots ||
+                    modalDays.length === 0 ||
+                    isSubmittingBooking
+                  }
                   className="w-full h-11 rounded-xl bg-teal-800 hover:bg-teal-900 disabled:opacity-50 text-white font-bold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2">
                   {isSubmittingBooking ? (
                     <>
